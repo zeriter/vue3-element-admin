@@ -67,6 +67,20 @@ export function updateUser(id: number, data: UserForm) {
 }
 
 /**
+ * 个人中心修改用户
+ *
+ * @param id
+ * @param data
+ */
+export function updateProfileUser(id: number, data: UserForm) {
+  return request({
+    url: usercenter + '/api/v1/users/profile/' + id,
+    method: 'put',
+    data: data
+  });
+}
+
+/**
  * 修改用户状态
  *
  * @param id

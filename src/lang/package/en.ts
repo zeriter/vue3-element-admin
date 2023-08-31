@@ -15,6 +15,7 @@ export default {
   // 导航栏国际化
   navbar: {
     dashboard: "Dashboard",
+    profile: 'Profile',
     logout: "Logout",
     document: "Document",
     gitee: "Gitee",
