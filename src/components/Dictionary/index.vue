@@ -37,6 +37,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  valueType: {
+    type: String,
+    default: "string",
+  },
 });
 
 const emits = defineEmits(["update:modelValue"]); // 父组件监听事件，同步子组件值的变化给父组件
@@ -51,9 +55,19 @@ watch([options, () => props.modelValue], ([newOptions, newModelValue]) => {
     selectedValue.value = undefined;
     return;
   }
-  if (typeof newOptions[0].value === "number") {
+
+  // 强转选项值的类型，避免下拉框匹配不了选项
+  // (接口取出的字典值都是string的)
+  newOptions.forEach((opt) => {
+    opt.value = props.valueType == "number" ? Number(opt.value) : opt.value;
+  });
+
+  if (typeof newOptions[0].value === "number" || props.valueType === "number") {
     selectedValue.value = Number(newModelValue);
-  } else if (typeof newOptions[0].value === "string") {
+  } else if (
+    typeof newOptions[0].value === "string" ||
+    props.valueType === "string"
+  ) {
     selectedValue.value = String(newModelValue);
   } else {
     selectedValue.value = newModelValue;
