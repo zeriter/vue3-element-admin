@@ -5,61 +5,61 @@ import {
   updateDept,
   addDept,
   getDeptOptions,
-  listDepts,
-} from "@/api/dept";
+  listDepts
+} from '@/api/dept'
 
-import { DeptVO, DeptForm, DeptQuery } from "@/api/dept/types";
+import { DeptVO, DeptForm, DeptQuery } from '@/api/dept/types'
 
 defineOptions({
-  name: "Dept",
-  inheritAttrs: false,
-});
+  name: 'Dept',
+  inheritAttrs: false
+})
 
-const queryFormRef = ref(ElForm);
-const deptFormRef = ref(ElForm);
+const queryFormRef = ref(ElForm)
+const deptFormRef = ref(ElForm)
 
-const loading = ref(false);
-const ids = ref<number[]>([]);
+const loading = ref(false)
+const ids = ref<number[]>([])
 const dialog = reactive({
-  title: "",
-  visible: false,
-});
+  title: '',
+  visible: false
+})
 
-const queryParams = reactive<DeptQuery>({});
-const deptList = ref<DeptVO[]>();
+const queryParams = reactive<DeptQuery>({})
+const deptList = ref<DeptVO[]>()
 
-const deptOptions = ref<OptionType[]>();
+const deptOptions = ref<OptionType[]>()
 
 const formData = reactive<DeptForm>({
   status: 1,
   parentId: 0,
-  sort: 1,
-});
+  sort: 1
+})
 
 const rules = reactive({
-  parentId: [{ required: true, message: "上级部门不能为空", trigger: "blur" }],
-  name: [{ required: true, message: "部门名称不能为空", trigger: "blur" }],
-  sort: [{ required: true, message: "显示排序不能为空", trigger: "blur" }],
-});
+  parentId: [{ required: true, message: '上级部门不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '部门名称不能为空', trigger: 'blur' }],
+  sort: [{ required: true, message: '显示排序不能为空', trigger: 'blur' }]
+})
 
 /** 查询 */
 function handleQuery() {
-  loading.value = true;
+  loading.value = true
   listDepts(queryParams).then(({ data }) => {
-    deptList.value = data;
-    loading.value = false;
-  });
+    deptList.value = data
+    loading.value = false
+  })
 }
 
 /**重置查询 */
 function resetQuery() {
-  queryFormRef.value.resetFields();
-  handleQuery();
+  queryFormRef.value.resetFields()
+  handleQuery()
 }
 
 /** 行复选框选中记录选中ID集合 */
 function handleSelectionChange(selection: any) {
-  ids.value = selection.map((item: any) => item.id);
+  ids.value = selection.map((item: any) => item.id)
 }
 
 /** 获取部门下拉数据  */
@@ -68,11 +68,11 @@ async function loadDeptOptions() {
     deptOptions.value = [
       {
         value: 0,
-        label: "顶级部门",
-        children: response.data,
-      },
-    ];
-  });
+        label: '顶级部门',
+        children: response.data
+      }
+    ]
+  })
 }
 
 /**
@@ -82,16 +82,16 @@ async function loadDeptOptions() {
  * @param deptId 部门ID
  */
 async function openDialog(parentId?: number, deptId?: number) {
-  await loadDeptOptions();
-  dialog.visible = true;
+  await loadDeptOptions()
+  dialog.visible = true
   if (deptId) {
-    dialog.title = "修改部门";
+    dialog.title = '修改部门'
     getDeptForm(deptId).then(({ data }) => {
-      Object.assign(formData, data);
-    });
+      Object.assign(formData, data)
+    })
   } else {
-    dialog.title = "新增部门";
-    formData.parentId = parentId ?? 0;
+    dialog.title = '新增部门'
+    formData.parentId = parentId ?? 0
   }
 }
 
@@ -99,70 +99,70 @@ async function openDialog(parentId?: number, deptId?: number) {
 function handleSubmit() {
   deptFormRef.value.validate((valid: any) => {
     if (valid) {
-      const deptId = formData.id;
-      loading.value = true;
+      const deptId = formData.id
+      loading.value = true
       if (deptId) {
         updateDept(deptId, formData)
           .then(() => {
-            ElMessage.success("修改成功");
-            closeDialog();
-            handleQuery();
+            ElMessage.success('修改成功')
+            closeDialog()
+            handleQuery()
           })
-          .finally(() => (loading.value = false));
+          .finally(() => (loading.value = false))
       } else {
         addDept(formData)
           .then(() => {
-            ElMessage.success("新增成功");
-            closeDialog();
-            handleQuery();
+            ElMessage.success('新增成功')
+            closeDialog()
+            handleQuery()
           })
-          .finally(() => (loading.value = false));
+          .finally(() => (loading.value = false))
       }
     }
-  });
+  })
 }
 
 /** 删除部门 */
 function handleDelete(deptId?: number) {
-  const deptIds = [deptId || ids.value].join(",");
+  const deptIds = [deptId || ids.value].join(',')
 
   if (!deptIds) {
-    ElMessage.warning("请勾选删除项");
-    return;
+    ElMessage.warning('请勾选删除项')
+    return
   }
 
-  ElMessageBox.confirm(`确认删除已选中的数据项?`, "警告", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    type: "warning",
+  ElMessageBox.confirm(`确认删除已选中的数据项?`, '警告', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
   }).then(() => {
     deleteDept(deptIds).then(() => {
-      ElMessage.success("删除成功");
-      resetQuery();
-    });
-  });
+      ElMessage.success('删除成功')
+      resetQuery()
+    })
+  })
 }
 
 /** 关闭弹窗 */
 function closeDialog() {
-  dialog.visible = false;
-  resetForm();
+  dialog.visible = false
+  resetForm()
 }
 
 /** 重置表单  */
 function resetForm() {
-  deptFormRef.value.resetFields();
-  deptFormRef.value.clearValidate();
+  deptFormRef.value.resetFields()
+  deptFormRef.value.clearValidate()
 
-  formData.id = undefined;
-  formData.parentId = 0;
-  formData.status = 1;
-  formData.sort = 1;
+  formData.id = undefined
+  formData.parentId = 0
+  formData.status = 1
+  formData.sort = 1
 }
 
 onMounted(() => {
-  handleQuery();
-});
+  handleQuery()
+})
 </script>
 <template>
   <div class="app-container">

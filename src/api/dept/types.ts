@@ -2,8 +2,8 @@
  * 部门查询参数
  */
 export interface DeptQuery {
-  keywords?: string;
-  status?: number;
+  keywords?: string
+  status?: number
 }
 
 /**
@@ -13,35 +13,35 @@ export interface DeptVO {
   /**
    * 子部门
    */
-  children?: DeptVO[];
+  children?: DeptVO[]
   /**
    * 创建时间
    */
-  createTime?: Date;
+  createTime?: Date
   /**
    * 部门ID
    */
-  id?: number;
+  id?: number
   /**
    * 部门名称
    */
-  name?: string;
+  name?: string
   /**
    * 父部门ID
    */
-  parentId?: number;
+  parentId?: number
   /**
    * 排序
    */
-  sort?: number;
+  sort?: number
   /**
    * 状态(1:启用；0:禁用)
    */
-  status?: number;
+  status?: number
   /**
    * 修改时间
    */
-  updateTime?: Date;
+  updateTime?: Date
 }
 
 /**
@@ -51,21 +51,21 @@ export interface DeptForm {
   /**
    * 部门ID(新增不填)
    */
-  id?: number;
+  id?: number
   /**
    * 部门名称
    */
-  name?: string;
+  name?: string
   /**
    * 父部门ID
    */
-  parentId: number;
+  parentId: number
   /**
    * 排序
    */
-  sort?: number;
+  sort?: number
   /**
    * 状态(1:启用；0：禁用)
    */
-  status?: number;
+  status?: number
 }

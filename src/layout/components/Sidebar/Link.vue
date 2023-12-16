@@ -1,29 +1,29 @@
 <script lang="ts" setup>
-import { isExternal } from "@/utils/index";
-import { useRouter } from "vue-router";
+import { isExternal } from '@/utils/index'
+import { useRouter } from 'vue-router'
 
-import { useAppStore } from "@/store/modules/app";
+import { useAppStore } from '@/store/modules/app'
 
-const appStore = useAppStore();
+const appStore = useAppStore()
 
-const sidebar = computed(() => appStore.sidebar);
-const device = computed(() => appStore.device);
+const sidebar = computed(() => appStore.sidebar)
+const device = computed(() => appStore.device)
 
 const props = defineProps({
   to: {
     type: String,
-    required: true,
-  },
-});
+    required: true
+  }
+})
 
-const router = useRouter();
+const router = useRouter()
 function push() {
-  if (device.value === "mobile" && sidebar.value.opened == true) {
-    appStore.closeSideBar(false);
+  if (device.value === 'mobile' && sidebar.value.opened == true) {
+    appStore.closeSideBar(false)
   }
   router.push(props.to).catch((err) => {
-    console.error(err);
-  });
+    console.error(err)
+  })
 }
 </script>
 

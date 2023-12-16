@@ -1,93 +1,93 @@
 <script setup lang="ts">
-import { useSettingsStore } from "@/store/modules/settings";
-import { usePermissionStore } from "@/store/modules/permission";
-import { useAppStore } from "@/store/modules/app";
-import { useRoute } from "vue-router";
+import { useSettingsStore } from '@/store/modules/settings'
+import { usePermissionStore } from '@/store/modules/permission'
+import { useAppStore } from '@/store/modules/app'
+import { useRoute } from 'vue-router'
 
-const route = useRoute();
+const route = useRoute()
 
-const settingsStore = useSettingsStore();
-const permissionStore = usePermissionStore();
-const appStore = useAppStore();
+const settingsStore = useSettingsStore()
+const permissionStore = usePermissionStore()
+const appStore = useAppStore()
 
 function findOutermostParent(tree: any[], findName: string) {
-  let parentMap: any = {};
+  let parentMap: any = {}
 
   function buildParentMap(node: any, parent: any) {
-    parentMap[node.name] = parent;
+    parentMap[node.name] = parent
 
     if (node.children) {
       for (let i = 0; i < node.children.length; i++) {
-        buildParentMap(node.children[i], node);
+        buildParentMap(node.children[i], node)
       }
     }
   }
 
   for (let i = 0; i < tree.length; i++) {
-    buildParentMap(tree[i], null);
+    buildParentMap(tree[i], null)
   }
 
-  let currentNode = parentMap[findName];
+  let currentNode = parentMap[findName]
   while (currentNode) {
     if (!parentMap[currentNode.name]) {
-      return currentNode;
+      return currentNode
     }
-    currentNode = parentMap[currentNode.name];
+    currentNode = parentMap[currentNode.name]
   }
 
-  return null;
+  return null
 }
 const againActiveTop = (newVal: string) => {
-  const parent = findOutermostParent(permissionStore.routes, newVal);
+  const parent = findOutermostParent(permissionStore.routes, newVal)
   if (appStore.activeTopMenu !== parent.path) {
-    appStore.changeTopActive(parent.path);
+    appStore.changeTopActive(parent.path)
   }
-};
+}
 
 /**
  * 切换布局
  */
 function changeLayout(layout: string) {
-  settingsStore.changeSetting({ key: "layout", value: layout });
-  window.document.body.setAttribute("layout", settingsStore.layout);
-  if (layout === "mix") {
-    route.name && againActiveTop(route.name as string);
+  settingsStore.changeSetting({ key: 'layout', value: layout })
+  window.document.body.setAttribute('layout', settingsStore.layout)
+  if (layout === 'mix') {
+    route.name && againActiveTop(route.name as string)
   }
 }
 
 // 主题颜色
 const themeColors = ref<string[]>([
-  "#409EFF",
-  "#304156",
-  "#11a983",
-  "#13c2c2",
-  "#6959CD",
-  "#f5222d",
-]);
+  '#409EFF',
+  '#304156',
+  '#11a983',
+  '#13c2c2',
+  '#6959CD',
+  '#f5222d'
+])
 
 /**
  * 切换主题颜色
  */
 function changeThemeColor(color: string) {
-  document.documentElement.style.setProperty("--el-color-primary", color);
-  settingsStore.changeSetting({ key: "themeColor", value: color });
+  document.documentElement.style.setProperty('--el-color-primary', color)
+  settingsStore.changeSetting({ key: 'themeColor', value: color })
 }
 
 const currentThemeColor = computed(() => {
-  return settingsStore.themeColor;
-});
+  return settingsStore.themeColor
+})
 onMounted(() => {
-  window.document.body.setAttribute("layout", settingsStore.layout);
-  const theme = settingsStore.theme;
-  if (theme == "dark") {
-    document.documentElement.classList.add("dark");
+  window.document.body.setAttribute('layout', settingsStore.layout)
+  const theme = settingsStore.theme
+  if (theme == 'dark') {
+    document.documentElement.classList.add('dark')
   }
 
   document.documentElement.style.setProperty(
-    "--el-color-primary",
+    '--el-color-primary',
     settingsStore.themeColor
-  );
-});
+  )
+})
 </script>
 
 <template>

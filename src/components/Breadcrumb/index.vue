@@ -18,73 +18,73 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, ref, watch } from "vue";
-import { useRoute, RouteLocationMatched } from "vue-router";
-import { compile } from "path-to-regexp";
-import router from "@/router";
-import { translateRouteTitle } from "@/utils/i18n";
+import { onBeforeMount, ref, watch } from 'vue'
+import { useRoute, RouteLocationMatched } from 'vue-router'
+import { compile } from 'path-to-regexp'
+import router from '@/router'
+import { translateRouteTitle } from '@/utils/i18n'
 
-const currentRoute = useRoute();
+const currentRoute = useRoute()
 const pathCompile = (path: string) => {
-  const { params } = currentRoute;
-  const toPath = compile(path);
-  return toPath(params);
-};
+  const { params } = currentRoute
+  const toPath = compile(path)
+  return toPath(params)
+}
 
-const breadcrumbs = ref([] as Array<RouteLocationMatched>);
+const breadcrumbs = ref([] as Array<RouteLocationMatched>)
 
 function getBreadcrumb() {
   let matched = currentRoute.matched.filter(
     (item) => item.meta && item.meta.title
-  );
-  const first = matched[0];
+  )
+  const first = matched[0]
   if (!isDashboard(first)) {
     matched = [
-      { path: "/dashboard", meta: { title: "dashboard" } } as any,
-    ].concat(matched);
+      { path: '/dashboard', meta: { title: 'dashboard' } } as any
+    ].concat(matched)
   }
   breadcrumbs.value = matched.filter((item) => {
-    return item.meta && item.meta.title && item.meta.breadcrumb !== false;
-  });
+    return item.meta && item.meta.title && item.meta.breadcrumb !== false
+  })
 }
 
 function isDashboard(route: RouteLocationMatched) {
-  const name = route && route.name;
+  const name = route && route.name
   if (!name) {
-    return false;
+    return false
   }
   return (
     name.toString().trim().toLocaleLowerCase() ===
-    "Dashboard".toLocaleLowerCase()
-  );
+    'Dashboard'.toLocaleLowerCase()
+  )
 }
 
 function handleLink(item: any) {
-  const { redirect, path } = item;
+  const { redirect, path } = item
   if (redirect) {
     router.push(redirect).catch((err) => {
-      console.warn(err);
-    });
-    return;
+      console.warn(err)
+    })
+    return
   }
   router.push(pathCompile(path)).catch((err) => {
-    console.warn(err);
-  });
+    console.warn(err)
+  })
 }
 
 watch(
   () => currentRoute.path,
   (path) => {
-    if (path.startsWith("/redirect/")) {
-      return;
+    if (path.startsWith('/redirect/')) {
+      return
     }
-    getBreadcrumb();
+    getBreadcrumb()
   }
-);
+)
 
 onBeforeMount(() => {
-  getBreadcrumb();
-});
+  getBreadcrumb()
+})
 </script>
 
 <style lang="scss" scoped>

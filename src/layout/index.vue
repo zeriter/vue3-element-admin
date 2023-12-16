@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import Main from "./main.vue";
-import { computed, watchEffect } from "vue";
-import { useWindowSize } from "@vueuse/core";
-import Sidebar from "./components/Sidebar/index.vue";
-import LeftMenu from "./components/Sidebar/LeftMenu.vue";
+import Main from './main.vue'
+import { computed, watchEffect } from 'vue'
+import { useWindowSize } from '@vueuse/core'
+import Sidebar from './components/Sidebar/index.vue'
+import LeftMenu from './components/Sidebar/LeftMenu.vue'
 
-import { useAppStore } from "@/store/modules/app";
-import { useSettingsStore } from "@/store/modules/settings";
-import { usePermissionStore } from "@/store/modules/permission";
-const permissionStore = usePermissionStore();
-const { width } = useWindowSize();
+import { useAppStore } from '@/store/modules/app'
+import { useSettingsStore } from '@/store/modules/settings'
+import { usePermissionStore } from '@/store/modules/permission'
+const permissionStore = usePermissionStore()
+const { width } = useWindowSize()
 /**
  * 响应式布局容器固定宽度
  *
@@ -17,64 +17,64 @@ const { width } = useWindowSize();
  * 中屏（>=992px）
  * 小屏（>=768px）
  */
-const WIDTH = 992;
+const WIDTH = 992
 
-const appStore = useAppStore();
-const settingsStore = useSettingsStore();
+const appStore = useAppStore()
+const settingsStore = useSettingsStore()
 
 const activeTopMenu = computed(() => {
-  return appStore.activeTopMenu;
-});
+  return appStore.activeTopMenu
+})
 // 混合模式左侧菜单
 const mixLeftMenu = computed(() => {
-  return permissionStore.mixLeftMenu;
-});
-const layout = computed(() => settingsStore.layout);
-const watermarkEnabled = computed(() => settingsStore.watermark.enabled);
+  return permissionStore.mixLeftMenu
+})
+const layout = computed(() => settingsStore.layout)
+const watermarkEnabled = computed(() => settingsStore.watermark.enabled)
 
 watch(
   () => activeTopMenu.value,
   (newVal) => {
-    if (layout.value !== "mix") return;
-    permissionStore.getMixLeftMenu(newVal);
+    if (layout.value !== 'mix') return
+    permissionStore.getMixLeftMenu(newVal)
   },
   {
     deep: true,
-    immediate: true,
+    immediate: true
   }
-);
+)
 
 const classObj = computed(() => ({
   hideSidebar: !appStore.sidebar.opened,
   openSidebar: appStore.sidebar.opened,
   withoutAnimation: appStore.sidebar.withoutAnimation,
-  mobile: appStore.device === "mobile",
-  isTop: layout.value === "top",
-  isMix: layout.value === "mix",
-}));
+  mobile: appStore.device === 'mobile',
+  isTop: layout.value === 'top',
+  isMix: layout.value === 'mix'
+}))
 
 watchEffect(() => {
   if (width.value < WIDTH) {
-    appStore.toggleDevice("mobile");
-    appStore.closeSideBar(true);
+    appStore.toggleDevice('mobile')
+    appStore.closeSideBar(true)
   } else {
-    appStore.toggleDevice("desktop");
+    appStore.toggleDevice('desktop')
 
     if (width.value >= 1200) {
       //大屏
-      appStore.openSideBar(true);
+      appStore.openSideBar(true)
     } else {
-      appStore.closeSideBar(true);
+      appStore.closeSideBar(true)
     }
   }
-});
+})
 
 function handleOutsideClick() {
-  appStore.closeSideBar(false);
+  appStore.closeSideBar(false)
 }
 
 function toggleSideBar() {
-  appStore.toggleSidebar();
+  appStore.toggleSidebar()
 }
 </script>
 
@@ -112,7 +112,7 @@ function toggleSideBar() {
   &::after {
     display: table;
     clear: both;
-    content: "";
+    content: '';
   }
 
   position: relative;

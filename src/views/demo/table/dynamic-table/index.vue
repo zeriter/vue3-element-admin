@@ -13,12 +13,12 @@
 </template>
 
 <script setup lang="ts">
-import FixedThead from "./components/FixedThead.vue";
-import UnfixedThead from "./components/UnfixedThead.vue";
+import FixedThead from './components/FixedThead.vue'
+import UnfixedThead from './components/UnfixedThead.vue'
 
 defineOptions({
   // eslint-disable-next-line
-  name: "DynamicTable",
-  inheritAttrs: false,
-});
+  name: 'DynamicTable',
+  inheritAttrs: false
+})
 </script>

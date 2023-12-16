@@ -28,11 +28,11 @@ import {
   UploadRequestOptions,
   UploadUserFile,
   UploadFile,
-  UploadProps,
-} from "element-plus";
-import { uploadFileApi, deleteFileApi } from "@/api/file";
+  UploadProps
+} from 'element-plus'
+import { uploadFileApi, deleteFileApi } from '@/api/file'
 
-const emit = defineEmits(["update:modelValue"]);
+const emit = defineEmits(['update:modelValue'])
 
 const props = defineProps({
   /**
@@ -40,25 +40,25 @@ const props = defineProps({
    */
   modelValue: {
     type: Array<string>,
-    default: () => [],
+    default: () => []
   },
   /**
    * 文件上传数量限制
    */
   limit: {
     type: Number,
-    default: 10,
-  },
-});
+    default: 10
+  }
+})
 
-const previewImgUrl = ref("");
-const dialogVisible = ref(false);
+const previewImgUrl = ref('')
+const dialogVisible = ref(false)
 
-const fileList = ref([] as UploadUserFile[]);
+const fileList = ref([] as UploadUserFile[])
 watch(
   () => props.modelValue,
   (newVal: string[]) => {
-    const filePaths = fileList.value.map((file) => file.url);
+    const filePaths = fileList.value.map((file) => file.url)
     // 监听modelValue文件集合值未变化时，跳过赋值
     if (
       filePaths.length > 0 &&
@@ -66,15 +66,15 @@ watch(
       filePaths.every((x) => newVal.some((y) => y === x)) &&
       newVal.every((y) => filePaths.some((x) => x === y))
     ) {
-      return;
+      return
     }
 
     fileList.value = newVal.map((filePath) => {
-      return { url: filePath } as UploadUserFile;
-    });
+      return { url: filePath } as UploadUserFile
+    })
   },
   { immediate: true }
-);
+)
 
 /**
  * 自定义图片上传
@@ -83,38 +83,38 @@ watch(
  */
 async function handleUpload(options: UploadRequestOptions): Promise<any> {
   // 上传API调用
-  const { data: fileInfo } = await uploadFileApi(options.file);
+  const { data: fileInfo } = await uploadFileApi(options.file)
 
   // 上传成功需手动替换文件路径为远程URL，否则图片地址为预览地址 blob:http://
   const fileIndex = fileList.value.findIndex(
     (file) => file.uid == (options.file as any).uid
-  );
+  )
 
   fileList.value.splice(fileIndex, 1, {
     name: fileInfo.name,
-    url: fileInfo.url,
-  } as UploadUserFile);
+    url: fileInfo.url
+  } as UploadUserFile)
 
   emit(
-    "update:modelValue",
+    'update:modelValue',
     fileList.value.map((file) => file.url)
-  );
+  )
 }
 
 /**
  * 删除图片
  */
 function handleRemove(removeFile: UploadFile) {
-  const filePath = removeFile.url;
+  const filePath = removeFile.url
 
   if (filePath) {
     deleteFileApi(filePath).then(() => {
       // 删除成功回调
       emit(
-        "update:modelValue",
+        'update:modelValue',
         fileList.value.map((file) => file.url)
-      );
-    });
+      )
+    })
   }
 }
 
@@ -123,17 +123,17 @@ function handleRemove(removeFile: UploadFile) {
  */
 function handleBeforeUpload(file: UploadRawFile) {
   if (file.size > 2 * 1048 * 1048) {
-    ElMessage.warning("上传图片不能大于2M");
-    return false;
+    ElMessage.warning('上传图片不能大于2M')
+    return false
   }
-  return true;
+  return true
 }
 
 /**
  * 预览图片
  */
-const previewImg: UploadProps["onPreview"] = (uploadFile) => {
-  previewImgUrl.value = uploadFile.url!;
-  dialogVisible.value = true;
-};
+const previewImg: UploadProps['onPreview'] = (uploadFile) => {
+  previewImgUrl.value = uploadFile.url!
+  dialogVisible.value = true
+}
 </script>

@@ -1,7 +1,7 @@
 <!-- 字典组件示例 -->
 <script setup lang="ts">
-const stringValue = ref("1"); // 性别(值为String)
-const numberValue = ref(1); // 性别(值为Number)
+const stringValue = ref('1') // 性别(值为String)
+const numberValue = ref(1) // 性别(值为Number)
 </script>
 
 <template>

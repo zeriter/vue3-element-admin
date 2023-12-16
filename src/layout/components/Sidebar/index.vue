@@ -1,27 +1,27 @@
 <script setup lang="ts">
-import TopMenu from "./TopMenu.vue";
-import LeftMenu from "./LeftMenu.vue";
-import Logo from "./Logo.vue";
-import { useSettingsStore } from "@/store/modules/settings";
-import { usePermissionStore } from "@/store/modules/permission";
-import { useAppStore } from "@/store/modules/app";
-import { storeToRefs } from "pinia";
+import TopMenu from './TopMenu.vue'
+import LeftMenu from './LeftMenu.vue'
+import Logo from './Logo.vue'
+import { useSettingsStore } from '@/store/modules/settings'
+import { usePermissionStore } from '@/store/modules/permission'
+import { useAppStore } from '@/store/modules/app'
+import { storeToRefs } from 'pinia'
 
-const settingsStore = useSettingsStore();
-const permissionStore = usePermissionStore();
-const appStore = useAppStore();
-const { sidebarLogo } = storeToRefs(settingsStore);
-const layout = computed(() => settingsStore.layout);
-const showContent = ref(true);
+const settingsStore = useSettingsStore()
+const permissionStore = usePermissionStore()
+const appStore = useAppStore()
+const { sidebarLogo } = storeToRefs(settingsStore)
+const layout = computed(() => settingsStore.layout)
+const showContent = ref(true)
 watch(
   () => layout.value,
   () => {
-    showContent.value = false;
+    showContent.value = false
     nextTick(() => {
-      showContent.value = true;
-    });
+      showContent.value = true
+    })
   }
-);
+)
 </script>
 
 <template>

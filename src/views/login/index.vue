@@ -103,13 +103,13 @@
           type="primary"
           class="w-full"
           @click.prevent="handleLogin"
-          >{{ $t("login.login") }}
+          >{{ $t('login.login') }}
         </el-button>
 
         <!-- 账号密码提示 -->
         <div class="mt-10 text-sm">
-          <span>{{ $t("login.username") }}: admin</span>
-          <span class="ml-4"> {{ $t("login.password") }}: 123456</span>
+          <span>{{ $t('login.username') }}: admin</span>
+          <span class="ml-4"> {{ $t('login.password') }}: 123456</span>
         </div>
       </el-form>
     </el-card>
@@ -129,104 +129,104 @@
 </template>
 
 <script setup lang="ts">
-import { useI18n } from "vue-i18n";
-import router from "@/router";
-import LangSelect from "@/components/LangSelect/index.vue";
-import SvgIcon from "@/components/SvgIcon/index.vue";
-import IconEpSunny from "~icons/ep/sunny";
-import IconEpMoon from "~icons/ep/moon";
-import { useSettingsStore } from "@/store/modules/settings";
+import { useI18n } from 'vue-i18n'
+import router from '@/router'
+import LangSelect from '@/components/LangSelect/index.vue'
+import SvgIcon from '@/components/SvgIcon/index.vue'
+import IconEpSunny from '~icons/ep/sunny'
+import IconEpMoon from '~icons/ep/moon'
+import { useSettingsStore } from '@/store/modules/settings'
 
 // 状态管理依赖
-import { useUserStore } from "@/store/modules/user";
-import { useAppStore } from "@/store/modules/app";
+import { useUserStore } from '@/store/modules/user'
+import { useAppStore } from '@/store/modules/app'
 
 // API依赖
-import { LocationQuery, LocationQueryValue, useRoute } from "vue-router";
-import { getCaptchaApi } from "@/api/auth";
-import { LoginData } from "@/api/auth/types";
+import { LocationQuery, LocationQueryValue, useRoute } from 'vue-router'
+import { getCaptchaApi } from '@/api/auth'
+import { LoginData } from '@/api/auth/types'
 
-const settingsStore = useSettingsStore();
+const settingsStore = useSettingsStore()
 
-const { title, version } = settingsStore;
+const { title, version } = settingsStore
 /**
  * 明亮/暗黑主题切换
  */
-const isDark = ref<boolean>(settingsStore.theme === "dark");
+const isDark = ref<boolean>(settingsStore.theme === 'dark')
 const handleThemeChange = (isDark: any) => {
-  useToggle(isDark);
+  useToggle(isDark)
   settingsStore.changeSetting({
-    key: "theme",
-    value: isDark ? "dark" : "light",
-  });
-};
+    key: 'theme',
+    value: isDark ? 'dark' : 'light'
+  })
+}
 
 /**
  * 根据屏幕宽度切换设备模式
  */
-const appStore = useAppStore();
-const WIDTH = 992; // 响应式布局容器固定宽度  大屏（>=1200px） 中屏（>=992px） 小屏（>=768px）
-const { width } = useWindowSize();
+const appStore = useAppStore()
+const WIDTH = 992 // 响应式布局容器固定宽度  大屏（>=1200px） 中屏（>=992px） 小屏（>=768px）
+const { width } = useWindowSize()
 watchEffect(() => {
   if (width.value < WIDTH) {
-    appStore.toggleDevice("mobile");
+    appStore.toggleDevice('mobile')
   } else {
-    appStore.toggleDevice("desktop");
+    appStore.toggleDevice('desktop')
   }
-});
+})
 
-const loading = ref(false); // 按钮loading
-const isCapslock = ref(false); // 是否大写锁定
-const passwordVisible = ref(false); // 密码是否可见
-const captchaBase64 = ref(); // 验证码图片Base64字符串
-const loginFormRef = ref(ElForm); // 登录表单ref
+const loading = ref(false) // 按钮loading
+const isCapslock = ref(false) // 是否大写锁定
+const passwordVisible = ref(false) // 密码是否可见
+const captchaBase64 = ref() // 验证码图片Base64字符串
+const loginFormRef = ref(ElForm) // 登录表单ref
 
 const loginData = ref<LoginData>({
-  username: "admin",
-  password: "123456",
-});
+  username: 'admin',
+  password: '123456'
+})
 
-const { t } = useI18n();
+const { t } = useI18n()
 const loginRules = computed(() => {
-  const prefix = appStore.language === "en" ? "Please enter " : "请输入";
+  const prefix = appStore.language === 'en' ? 'Please enter ' : '请输入'
   return {
     username: [
       {
         required: true,
-        trigger: "blur",
-        message: `${prefix}${t("login.username")}`,
-      },
+        trigger: 'blur',
+        message: `${prefix}${t('login.username')}`
+      }
     ],
     password: [
       {
         required: true,
-        trigger: "blur",
+        trigger: 'blur',
         validator: (rule: any, value: any, callback: any) => {
           if (value.length < 6) {
-            callback(new Error("The password can not be less than 6 digits"));
+            callback(new Error('The password can not be less than 6 digits'))
           } else {
-            callback();
+            callback()
           }
         },
-        message: `${prefix}${t("login.password")}`,
-      },
+        message: `${prefix}${t('login.password')}`
+      }
     ],
     captchaCode: [
       {
         required: true,
-        trigger: "blur",
-        message: `${prefix}${t("login.captchaCode")}`,
-      },
-    ],
-  };
-});
+        trigger: 'blur',
+        message: `${prefix}${t('login.captchaCode')}`
+      }
+    ]
+  }
+})
 
 /**
  * 检查输入大小写状态
  */
 function checkCapslock(e: any) {
-  const { key } = e;
-  isCapslock.value = key && key.length === 1 && key >= "A" && key <= "Z";
+  const { key } = e
+  isCapslock.value = key && key.length === 1 && key >= 'A' && key <= 'Z'
 }
 
 /**
@@ -234,74 +234,74 @@ function checkCapslock(e: any) {
  */
 function getCaptcha() {
   getCaptchaApi().then(({ data }) => {
-    loginData.value.captchaKey = data.captchaKey;
-    captchaBase64.value = data.captchaBase64;
-  });
+    loginData.value.captchaKey = data.captchaKey
+    captchaBase64.value = data.captchaBase64
+  })
 }
 
 /**
  * 登录
  */
-const route = useRoute();
-const userStore = useUserStore();
+const route = useRoute()
+const userStore = useUserStore()
 function handleLogin() {
   loginFormRef.value.validate((valid: boolean) => {
     if (valid) {
-      loading.value = true;
+      loading.value = true
       userStore
         .login(loginData.value)
         .then(() => {
-          const query: LocationQuery = route.query;
+          const query: LocationQuery = route.query
 
-          const redirect = (query.redirect as LocationQueryValue) ?? "/";
+          const redirect = (query.redirect as LocationQueryValue) ?? '/'
 
           const otherQueryParams = Object.keys(query).reduce(
             (acc: any, cur: string) => {
-              if (cur !== "redirect") {
-                acc[cur] = query[cur];
+              if (cur !== 'redirect') {
+                acc[cur] = query[cur]
               }
-              return acc;
+              return acc
             },
             {}
-          );
+          )
 
-          router.push({ path: redirect, query: otherQueryParams });
+          router.push({ path: redirect, query: otherQueryParams })
         })
         .catch(() => {
           // 验证失败，重新生成验证码
-          getCaptcha();
+          getCaptcha()
         })
         .finally(() => {
-          loading.value = false;
-        });
+          loading.value = false
+        })
     }
-  });
+  })
 }
 
 onMounted(() => {
-  getCaptcha();
+  getCaptcha()
 
   // 主题初始化
-  const theme = useSettingsStore().theme;
-  useSettingsStore().changeSetting({ key: "theme", value: theme });
-  if (theme == "dark") {
-    document.documentElement.classList.add("dark");
+  const theme = useSettingsStore().theme
+  useSettingsStore().changeSetting({ key: 'theme', value: theme })
+  if (theme == 'dark') {
+    document.documentElement.classList.add('dark')
   } else {
-    document.documentElement.classList.remove("dark");
+    document.documentElement.classList.remove('dark')
   }
-});
+})
 </script>
 
 <style lang="scss" scoped>
 .dark .login-container {
-  background: url("@/assets/images/login-bg-dark.jpg") no-repeat center right;
+  background: url('@/assets/images/login-bg-dark.jpg') no-repeat center right;
 }
 
 .login-container {
   @apply w-full h-full flex-center;
 
   overflow-y: auto;
-  background: url("@/assets/images/login-bg.jpg") no-repeat center right;
+  background: url('@/assets/images/login-bg.jpg') no-repeat center right;
 
   .login-form {
     padding: 30px 10px;

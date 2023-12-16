@@ -1,26 +1,26 @@
-import { defineStore } from "pinia";
+import { defineStore } from 'pinia'
 
-export const useTagsViewStore = defineStore("tagsView", () => {
-  const visitedViews = ref<TagView[]>([]);
-  const cachedViews = ref<string[]>([]);
+export const useTagsViewStore = defineStore('tagsView', () => {
+  const visitedViews = ref<TagView[]>([])
+  const cachedViews = ref<string[]>([])
 
-  console.log("first visitedViews", visitedViews, "cachedViews", cachedViews);
+  console.log('first visitedViews', visitedViews, 'cachedViews', cachedViews)
 
   /**
    * 添加已访问视图到已访问视图列表中
    */
   function addVisitedView(view: TagView) {
-    console.log("addVisitedView", visitedViews, view);
+    console.log('addVisitedView', visitedViews, view)
     // 如果已经存在于已访问的视图列表中，则不再添加
     if (visitedViews.value.some((v) => v.fullPath === view.fullPath)) {
-      return;
+      return
     }
     // 如果视图是固定的（affix），则在已访问的视图列表的开头添加
     if (view.affix) {
-      visitedViews.value.unshift(view);
+      visitedViews.value.unshift(view)
     } else {
       // 如果视图不是固定的，则在已访问的视图列表的末尾添加
-      visitedViews.value.push(view);
+      visitedViews.value.push(view)
     }
   }
 
@@ -28,16 +28,16 @@ export const useTagsViewStore = defineStore("tagsView", () => {
    * 添加缓存视图到缓存视图列表中
    */
   function addCachedView(view: TagView) {
-    console.log("addCachedView", visitedViews, view);
-    const viewName = view.name;
+    console.log('addCachedView', visitedViews, view)
+    const viewName = view.name
     // 如果缓存视图名称已经存在于缓存视图列表中，则不再添加
     if (cachedViews.value.includes(viewName)) {
-      return;
+      return
     }
 
     // 如果视图需要缓存（keepAlive），则将其路由名称添加到缓存视图列表中
     if (view.keepAlive) {
-      cachedViews.value.push(viewName);
+      cachedViews.value.push(viewName)
     }
   }
 
@@ -49,152 +49,152 @@ export const useTagsViewStore = defineStore("tagsView", () => {
       for (const [i, v] of visitedViews.value.entries()) {
         // 找到与指定视图路径匹配的视图，在已访问视图列表中删除该视图
         if (v.path === view.path) {
-          visitedViews.value.splice(i, 1);
-          break;
+          visitedViews.value.splice(i, 1)
+          break
         }
       }
-      resolve([...visitedViews.value]);
-    });
+      resolve([...visitedViews.value])
+    })
   }
 
   function delCachedView(view: TagView) {
-    const viewName = view.name;
+    const viewName = view.name
     return new Promise((resolve) => {
-      const index = cachedViews.value.indexOf(viewName);
-      index > -1 && cachedViews.value.splice(index, 1);
-      resolve([...cachedViews.value]);
-    });
+      const index = cachedViews.value.indexOf(viewName)
+      index > -1 && cachedViews.value.splice(index, 1)
+      resolve([...cachedViews.value])
+    })
   }
 
   function delOtherVisitedViews(view: TagView) {
     return new Promise((resolve) => {
       visitedViews.value = visitedViews.value.filter((v) => {
-        return v?.affix || v.path === view.path;
-      });
-      resolve([...visitedViews.value]);
-    });
+        return v?.affix || v.path === view.path
+      })
+      resolve([...visitedViews.value])
+    })
   }
 
   function delOtherCachedViews(view: TagView) {
-    const viewName = view.name as string;
+    const viewName = view.name as string
     return new Promise((resolve) => {
-      const index = cachedViews.value.indexOf(viewName);
+      const index = cachedViews.value.indexOf(viewName)
       if (index > -1) {
-        cachedViews.value = cachedViews.value.slice(index, index + 1);
+        cachedViews.value = cachedViews.value.slice(index, index + 1)
       } else {
         // if index = -1, there is no cached tags
-        cachedViews.value = [];
+        cachedViews.value = []
       }
-      resolve([...cachedViews.value]);
-    });
+      resolve([...cachedViews.value])
+    })
   }
 
   function updateVisitedView(view: TagView) {
-    console.log("updateVisitedView", visitedViews, view);
+    console.log('updateVisitedView', visitedViews, view)
     for (let v of visitedViews.value) {
       if (v.path === view.path) {
-        v = Object.assign(v, view);
-        break;
+        v = Object.assign(v, view)
+        break
       }
     }
   }
 
   function addView(view: TagView) {
-    console.log("addView", visitedViews, view);
-    addVisitedView(view);
-    addCachedView(view);
+    console.log('addView', visitedViews, view)
+    addVisitedView(view)
+    addCachedView(view)
   }
 
   function delView(view: TagView) {
     return new Promise((resolve) => {
-      delVisitedView(view);
-      delCachedView(view);
+      delVisitedView(view)
+      delCachedView(view)
       resolve({
         visitedViews: [...visitedViews.value],
-        cachedViews: [...cachedViews.value],
-      });
-    });
+        cachedViews: [...cachedViews.value]
+      })
+    })
   }
 
   function delOtherViews(view: TagView) {
     return new Promise((resolve) => {
-      delOtherVisitedViews(view);
-      delOtherCachedViews(view);
+      delOtherVisitedViews(view)
+      delOtherCachedViews(view)
       resolve({
         visitedViews: [...visitedViews.value],
-        cachedViews: [...cachedViews.value],
-      });
-    });
+        cachedViews: [...cachedViews.value]
+      })
+    })
   }
 
   function delLeftViews(view: TagView) {
     return new Promise((resolve) => {
       const currIndex = visitedViews.value.findIndex(
         (v) => v.path === view.path
-      );
+      )
       if (currIndex === -1) {
-        return;
+        return
       }
       visitedViews.value = visitedViews.value.filter((item, index) => {
         if (index >= currIndex || item?.affix) {
-          return true;
+          return true
         }
 
-        const cacheIndex = cachedViews.value.indexOf(item.name);
+        const cacheIndex = cachedViews.value.indexOf(item.name)
         if (cacheIndex > -1) {
-          cachedViews.value.splice(cacheIndex, 1);
+          cachedViews.value.splice(cacheIndex, 1)
         }
-        return false;
-      });
+        return false
+      })
       resolve({
-        visitedViews: [...visitedViews.value],
-      });
-    });
+        visitedViews: [...visitedViews.value]
+      })
+    })
   }
   function delRightViews(view: TagView) {
     return new Promise((resolve) => {
       const currIndex = visitedViews.value.findIndex(
         (v) => v.path === view.path
-      );
+      )
       if (currIndex === -1) {
-        return;
+        return
       }
       visitedViews.value = visitedViews.value.filter((item, index) => {
         if (index <= currIndex || item?.affix) {
-          return true;
+          return true
         }
-      });
+      })
       resolve({
-        visitedViews: [...visitedViews.value],
-      });
-    });
+        visitedViews: [...visitedViews.value]
+      })
+    })
   }
 
   function delAllViews() {
     return new Promise((resolve) => {
-      const affixTags = visitedViews.value.filter((tag) => tag?.affix);
-      visitedViews.value = affixTags;
-      cachedViews.value = [];
+      const affixTags = visitedViews.value.filter((tag) => tag?.affix)
+      visitedViews.value = affixTags
+      cachedViews.value = []
       resolve({
         visitedViews: [...visitedViews.value],
-        cachedViews: [...cachedViews.value],
-      });
-    });
+        cachedViews: [...cachedViews.value]
+      })
+    })
   }
 
   function delAllVisitedViews() {
     return new Promise((resolve) => {
-      const affixTags = visitedViews.value.filter((tag) => tag?.affix);
-      visitedViews.value = affixTags;
-      resolve([...visitedViews.value]);
-    });
+      const affixTags = visitedViews.value.filter((tag) => tag?.affix)
+      visitedViews.value = affixTags
+      resolve([...visitedViews.value])
+    })
   }
 
   function delAllCachedViews() {
     return new Promise((resolve) => {
-      cachedViews.value = [];
-      resolve([...cachedViews.value]);
-    });
+      cachedViews.value = []
+      resolve([...cachedViews.value])
+    })
   }
 
   return {
@@ -214,6 +214,6 @@ export const useTagsViewStore = defineStore("tagsView", () => {
     delRightViews,
     delAllViews,
     delAllVisitedViews,
-    delAllCachedViews,
-  };
-});
+    delAllCachedViews
+  }
+})

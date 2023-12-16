@@ -76,78 +76,78 @@
 </template>
 
 <script setup lang="ts">
-import { default as Sortable, SortableEvent } from "sortablejs";
-import { fetchList } from "@/api/article";
+import { default as Sortable, SortableEvent } from 'sortablejs'
+import { fetchList } from '@/api/article'
 
 defineOptions({
   // eslint-disable-next-line
-  name: "DragTable",
-  inheritAttrs: false,
-});
+  name: 'DragTable',
+  inheritAttrs: false
+})
 
 interface List {
-  id: number;
-  timestamp: number;
-  title: string;
-  pageviews: number;
-  status: string;
+  id: number
+  timestamp: number
+  title: string
+  pageviews: number
+  status: string
 }
 
-const listLoading = ref<boolean>(true);
-const list: Ref = ref<List[]>([]);
-const oldList = ref<List[]>([]);
+const listLoading = ref<boolean>(true)
+const list: Ref = ref<List[]>([])
+const oldList = ref<List[]>([])
 
 const formatDate = (timestamp: any) => {
-  const date = new Date(timestamp);
+  const date = new Date(timestamp)
   return date
-    .toLocaleString("zh-CN", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
+    .toLocaleString('zh-CN', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
     })
-    .replace(/\//g, "-");
-};
+    .replace(/\//g, '-')
+}
 
 const statusType = (status: string): any => {
   const statusMap = {
-    published: "success",
-    draft: "info",
-    deleted: "danger",
-  };
-  return statusMap[status as keyof typeof statusMap];
-};
+    published: 'success',
+    draft: 'info',
+    deleted: 'danger'
+  }
+  return statusMap[status as keyof typeof statusMap]
+}
 
 // 行拖拽
 const rowDrag = function () {
   // 要拖拽元素的父容器
   const tbody = document.querySelector(
-    ".draggable .el-table__body-wrapper tbody"
-  );
-  if (!tbody) return;
+    '.draggable .el-table__body-wrapper tbody'
+  )
+  if (!tbody) return
   Sortable.create(tbody as HTMLElement, {
     //  可被拖拽的子元素
-    draggable: ".draggable .el-table__row",
+    draggable: '.draggable .el-table__row',
     onEnd(event: SortableEvent) {
       if (event.oldIndex !== undefined && event.newIndex !== undefined) {
-        const currRow = list.value.splice(event.oldIndex, 1)[0];
-        list.value.splice(event.newIndex, 0, currRow);
+        const currRow = list.value.splice(event.oldIndex, 1)[0]
+        list.value.splice(event.newIndex, 0, currRow)
       }
-    },
-  });
-};
+    }
+  })
+}
 
 onMounted(() => {
   fetchList({}).then((res) => {
-    listLoading.value = false;
-    list.value = res.data.items;
-    oldList.value = list.value.map((v: any) => v.id);
-    rowDrag();
-  });
-});
+    listLoading.value = false
+    list.value = res.data.items
+    oldList.value = list.value.map((v: any) => v.id)
+    rowDrag()
+  })
+})
 </script>
 
 <style>

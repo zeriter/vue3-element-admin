@@ -1,27 +1,27 @@
-import { defineStore } from "pinia";
-import defaultSettings from "@/settings";
+import { defineStore } from 'pinia'
+import defaultSettings from '@/settings'
 
-export const useSettingsStore = defineStore("setting", () => {
-  const title = defaultSettings.title;
-  const version = defaultSettings.version;
+export const useSettingsStore = defineStore('setting', () => {
+  const title = defaultSettings.title
+  const version = defaultSettings.version
 
-  const tagsView = useStorage<boolean>("tagsView", defaultSettings.tagsView);
+  const tagsView = useStorage<boolean>('tagsView', defaultSettings.tagsView)
 
-  const showSettings = ref<boolean>(defaultSettings.showSettings);
-  const sidebarLogo = ref<boolean>(defaultSettings.sidebarLogo);
+  const showSettings = ref<boolean>(defaultSettings.showSettings)
+  const sidebarLogo = ref<boolean>(defaultSettings.sidebarLogo)
   const fixedHeader = useStorage<boolean>(
-    "fixedHeader",
+    'fixedHeader',
     defaultSettings.fixedHeader
-  );
-  const layout = useStorage<string>("layout", defaultSettings.layout);
+  )
+  const layout = useStorage<string>('layout', defaultSettings.layout)
   const themeColor = useStorage<string>(
-    "themeColor",
+    'themeColor',
     defaultSettings.themeColor
-  );
-  const theme = useStorage<string>("theme", defaultSettings.theme);
+  )
+  const theme = useStorage<string>('theme', defaultSettings.theme)
 
   // Whether to enable watermark
-  const watermark = useStorage<any>("watermark", defaultSettings.watermark);
+  const watermark = useStorage<any>('watermark', defaultSettings.watermark)
 
   const settingsMap: Record<string, Ref<any>> = {
     showSettings,
@@ -31,17 +31,17 @@ export const useSettingsStore = defineStore("setting", () => {
     layout,
     themeColor,
     theme,
-    watermark: watermark.value,
-  };
+    watermark: watermark.value
+  }
 
   function changeSetting({ key, value }: { key: string; value: any }) {
-    const setting = settingsMap[key];
+    const setting = settingsMap[key]
     if (setting !== undefined) {
-      setting.value = value;
-      if (key === "theme" && value === "dark") {
-        document.documentElement.classList.add("dark");
+      setting.value = value
+      if (key === 'theme' && value === 'dark') {
+        document.documentElement.classList.add('dark')
       } else {
-        document.documentElement.classList.remove("dark");
+        document.documentElement.classList.remove('dark')
       }
     }
   }
@@ -57,6 +57,6 @@ export const useSettingsStore = defineStore("setting", () => {
     themeColor,
     changeSetting,
     theme,
-    watermark,
-  };
-});
+    watermark
+  }
+})

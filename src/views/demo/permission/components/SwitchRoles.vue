@@ -10,18 +10,18 @@
 </template>
 
 <script setup lang="ts">
-import { useUserStoreHook } from "@/store/modules/user";
-import { storeToRefs } from "pinia";
+import { useUserStoreHook } from '@/store/modules/user'
+import { storeToRefs } from 'pinia'
 
-const emit = defineEmits(["change"]);
-const store = storeToRefs(useUserStoreHook());
-const { roles } = store.user.value;
+const emit = defineEmits(['change'])
+const store = storeToRefs(useUserStoreHook())
+const { roles } = store.user.value
 
 const switchRoles = computed({
   get: () => roles[0],
   set: (val) => {
-    Object.assign(roles, [val]);
-    emit("change");
-  },
-});
+    Object.assign(roles, [val])
+    emit('change')
+  }
+})
 </script>

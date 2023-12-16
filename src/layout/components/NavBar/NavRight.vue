@@ -20,7 +20,7 @@
     <template #dropdown>
       <el-dropdown-menu>
         <router-link to="/">
-          <el-dropdown-item>{{ $t("navbar.dashboard") }}</el-dropdown-item>
+          <el-dropdown-item>{{ $t('navbar.dashboard') }}</el-dropdown-item>
         </router-link>
         <a
           target="_blank"
@@ -29,57 +29,57 @@
           <el-dropdown-item>Github</el-dropdown-item>
         </a>
         <a target="_blank" href="https://gitee.com/haoxr">
-          <el-dropdown-item>{{ $t("navbar.gitee") }}</el-dropdown-item>
+          <el-dropdown-item>{{ $t('navbar.gitee') }}</el-dropdown-item>
         </a>
         <a target="_blank" href="https://juejin.cn/post/7228990409909108793">
-          <el-dropdown-item>{{ $t("navbar.document") }}</el-dropdown-item>
+          <el-dropdown-item>{{ $t('navbar.document') }}</el-dropdown-item>
         </a>
         <el-dropdown-item divided @click="logout">
-          {{ $t("navbar.logout") }}
+          {{ $t('navbar.logout') }}
         </el-dropdown-item>
       </el-dropdown-menu>
     </template>
   </el-dropdown>
 </template>
 <script setup lang="ts">
-import { storeToRefs } from "pinia";
-import { useRoute, useRouter } from "vue-router";
-import { useAppStore } from "@/store/modules/app";
-import { useTagsViewStore } from "@/store/modules/tagsView";
-import { useUserStore } from "@/store/modules/user";
+import { storeToRefs } from 'pinia'
+import { useRoute, useRouter } from 'vue-router'
+import { useAppStore } from '@/store/modules/app'
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { useUserStore } from '@/store/modules/user'
 
-const appStore = useAppStore();
-const tagsViewStore = useTagsViewStore();
-const userStore = useUserStore();
+const appStore = useAppStore()
+const tagsViewStore = useTagsViewStore()
+const userStore = useUserStore()
 
-const route = useRoute();
-const router = useRouter();
+const route = useRoute()
+const router = useRouter()
 
-const { device } = storeToRefs(appStore); // 设备类型：desktop-宽屏设备 || mobile-窄屏设备
+const { device } = storeToRefs(appStore) // 设备类型：desktop-宽屏设备 || mobile-窄屏设备
 
 /**
  * vueUse 全屏
  */
-const { isFullscreen, toggle } = useFullscreen();
+const { isFullscreen, toggle } = useFullscreen()
 
 /**
  * 注销
  */
 function logout() {
-  ElMessageBox.confirm("确定注销并退出系统吗？", "提示", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    type: "warning",
+  ElMessageBox.confirm('确定注销并退出系统吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
   }).then(() => {
     userStore
       .logout()
       .then(() => {
-        tagsViewStore.delAllViews();
+        tagsViewStore.delAllViews()
       })
       .then(() => {
-        router.push(`/login?redirect=${route.fullPath}`);
-      });
-  });
+        router.push(`/login?redirect=${route.fullPath}`)
+      })
+  })
 }
 </script>
 <style lang="scss" scoped>

@@ -1,9 +1,9 @@
 <!-- 用户管理 -->
 <script setup lang="ts">
 defineOptions({
-  name: "User",
-  inheritAttrs: false,
-});
+  name: 'User',
+  inheritAttrs: false
+})
 
 import {
   getUserPage,
@@ -14,141 +14,141 @@ import {
   updateUserPassword,
   downloadTemplateApi,
   exportUser,
-  importUser,
-} from "@/api/user";
-import { getDeptOptions } from "@/api/dept";
-import { getRoleOptions } from "@/api/role";
+  importUser
+} from '@/api/user'
+import { getDeptOptions } from '@/api/dept'
+import { getRoleOptions } from '@/api/role'
 
-import { UserForm, UserQuery, UserPageVO } from "@/api/user/types";
-import type { UploadInstance } from "element-plus";
-import { genFileId } from "element-plus";
+import { UserForm, UserQuery, UserPageVO } from '@/api/user/types'
+import type { UploadInstance } from 'element-plus'
+import { genFileId } from 'element-plus'
 
-const queryFormRef = ref(ElForm); // 查询表单
-const userFormRef = ref(ElForm); // 用户表单
-const uploadRef = ref<UploadInstance>(); // 上传组件
+const queryFormRef = ref(ElForm) // 查询表单
+const userFormRef = ref(ElForm) // 用户表单
+const uploadRef = ref<UploadInstance>() // 上传组件
 
-const loading = ref(false); //  加载状态
-const removeIds = ref([]); // 删除用户ID集合 用于批量删除
+const loading = ref(false) //  加载状态
+const removeIds = ref([]) // 删除用户ID集合 用于批量删除
 const queryParams = reactive<UserQuery>({
   pageNum: 1,
-  pageSize: 10,
-});
-const dateTimeRange = ref("");
-const total = ref(0); // 数据总数
-const pageData = ref<UserPageVO[]>(); // 用户分页数据
-const deptList = ref<OptionType[]>(); // 部门下拉数据源
-const roleList = ref<OptionType[]>(); // 角色下拉数据源
+  pageSize: 10
+})
+const dateTimeRange = ref('')
+const total = ref(0) // 数据总数
+const pageData = ref<UserPageVO[]>() // 用户分页数据
+const deptList = ref<OptionType[]>() // 部门下拉数据源
+const roleList = ref<OptionType[]>() // 角色下拉数据源
 
 watch(dateTimeRange, (newVal) => {
   if (newVal) {
-    queryParams.startTime = newVal[0];
-    queryParams.endTime = newVal[1];
+    queryParams.startTime = newVal[0]
+    queryParams.endTime = newVal[1]
   }
-});
+})
 
 // 弹窗对象
 const dialog = reactive({
   visible: false,
-  type: "user-form",
+  type: 'user-form',
   width: 800,
-  title: "",
-});
+  title: ''
+})
 
 // 用户表单数据
 const formData = reactive<UserForm>({
-  status: 1,
-});
+  status: 1
+})
 
 // 用户导入数据
 const importData = reactive({
   deptId: undefined,
   file: undefined,
-  fileList: [],
-});
+  fileList: []
+})
 
 // 校验规则
 const rules = reactive({
-  username: [{ required: true, message: "用户名不能为空", trigger: "blur" }],
-  nickname: [{ required: true, message: "用户昵称不能为空", trigger: "blur" }],
-  deptId: [{ required: true, message: "所属部门不能为空", trigger: "blur" }],
-  roleIds: [{ required: true, message: "用户角色不能为空", trigger: "blur" }],
+  username: [{ required: true, message: '用户名不能为空', trigger: 'blur' }],
+  nickname: [{ required: true, message: '用户昵称不能为空', trigger: 'blur' }],
+  deptId: [{ required: true, message: '所属部门不能为空', trigger: 'blur' }],
+  roleIds: [{ required: true, message: '用户角色不能为空', trigger: 'blur' }],
   email: [
     {
       pattern: /\w[-\w.+]*@([A-Za-z0-9][-A-Za-z0-9]+\.)+[A-Za-z]{2,14}/,
-      message: "请输入正确的邮箱地址",
-      trigger: "blur",
-    },
+      message: '请输入正确的邮箱地址',
+      trigger: 'blur'
+    }
   ],
   mobile: [
     {
       pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
-      message: "请输入正确的手机号码",
-      trigger: "blur",
-    },
-  ],
-});
+      message: '请输入正确的手机号码',
+      trigger: 'blur'
+    }
+  ]
+})
 
 /** 查询 */
 function handleQuery() {
-  loading.value = true;
+  loading.value = true
   getUserPage(queryParams)
     .then(({ data }) => {
-      pageData.value = data.list;
-      total.value = data.total;
+      pageData.value = data.list
+      total.value = data.total
     })
     .finally(() => {
-      loading.value = false;
-    });
+      loading.value = false
+    })
 }
 
 /** 重置查询 */
 function resetQuery() {
-  queryFormRef.value.resetFields();
-  dateTimeRange.value = "";
-  queryParams.pageNum = 1;
-  queryParams.deptId = undefined;
-  queryParams.startTime = undefined;
-  queryParams.endTime = undefined;
-  handleQuery();
+  queryFormRef.value.resetFields()
+  dateTimeRange.value = ''
+  queryParams.pageNum = 1
+  queryParams.deptId = undefined
+  queryParams.startTime = undefined
+  queryParams.endTime = undefined
+  handleQuery()
 }
 
 /** 行选中 */
 function handleSelectionChange(selection: any) {
-  removeIds.value = selection.map((item: any) => item.id);
+  removeIds.value = selection.map((item: any) => item.id)
 }
 
 /** 重置密码 */
 function resetPassword(row: { [key: string]: any }) {
   ElMessageBox.prompt(
-    "请输入用户「" + row.username + "」的新密码",
-    "重置密码",
+    '请输入用户「' + row.username + '」的新密码',
+    '重置密码',
     {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
+      confirmButtonText: '确定',
+      cancelButtonText: '取消'
     }
   ).then(({ value }) => {
     if (!value) {
-      ElMessage.warning("请输入新密码");
-      return false;
+      ElMessage.warning('请输入新密码')
+      return false
     }
     updateUserPassword(row.id, value).then(() => {
-      ElMessage.success("密码重置成功，新密码是：" + value);
-    });
-  });
+      ElMessage.success('密码重置成功，新密码是：' + value)
+    })
+  })
 }
 
 /** 加载角色下拉数据源 */
 async function loadRoleOptions() {
   getRoleOptions().then((response) => {
-    roleList.value = response.data;
-  });
+    roleList.value = response.data
+  })
 }
 
 /** 加载部门下拉数据源 */
 async function loadDeptOptions() {
   getDeptOptions().then((response) => {
-    deptList.value = response.data;
-  });
+    deptList.value = response.data
+  })
 }
 
 /**
@@ -158,26 +158,26 @@ async function loadDeptOptions() {
  * @param id 用户ID
  */
 async function openDialog(type: string, id?: number) {
-  dialog.visible = true;
-  dialog.type = type;
+  dialog.visible = true
+  dialog.type = type
 
-  if (dialog.type === "user-form") {
+  if (dialog.type === 'user-form') {
     // 用户表单弹窗
-    await loadDeptOptions();
-    await loadRoleOptions();
+    await loadDeptOptions()
+    await loadRoleOptions()
     if (id) {
-      dialog.title = "修改用户";
+      dialog.title = '修改用户'
       getUserForm(id).then(({ data }) => {
-        Object.assign(formData, { ...data });
-      });
+        Object.assign(formData, { ...data })
+      })
     } else {
-      dialog.title = "新增用户";
+      dialog.title = '新增用户'
     }
-  } else if (dialog.type === "user-import") {
+  } else if (dialog.type === 'user-import') {
     // 用户导入弹窗
-    dialog.title = "导入用户";
-    dialog.width = 600;
-    loadDeptOptions();
+    dialog.title = '导入用户'
+    dialog.width = 600
+    loadDeptOptions()
   }
 }
 
@@ -187,150 +187,150 @@ async function openDialog(type: string, id?: number) {
  * @param type 弹窗类型  用户表单：user-form | 用户导入：user-import
  */
 function closeDialog() {
-  dialog.visible = false;
-  if (dialog.type === "user-form") {
-    userFormRef.value.resetFields();
-    userFormRef.value.clearValidate();
+  dialog.visible = false
+  if (dialog.type === 'user-form') {
+    userFormRef.value.resetFields()
+    userFormRef.value.clearValidate()
 
-    formData.id = undefined;
-    formData.status = 1;
-  } else if (dialog.type === "user-import") {
-    importData.file = undefined;
-    importData.fileList = [];
+    formData.id = undefined
+    formData.status = 1
+  } else if (dialog.type === 'user-import') {
+    importData.file = undefined
+    importData.fileList = []
   }
 }
 
 /** 表单提交 */
 const handleSubmit = useThrottleFn(() => {
-  if (dialog.type === "user-form") {
+  if (dialog.type === 'user-form') {
     userFormRef.value.validate((valid: any) => {
       if (valid) {
-        const userId = formData.id;
-        loading.value = true;
+        const userId = formData.id
+        loading.value = true
         if (userId) {
           updateUser(userId, formData)
             .then(() => {
-              ElMessage.success("修改用户成功");
-              closeDialog();
-              resetQuery();
+              ElMessage.success('修改用户成功')
+              closeDialog()
+              resetQuery()
             })
-            .finally(() => (loading.value = false));
+            .finally(() => (loading.value = false))
         } else {
           addUser(formData)
             .then(() => {
-              ElMessage.success("新增用户成功");
-              closeDialog();
-              resetQuery();
+              ElMessage.success('新增用户成功')
+              closeDialog()
+              resetQuery()
             })
-            .finally(() => (loading.value = false));
+            .finally(() => (loading.value = false))
         }
       }
-    });
-  } else if (dialog.type === "user-import") {
+    })
+  } else if (dialog.type === 'user-import') {
     if (!importData?.deptId) {
-      ElMessage.warning("请选择部门");
-      return false;
+      ElMessage.warning('请选择部门')
+      return false
     }
     if (!importData?.file) {
-      ElMessage.warning("上传Excel文件不能为空");
-      return false;
+      ElMessage.warning('上传Excel文件不能为空')
+      return false
     }
     importUser(importData?.deptId, importData?.file).then((response) => {
-      ElMessage.success(response.data);
-      closeDialog();
-      resetQuery();
-    });
+      ElMessage.success(response.data)
+      closeDialog()
+      resetQuery()
+    })
   }
-}, 3000);
+}, 3000)
 
 /** 删除用户 */
 function handleDelete(id?: number) {
-  const userIds = [id || removeIds.value].join(",");
+  const userIds = [id || removeIds.value].join(',')
   if (!userIds) {
-    ElMessage.warning("请勾选删除项");
-    return;
+    ElMessage.warning('请勾选删除项')
+    return
   }
 
-  ElMessageBox.confirm("确认删除用户?", "警告", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    type: "warning",
+  ElMessageBox.confirm('确认删除用户?', '警告', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
   }).then(function () {
     deleteUsers(userIds).then(() => {
-      ElMessage.success("删除成功");
-      resetQuery();
-    });
-  });
+      ElMessage.success('删除成功')
+      resetQuery()
+    })
+  })
 }
 
 /** 下载导入模板 */
 function downloadTemplate() {
   downloadTemplateApi().then((response: any) => {
-    const fileData = response.data;
+    const fileData = response.data
     const fileName = decodeURI(
-      response.headers["content-disposition"].split(";")[1].split("=")[1]
-    );
+      response.headers['content-disposition'].split(';')[1].split('=')[1]
+    )
     const fileType =
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8";
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8'
 
-    const blob = new Blob([fileData], { type: fileType });
-    const downloadUrl = window.URL.createObjectURL(blob);
+    const blob = new Blob([fileData], { type: fileType })
+    const downloadUrl = window.URL.createObjectURL(blob)
 
-    const downloadLink = document.createElement("a");
-    downloadLink.href = downloadUrl;
-    downloadLink.download = fileName;
+    const downloadLink = document.createElement('a')
+    downloadLink.href = downloadUrl
+    downloadLink.download = fileName
 
-    document.body.appendChild(downloadLink);
-    downloadLink.click();
+    document.body.appendChild(downloadLink)
+    downloadLink.click()
 
-    document.body.removeChild(downloadLink);
-    window.URL.revokeObjectURL(downloadUrl);
-  });
+    document.body.removeChild(downloadLink)
+    window.URL.revokeObjectURL(downloadUrl)
+  })
 }
 
 /** Excel文件 Change */
 function handleFileChange(file: any) {
-  importData.file = file.raw;
-  console.log(importData.file);
+  importData.file = file.raw
+  console.log(importData.file)
 }
 
 /** Excel文件 Exceed  */
 function handleFileExceed(files: any) {
-  uploadRef.value!.clearFiles();
-  const file = files[0];
-  file.uid = genFileId();
-  uploadRef.value!.handleStart(file);
-  importData.file = file;
+  uploadRef.value!.clearFiles()
+  const file = files[0]
+  file.uid = genFileId()
+  uploadRef.value!.handleStart(file)
+  importData.file = file
 }
 
 /** 导出用户 */
 function handleExport() {
   exportUser(queryParams).then((response: any) => {
-    const fileData = response.data;
+    const fileData = response.data
     const fileName = decodeURI(
-      response.headers["content-disposition"].split(";")[1].split("=")[1]
-    );
+      response.headers['content-disposition'].split(';')[1].split('=')[1]
+    )
     const fileType =
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8";
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8'
 
-    const blob = new Blob([fileData], { type: fileType });
-    const downloadUrl = window.URL.createObjectURL(blob);
+    const blob = new Blob([fileData], { type: fileType })
+    const downloadUrl = window.URL.createObjectURL(blob)
 
-    const downloadLink = document.createElement("a");
-    downloadLink.href = downloadUrl;
-    downloadLink.download = fileName;
+    const downloadLink = document.createElement('a')
+    downloadLink.href = downloadUrl
+    downloadLink.download = fileName
 
-    document.body.appendChild(downloadLink);
-    downloadLink.click();
+    document.body.appendChild(downloadLink)
+    downloadLink.click()
 
-    document.body.removeChild(downloadLink);
-    window.URL.revokeObjectURL(downloadUrl);
-  });
+    document.body.removeChild(downloadLink)
+    window.URL.revokeObjectURL(downloadUrl)
+  })
 }
 
 onMounted(() => {
-  handleQuery();
-});
+  handleQuery()
+})
 </script>
 
 <template>
@@ -479,7 +479,7 @@ onMounted(() => {
             <el-table-column label="状态" align="center" prop="status">
               <template #default="scope">
                 <el-tag :type="scope.row.status == 1 ? 'success' : 'info'">{{
-                  scope.row.status == 1 ? "启用" : "禁用"
+                  scope.row.status == 1 ? '启用' : '禁用'
                 }}</el-tag>
               </template>
             </el-table-column>
