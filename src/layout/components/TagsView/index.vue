@@ -57,110 +57,110 @@
 </template>
 
 <script setup lang="ts">
-import { storeToRefs } from "pinia";
-import { useRoute, useRouter, RouteRecordRaw } from "vue-router";
-import { resolve } from "path-browserify";
+import { storeToRefs } from 'pinia'
+import { useRoute, useRouter, RouteRecordRaw } from 'vue-router'
+import { resolve } from 'path-browserify'
 
-import { translateRouteTitle } from "@/utils/i18n";
+import { translateRouteTitle } from '@/utils/i18n'
 
-import { usePermissionStore } from "@/store/modules/permission";
-import { useTagsViewStore } from "@/store/modules/tagsView";
-import { useSettingsStore } from "@/store/modules/settings";
-import { useAppStore } from "@/store/modules/app";
+import { usePermissionStore } from '@/store/modules/permission'
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { useSettingsStore } from '@/store/modules/settings'
+import { useAppStore } from '@/store/modules/app'
 
-import ScrollPane from "./ScrollPane.vue";
+import ScrollPane from './ScrollPane.vue'
 
-const { proxy } = getCurrentInstance()!;
-const router = useRouter();
-const route = useRoute();
+const { proxy } = getCurrentInstance()!
+const router = useRouter()
+const route = useRoute()
 
-const permissionStore = usePermissionStore();
-const tagsViewStore = useTagsViewStore();
-const appStore = useAppStore();
+const permissionStore = usePermissionStore()
+const tagsViewStore = useTagsViewStore()
+const appStore = useAppStore()
 
-const { visitedViews } = storeToRefs(tagsViewStore);
-console.log("visitedViews", visitedViews);
-const settingsStore = useSettingsStore();
-const layout = computed(() => settingsStore.layout);
+const { visitedViews } = storeToRefs(tagsViewStore)
+console.log('visitedViews', visitedViews)
+const settingsStore = useSettingsStore()
+const layout = computed(() => settingsStore.layout)
 
 const selectedTag = ref<TagView>({
-  path: "",
-  fullPath: "",
-  name: "",
-  title: "",
+  path: '',
+  fullPath: '',
+  name: '',
+  title: '',
   affix: false,
-  keepAlive: false,
-});
+  keepAlive: false
+})
 
-const affixTags = ref<TagView[]>([]);
-const scrollPaneRef = ref();
-const left = ref(0);
-const top = ref(0);
+const affixTags = ref<TagView[]>([])
+const scrollPaneRef = ref()
+const left = ref(0)
+const top = ref(0)
 
 watch(
   route,
   () => {
-    addTags();
-    moveToCurrentTag();
+    addTags()
+    moveToCurrentTag()
   },
   {
-    immediate: true, //初始化立即执行
+    immediate: true //初始化立即执行
   }
-);
+)
 
-const tagMenuVisible = ref(false); // 标签操作菜单显示状态
+const tagMenuVisible = ref(false) // 标签操作菜单显示状态
 watch(tagMenuVisible, (value) => {
   if (value) {
-    document.body.addEventListener("click", closeTagMenu);
+    document.body.addEventListener('click', closeTagMenu)
   } else {
-    document.body.removeEventListener("click", closeTagMenu);
+    document.body.removeEventListener('click', closeTagMenu)
   }
-});
+})
 
-function filterAffixTags(routes: RouteRecordRaw[], basePath = "/") {
+function filterAffixTags(routes: RouteRecordRaw[], basePath = '/') {
   const processRoute = (route: RouteRecordRaw) => {
-    const fullPath = resolve(basePath, route.path);
+    const fullPath = resolve(basePath, route.path)
 
     const tag: TagView = {
       path: route.path,
       fullPath,
       name: String(route.name),
-      title: route.meta?.title || "no-name",
+      title: route.meta?.title || 'no-name',
       affix: route.meta?.affix,
-      keepAlive: route.meta?.keepAlive,
-    };
+      keepAlive: route.meta?.keepAlive
+    }
 
     if (tag.affix) {
-      tags.push(tag);
+      tags.push(tag)
     }
 
     if (route.children) {
-      route.children.forEach(processRoute);
+      route.children.forEach(processRoute)
     }
-  };
+  }
 
-  let tags: TagView[] = [];
-  routes.forEach(processRoute);
+  let tags: TagView[] = []
+  routes.forEach(processRoute)
 
-  console.log("filterAffixTags", tags);
+  console.log('filterAffixTags', tags)
 
-  return tags;
+  return tags
 }
 
 function initTags() {
-  const tags: TagView[] = filterAffixTags(permissionStore.routes);
-  console.log("initTags", tags);
-  affixTags.value = tags;
+  const tags: TagView[] = filterAffixTags(permissionStore.routes)
+  console.log('initTags', tags)
+  affixTags.value = tags
   for (const tag of tags) {
     // Must have tag name
     if (tag.name) {
-      tagsViewStore.addVisitedView(tag);
+      tagsViewStore.addVisitedView(tag)
     }
   }
 }
 
 function addTags() {
-  console.log("addTags", visitedViews);
+  console.log('addTags', visitedViews)
   if (route.meta.title) {
     tagsViewStore.addView({
       name: route.name as string,
@@ -168,51 +168,51 @@ function addTags() {
       path: route.path,
       fullPath: route.fullPath,
       affix: route.meta?.affix,
-      keepAlive: route.meta?.keepAlive,
-    });
+      keepAlive: route.meta?.keepAlive
+    })
   }
 }
 
 function moveToCurrentTag() {
-  console.log("moveToCurrentTag", visitedViews);
+  console.log('moveToCurrentTag', visitedViews)
   // 使用 nextTick() 的目的是确保在更新 tagsView 组件之前，scrollPaneRef 对象已经滚动到了正确的位置。
   nextTick(() => {
     for (const tag of visitedViews.value) {
       if (tag.path === route.path) {
-        scrollPaneRef.value.moveToTarget(tag);
+        scrollPaneRef.value.moveToTarget(tag)
         // when query is different then update
         // route.query = { ...route.query, ...tag.query };
         if (tag.fullPath !== route.fullPath) {
           tagsViewStore.updateVisitedView({
             name: route.name as string,
-            title: route.meta.title || "",
+            title: route.meta.title || '',
             path: route.path,
             fullPath: route.fullPath,
             affix: route.meta?.affix,
-            keepAlive: route.meta?.keepAlive,
-          });
+            keepAlive: route.meta?.keepAlive
+          })
         }
       }
     }
-  });
+  })
 }
 
 function isActive(tag: TagView) {
-  return tag.fullPath === route.fullPath;
+  return tag.fullPath === route.fullPath
 }
 
 function isAffix(tag: TagView) {
-  return tag?.affix;
+  return tag?.affix
 }
 
 function isFirstView() {
   try {
     return (
-      selectedTag.value.fullPath === "/dashboard" ||
+      selectedTag.value.fullPath === '/dashboard' ||
       selectedTag.value.fullPath === tagsViewStore.visitedViews[1].fullPath
-    );
+    )
   } catch (err) {
-    return false;
+    return false
   }
 }
 
@@ -221,32 +221,32 @@ function isLastView() {
     return (
       selectedTag.value.fullPath ===
       tagsViewStore.visitedViews[tagsViewStore.visitedViews.length - 1].fullPath
-    );
+    )
   } catch (err) {
-    return false;
+    return false
   }
 }
 
 function refreshSelectedTag(view: TagView) {
-  tagsViewStore.delCachedView(view);
-  const { fullPath } = view;
+  tagsViewStore.delCachedView(view)
+  const { fullPath } = view
   nextTick(() => {
-    router.replace({ path: "/redirect" + fullPath });
-  });
+    router.replace({ path: '/redirect' + fullPath })
+  })
 }
 
 function toLastView(visitedViews: TagView[], view?: TagView) {
-  const latestView = visitedViews.slice(-1)[0];
+  const latestView = visitedViews.slice(-1)[0]
   if (latestView && latestView.fullPath) {
-    router.push(latestView.fullPath);
+    router.push(latestView.fullPath)
   } else {
     // now the default is to redirect to the home page if there is no tags-view,
     // you can adjust it according to your needs.
-    if (view?.name === "Dashboard") {
+    if (view?.name === 'Dashboard') {
       // to reload home page
-      router.replace({ path: "/redirect" + view.fullPath });
+      router.replace({ path: '/redirect' + view.fullPath })
     } else {
-      router.push("/");
+      router.push('/')
     }
   }
 }
@@ -254,9 +254,9 @@ function toLastView(visitedViews: TagView[], view?: TagView) {
 function closeSelectedTag(view: TagView) {
   tagsViewStore.delView(view).then((res: any) => {
     if (isActive(view)) {
-      toLastView(res.visitedViews, view);
+      toLastView(res.visitedViews, view)
     }
-  });
+  })
 }
 
 function closeLeftTags() {
@@ -264,114 +264,114 @@ function closeLeftTags() {
     if (
       !res.visitedViews.find((item: any) => item.fullPath === route.fullPath)
     ) {
-      toLastView(res.visitedViews);
+      toLastView(res.visitedViews)
     }
-  });
+  })
 }
 function closeRightTags() {
   tagsViewStore.delRightViews(selectedTag.value).then((res: any) => {
     if (
       !res.visitedViews.find((item: any) => item.fullPath === route.fullPath)
     ) {
-      toLastView(res.visitedViews);
+      toLastView(res.visitedViews)
     }
-  });
+  })
 }
 
 function closeOtherTags() {
-  router.push(selectedTag.value);
+  router.push(selectedTag.value)
   tagsViewStore.delOtherViews(selectedTag.value).then(() => {
-    moveToCurrentTag();
-  });
+    moveToCurrentTag()
+  })
 }
 
 function closeAllTags(view: TagView) {
   tagsViewStore.delAllViews().then((res: any) => {
-    toLastView(res.visitedViews, view);
-  });
+    toLastView(res.visitedViews, view)
+  })
 }
 
 function openTagMenu(tag: TagView, e: MouseEvent) {
-  const menuMinWidth = 105;
+  const menuMinWidth = 105
 
-  const offsetLeft = proxy?.$el.getBoundingClientRect().left; // container margin left
-  const offsetWidth = proxy?.$el.offsetWidth; // container width
-  const maxLeft = offsetWidth - menuMinWidth; // left boundary
-  const l = e.clientX - offsetLeft + 15; // 15: margin right
+  const offsetLeft = proxy?.$el.getBoundingClientRect().left // container margin left
+  const offsetWidth = proxy?.$el.offsetWidth // container width
+  const maxLeft = offsetWidth - menuMinWidth // left boundary
+  const l = e.clientX - offsetLeft + 15 // 15: margin right
 
   if (l > maxLeft) {
-    left.value = maxLeft;
+    left.value = maxLeft
   } else {
-    left.value = l;
+    left.value = l
   }
 
   // 混合模式下，需要减去顶部菜单(fixed)的高度
-  if (layout.value === "mix") {
-    top.value = e.clientY - 50;
+  if (layout.value === 'mix') {
+    top.value = e.clientY - 50
   } else {
-    top.value = e.clientY;
+    top.value = e.clientY
   }
 
-  tagMenuVisible.value = true;
-  selectedTag.value = tag;
+  tagMenuVisible.value = true
+  selectedTag.value = tag
 }
 
 function closeTagMenu() {
-  tagMenuVisible.value = false;
+  tagMenuVisible.value = false
 }
 
 function handleScroll() {
-  closeTagMenu();
+  closeTagMenu()
 }
 function findOutermostParent(tree: any[], findName: string) {
-  let parentMap: any = {};
+  let parentMap: any = {}
 
   function buildParentMap(node: any, parent: any) {
-    parentMap[node.name] = parent;
+    parentMap[node.name] = parent
 
     if (node.children) {
       for (let i = 0; i < node.children.length; i++) {
-        buildParentMap(node.children[i], node);
+        buildParentMap(node.children[i], node)
       }
     }
   }
 
   for (let i = 0; i < tree.length; i++) {
-    buildParentMap(tree[i], null);
+    buildParentMap(tree[i], null)
   }
 
-  let currentNode = parentMap[findName];
+  let currentNode = parentMap[findName]
   while (currentNode) {
     if (!parentMap[currentNode.name]) {
-      return currentNode;
+      return currentNode
     }
-    currentNode = parentMap[currentNode.name];
+    currentNode = parentMap[currentNode.name]
   }
 
-  return null;
+  return null
 }
 const againActiveTop = (newVal: string) => {
-  if (layout.value !== "mix") return;
-  const parent = findOutermostParent(permissionStore.routes, newVal);
+  if (layout.value !== 'mix') return
+  const parent = findOutermostParent(permissionStore.routes, newVal)
   if (appStore.activeTopMenu !== parent.path) {
-    appStore.changeTopActive(parent.path);
+    appStore.changeTopActive(parent.path)
   }
-};
+}
 // 如果是混合模式，更改selectedTag，需要对应高亮的activeTop
 watch(
   () => route.name,
   (newVal) => {
     if (newVal) {
-      againActiveTop(newVal as string);
+      againActiveTop(newVal as string)
     }
   },
   {
-    deep: true,
+    deep: true
   }
-);
+)
 onMounted(() => {
-  initTags();
-});
+  initTags()
+})
 </script>
 
 <style lang="scss" scoped>
@@ -412,7 +412,7 @@ onMounted(() => {
         width: 8px;
         height: 8px;
         margin-right: 5px;
-        content: "";
+        content: '';
         background: #fff;
         border-radius: 50%;
       }

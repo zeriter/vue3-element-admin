@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { useAppStore } from "@/store/modules/app";
+import { useAppStore } from '@/store/modules/app'
 
-const appStore = useAppStore();
+const appStore = useAppStore()
 
 /**
  * 左侧菜单栏显示/隐藏
  */
 function toggleSideBar() {
-  appStore.toggleSidebar();
+  appStore.toggleSidebar()
 }
 </script>
 

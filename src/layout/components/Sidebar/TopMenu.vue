@@ -1,37 +1,37 @@
 <script lang="ts" setup>
-import { usePermissionStore } from "@/store/modules/permission";
-import variables from "@/styles/variables.module.scss";
-import { useAppStore } from "@/store/modules/app";
-import { translateRouteTitle } from "@/utils/i18n";
-import { useRouter } from "vue-router";
-const appStore = useAppStore();
-const activePath = computed(() => appStore.activeTopMenu);
-const router = useRouter();
+import { usePermissionStore } from '@/store/modules/permission'
+import variables from '@/styles/variables.module.scss'
+import { useAppStore } from '@/store/modules/app'
+import { translateRouteTitle } from '@/utils/i18n'
+import { useRouter } from 'vue-router'
+const appStore = useAppStore()
+const activePath = computed(() => appStore.activeTopMenu)
+const router = useRouter()
 // 递归跳转
 const goFirst = (menu: any[]) => {
-  if (!menu.length) return;
-  const [first] = menu;
+  if (!menu.length) return
+  const [first] = menu
   if (first.children) {
-    goFirst(first.children);
+    goFirst(first.children)
   } else {
     router.push({
-      name: first.name,
-    });
+      name: first.name
+    })
   }
-};
+}
 const selectMenu = (index: string) => {
-  appStore.changeTopActive(index);
-  permissionStore.getMixLeftMenu(index);
-  const { mixLeftMenu } = permissionStore;
-  goFirst(mixLeftMenu);
-};
-const permissionStore = usePermissionStore();
-const topMenu = ref<any[]>([]);
+  appStore.changeTopActive(index)
+  permissionStore.getMixLeftMenu(index)
+  const { mixLeftMenu } = permissionStore
+  goFirst(mixLeftMenu)
+}
+const permissionStore = usePermissionStore()
+const topMenu = ref<any[]>([])
 onMounted(() => {
   topMenu.value = permissionStore.routes.filter(
     (item) => !item.meta || !item.meta.hidden
-  );
-});
+  )
+})
 </script>
 <template>
   <el-scrollbar>

@@ -48,76 +48,76 @@
 </template>
 
 <script setup lang="ts">
-import SvgIcon from "@/components/SvgIcon/index.vue";
-import * as ElementPlusIconsVue from "@element-plus/icons-vue";
+import SvgIcon from '@/components/SvgIcon/index.vue'
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 
 defineOptions({
   // eslint-disable-next-line
-  name: "Icons",
-  inheritAttrs: false,
-});
+  name: 'Icons',
+  inheritAttrs: false
+})
 const svg_icons: string[] = [
-  "api",
-  "cascader",
-  "client",
-  "close",
-  "close_all",
-  "close_left",
-  "close_other",
-  "close_right",
-  "dict",
-  "document",
-  "download",
-  "drag",
-  "edit",
-  "exit-fullscreen",
-  "eye-open",
-  "eye",
-  "fullscreen",
-  "github",
-  "homepage",
-  "language",
-  "link",
-  "menu",
-  "message",
-  "money",
-  "monitor",
-  "order",
-  "password",
-  "peoples",
-  "perm",
-  "publish",
-  "role",
-  "security",
-  "size",
-  "skill",
-  "system",
-  "tree",
-  "user",
-  "uv",
-  "verify-code",
-];
-const icons = ref(ElementPlusIconsVue);
+  'api',
+  'cascader',
+  'client',
+  'close',
+  'close_all',
+  'close_left',
+  'close_other',
+  'close_right',
+  'dict',
+  'document',
+  'download',
+  'drag',
+  'edit',
+  'exit-fullscreen',
+  'eye-open',
+  'eye',
+  'fullscreen',
+  'github',
+  'homepage',
+  'language',
+  'link',
+  'menu',
+  'message',
+  'money',
+  'monitor',
+  'order',
+  'password',
+  'peoples',
+  'perm',
+  'publish',
+  'role',
+  'security',
+  'size',
+  'skill',
+  'system',
+  'tree',
+  'user',
+  'uv',
+  'verify-code'
+]
+const icons = ref(ElementPlusIconsVue)
 
-const { copy } = useClipboard();
+const { copy } = useClipboard()
 
 function generateIconCode(symbol: any) {
-  return `<svg-icon icon-class="${symbol}" />`;
+  return `<svg-icon icon-class="${symbol}" />`
 }
 
 function generateElementIconCode(symbol: any) {
-  return `<el-icon><${symbol} /></el-icon>`;
+  return `<el-icon><${symbol} /></el-icon>`
 }
 
 function handleClipboard(text: any, event: any) {
   // clipboard(text, event);
   copy(text)
     .then(() => {
-      ElMessage.success("Copy successfully");
+      ElMessage.success('Copy successfully')
     })
     .catch(() => {
-      ElMessage.warning("Copy failed");
-    });
+      ElMessage.warning('Copy failed')
+    })
 }
 </script>
 

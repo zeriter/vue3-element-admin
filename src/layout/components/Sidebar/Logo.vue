@@ -1,17 +1,17 @@
 <script lang="ts" setup>
-import defaultSettings from "@/settings";
-import { useSettingsStore } from "@/store/modules/settings";
+import defaultSettings from '@/settings'
+import { useSettingsStore } from '@/store/modules/settings'
 
-const settingsStore = useSettingsStore();
+const settingsStore = useSettingsStore()
 
 defineProps({
   collapse: {
     type: Boolean,
-    required: true,
-  },
-});
+    required: true
+  }
+})
 
-const logo = ref(new URL(`../../../assets/logo.png`, import.meta.url).href);
+const logo = ref(new URL(`../../../assets/logo.png`, import.meta.url).href)
 </script>
 
 <template>

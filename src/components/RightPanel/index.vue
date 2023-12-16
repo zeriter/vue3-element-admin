@@ -1,55 +1,55 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { addClass, removeClass } from "@/utils/index";
+import { addClass, removeClass } from '@/utils/index'
 
-const show = ref(false);
+const show = ref(false)
 
 defineProps({
   buttonTop: {
     default: 250,
-    type: Number,
-  },
-});
+    type: Number
+  }
+})
 
 watch(show, (value) => {
   if (value) {
-    addEventClick();
+    addEventClick()
   }
   if (value) {
-    addClass(document.body, "showRightPanel");
+    addClass(document.body, 'showRightPanel')
   } else {
-    removeClass(document.body, "showRightPanel");
+    removeClass(document.body, 'showRightPanel')
   }
-});
+})
 
 function addEventClick() {
-  window.addEventListener("click", closeSidebar, { passive: true });
+  window.addEventListener('click', closeSidebar, { passive: true })
 }
 
 function closeSidebar(evt: any) {
   // 主题选择点击不关闭
-  let parent = evt.target.closest(".right-panel-container");
+  let parent = evt.target.closest('.right-panel-container')
   if (!parent) {
-    show.value = false;
-    window.removeEventListener("click", closeSidebar);
+    show.value = false
+    window.removeEventListener('click', closeSidebar)
   }
 }
 
-const rightPanel = ref();
+const rightPanel = ref()
 
 function insertToBody() {
-  const body = document.querySelector("body") as any;
-  body.insertBefore(rightPanel.value, body.firstChild);
+  const body = document.querySelector('body') as any
+  body.insertBefore(rightPanel.value, body.firstChild)
 }
 
 onMounted(() => {
-  insertToBody();
-});
+  insertToBody()
+})
 
 onBeforeUnmount(() => {
-  rightPanel.value.remove();
-});
+  rightPanel.value.remove()
+})
 </script>
 
 <template>
@@ -59,7 +59,7 @@ onBeforeUnmount(() => {
       <div
         class="right-panel-btn"
         :style="{
-          top: buttonTop + 'px',
+          top: buttonTop + 'px'
         }"
         @click="show = !show"
       >

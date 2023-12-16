@@ -5,69 +5,69 @@ import {
   getDictTypeForm,
   addDictType,
   updateDictType,
-  deleteDictTypes,
-} from "@/api/dict";
+  deleteDictTypes
+} from '@/api/dict'
 
-import { DictTypePageVO, DictTypeQuery, DictTypeForm } from "@/api/dict/types";
+import { DictTypePageVO, DictTypeQuery, DictTypeForm } from '@/api/dict/types'
 
 defineOptions({
-  name: "DictType",
-  inheritAttrs: false,
-});
+  name: 'DictType',
+  inheritAttrs: false
+})
 
-const queryFormRef = ref(ElForm);
-const dataFormRef = ref(ElForm);
+const queryFormRef = ref(ElForm)
+const dataFormRef = ref(ElForm)
 
-const loading = ref(false);
-const ids = ref<number[]>([]);
-const total = ref(0);
+const loading = ref(false)
+const ids = ref<number[]>([])
+const total = ref(0)
 
 const queryParams = reactive<DictTypeQuery>({
   pageNum: 1,
-  pageSize: 10,
-});
+  pageSize: 10
+})
 
-const dictTypeList = ref<DictTypePageVO[]>();
+const dictTypeList = ref<DictTypePageVO[]>()
 
 const dialog = reactive({
-  title: "",
-  visible: false,
-});
+  title: '',
+  visible: false
+})
 
 const formData = reactive<DictTypeForm>({
-  status: 1,
-});
+  status: 1
+})
 
 const rules = reactive({
-  name: [{ required: true, message: "请输入字典类型名称", trigger: "blur" }],
-  code: [{ required: true, message: "请输入字典类型编码", trigger: "blur" }],
-});
+  name: [{ required: true, message: '请输入字典类型名称', trigger: 'blur' }],
+  code: [{ required: true, message: '请输入字典类型编码', trigger: 'blur' }]
+})
 
 /** 查询 */
 function handleQuery() {
-  loading.value = true;
+  loading.value = true
   getDictTypePage(queryParams)
     .then(({ data }) => {
-      dictTypeList.value = data.list;
-      total.value = data.total;
+      dictTypeList.value = data.list
+      total.value = data.total
     })
     .finally(() => {
-      loading.value = false;
-    });
+      loading.value = false
+    })
 }
 
 /**
  * 重置查询
  */
 function resetQuery() {
-  queryFormRef.value.resetFields();
-  queryParams.pageNum = 1;
-  handleQuery();
+  queryFormRef.value.resetFields()
+  queryParams.pageNum = 1
+  handleQuery()
 }
 
 /** 行复选框选中  */
 function handleSelectionChange(selection: any) {
-  ids.value = selection.map((item: any) => item.id);
+  ids.value = selection.map((item: any) => item.id)
 }
 
 /**
@@ -76,14 +76,14 @@ function handleSelectionChange(selection: any) {
  * @param dicTypeId 字典类型ID
  */
 function openDialog(dicTypeId?: number) {
-  dialog.visible = true;
+  dialog.visible = true
   if (dicTypeId) {
-    dialog.title = "修改字典类型";
+    dialog.title = '修改字典类型'
     getDictTypeForm(dicTypeId).then(({ data }) => {
-      Object.assign(formData, data);
-    });
+      Object.assign(formData, data)
+    })
   } else {
-    dialog.title = "新增字典类型";
+    dialog.title = '新增字典类型'
   }
 }
 
@@ -91,88 +91,88 @@ function openDialog(dicTypeId?: number) {
 function handleSubmit() {
   dataFormRef.value.validate((isValid: boolean) => {
     if (isValid) {
-      loading.value = false;
-      const dictTypeId = formData.id;
+      loading.value = false
+      const dictTypeId = formData.id
       if (dictTypeId) {
         updateDictType(dictTypeId, formData)
           .then(() => {
-            ElMessage.success("修改成功");
-            closeDialog();
-            handleQuery();
+            ElMessage.success('修改成功')
+            closeDialog()
+            handleQuery()
           })
-          .finally(() => (loading.value = false));
+          .finally(() => (loading.value = false))
       } else {
         addDictType(formData)
           .then(() => {
-            ElMessage.success("新增成功");
-            closeDialog();
-            handleQuery();
+            ElMessage.success('新增成功')
+            closeDialog()
+            handleQuery()
           })
-          .finally(() => (loading.value = false));
+          .finally(() => (loading.value = false))
       }
     }
-  });
+  })
 }
 
 /** 关闭字典类型弹窗 */
 function closeDialog() {
-  dialog.visible = false;
-  resetForm();
+  dialog.visible = false
+  resetForm()
 }
 
 /**  重置字典类型表单 */
 function resetForm() {
-  dataFormRef.value.resetFields();
-  dataFormRef.value.clearValidate();
+  dataFormRef.value.resetFields()
+  dataFormRef.value.clearValidate()
 
-  formData.id = undefined;
-  formData.status = 1;
+  formData.id = undefined
+  formData.status = 1
 }
 
 /** 删除字典类型 */
 function handleDelete(dictTypeId?: number) {
-  const dictTypeIds = [dictTypeId || ids.value].join(",");
+  const dictTypeIds = [dictTypeId || ids.value].join(',')
   if (!dictTypeIds) {
-    ElMessage.warning("请勾选删除项");
-    return;
+    ElMessage.warning('请勾选删除项')
+    return
   }
 
-  ElMessageBox.confirm("确认删除已选中的数据项?", "警告", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    type: "warning",
+  ElMessageBox.confirm('确认删除已选中的数据项?', '警告', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
   }).then(() => {
     deleteDictTypes(dictTypeIds).then(() => {
-      ElMessage.success("删除成功");
-      resetQuery();
-    });
-  });
+      ElMessage.success('删除成功')
+      resetQuery()
+    })
+  })
 }
 
 const dictDataDialog = reactive({
-  title: "",
-  visible: false,
-});
+  title: '',
+  visible: false
+})
 
-const selectedDictType = reactive({ typeCode: "", typeName: "" }); // 当前选中的字典类型
+const selectedDictType = reactive({ typeCode: '', typeName: '' }) // 当前选中的字典类型
 
 /** 打开字典数据弹窗 */
 function openDictDialog(row: DictTypePageVO) {
-  dictDataDialog.visible = true;
-  dictDataDialog.title = "【" + row.name + "】字典数据";
+  dictDataDialog.visible = true
+  dictDataDialog.title = '【' + row.name + '】字典数据'
 
-  selectedDictType.typeCode = row.code;
-  selectedDictType.typeName = row.name;
+  selectedDictType.typeCode = row.code
+  selectedDictType.typeName = row.name
 }
 
 /**  关闭字典数据弹窗 */
 function closeDictDialog() {
-  dictDataDialog.visible = false;
+  dictDataDialog.visible = false
 }
 
 onMounted(() => {
-  handleQuery();
-});
+  handleQuery()
+})
 </script>
 
 <template>

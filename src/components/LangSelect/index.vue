@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { useI18n } from "vue-i18n";
-import { useAppStore } from "@/store/modules/app";
+import { useI18n } from 'vue-i18n'
+import { useAppStore } from '@/store/modules/app'
 
-const appStore = useAppStore();
-const { locale } = useI18n();
+const appStore = useAppStore()
+const { locale } = useI18n()
 
 function handleLanguageChange(lang: string) {
-  locale.value = lang;
-  appStore.changeLanguage(lang);
-  if (lang === "en") {
-    ElMessage.success("Switch Language Successful!");
+  locale.value = lang
+  appStore.changeLanguage(lang)
+  if (lang === 'en') {
+    ElMessage.success('Switch Language Successful!')
   } else {
-    ElMessage.success("切换语言成功！");
+    ElMessage.success('切换语言成功！')
   }
 }
 </script>

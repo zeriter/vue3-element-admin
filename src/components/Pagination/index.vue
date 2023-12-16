@@ -14,65 +14,65 @@
 </template>
 
 <script setup lang="ts">
-import { PropType } from "vue";
-import { scrollTo } from "@/utils/scroll-to";
+import { PropType } from 'vue'
+import { scrollTo } from '@/utils/scroll-to'
 
 const props = defineProps({
   total: {
     required: true,
     type: Number as PropType<number>,
-    default: 0,
+    default: 0
   },
   page: {
     type: Number,
-    default: 1,
+    default: 1
   },
   limit: {
     type: Number,
-    default: 20,
+    default: 20
   },
   pageSizes: {
     type: Array as PropType<number[]>,
     default() {
-      return [10, 20, 30, 50];
-    },
+      return [10, 20, 30, 50]
+    }
   },
   layout: {
     type: String,
-    default: "total, sizes, prev, pager, next, jumper",
+    default: 'total, sizes, prev, pager, next, jumper'
   },
   background: {
     type: Boolean,
-    default: true,
+    default: true
   },
   autoScroll: {
     type: Boolean,
-    default: true,
+    default: true
   },
   hidden: {
     type: Boolean,
-    default: false,
-  },
-});
+    default: false
+  }
+})
 
-const emit = defineEmits(["pagination", "update:page", "update:limit"]);
+const emit = defineEmits(['pagination', 'update:page', 'update:limit'])
 
-const currentPage = useVModel(props, "page", emit);
+const currentPage = useVModel(props, 'page', emit)
 
-const pageSize = useVModel(props, "limit", emit);
+const pageSize = useVModel(props, 'limit', emit)
 
 function handleSizeChange(val: number) {
-  emit("pagination", { page: currentPage, limit: val });
+  emit('pagination', { page: currentPage, limit: val })
   if (props.autoScroll) {
-    scrollTo(0, 800);
+    scrollTo(0, 800)
   }
 }
 
 function handleCurrentChange(val: number) {
-  currentPage.value = val;
-  emit("pagination", { page: val, limit: props.limit });
+  currentPage.value = val
+  emit('pagination', { page: val, limit: props.limit })
   if (props.autoScroll) {
-    scrollTo(0, 800);
+    scrollTo(0, 800)
   }
 }
 </script>

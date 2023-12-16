@@ -3,32 +3,32 @@ const props = defineProps({
   modelValue: {
     type: String,
     require: false,
-    default: "",
-  },
-});
+    default: ''
+  }
+})
 
-const emit = defineEmits(["update:modelValue"]);
-const inputValue = toRef(props, "modelValue");
+const emit = defineEmits(['update:modelValue'])
+const inputValue = toRef(props, 'modelValue')
 
-const visible = ref(false); // 弹窗显示状态
+const visible = ref(false) // 弹窗显示状态
 
-const allIconNames: string[] = []; // 所有的图标名称集合
+const allIconNames: string[] = [] // 所有的图标名称集合
 
-const filterValue = ref(""); // 筛选的值
-const filterIconNames = ref<string[]>([]); // 过滤后的图标名称集合
+const filterValue = ref('') // 筛选的值
+const filterIconNames = ref<string[]>([]) // 过滤后的图标名称集合
 
-const iconSelectorRef = ref();
-const iconSelectorDialogRef = ref();
+const iconSelectorRef = ref()
+const iconSelectorDialogRef = ref()
 /**
  * icon 加载
  */
 function loadIcons() {
-  const icons = import.meta.glob("../../assets/icons/*.svg");
+  const icons = import.meta.glob('../../assets/icons/*.svg')
   for (const icon in icons) {
-    const iconName = icon.split("assets/icons/")[1].split(".svg")[0];
-    allIconNames.push(iconName);
+    const iconName = icon.split('assets/icons/')[1].split('.svg')[0]
+    allIconNames.push(iconName)
   }
-  filterIconNames.value = allIconNames;
+  filterIconNames.value = allIconNames
 }
 
 /**
@@ -38,9 +38,9 @@ function handleFilter() {
   if (filterValue.value) {
     filterIconNames.value = allIconNames.filter((iconName) =>
       iconName.includes(filterValue.value)
-    );
+    )
   } else {
-    filterIconNames.value = allIconNames;
+    filterIconNames.value = allIconNames
   }
 }
 
@@ -48,20 +48,20 @@ function handleFilter() {
  * icon 选择
  */
 function handleSelect(iconName: string) {
-  emit("update:modelValue", iconName);
-  visible.value = false;
+  emit('update:modelValue', iconName)
+  visible.value = false
 }
 
 /**
  * 点击容器外的区域关闭弹窗 VueUse onClickOutside
  */
 onClickOutside(iconSelectorRef, () => (visible.value = false), {
-  ignore: [iconSelectorDialogRef],
-});
+  ignore: [iconSelectorDialogRef]
+})
 
 onMounted(() => {
-  loadIcons();
-});
+  loadIcons()
+})
 </script>
 
 <template>

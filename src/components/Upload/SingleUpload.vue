@@ -14,18 +14,18 @@
 </template>
 
 <script setup lang="ts">
-import { UploadRawFile, UploadRequestOptions } from "element-plus";
-import { uploadFileApi } from "@/api/file";
+import { UploadRawFile, UploadRequestOptions } from 'element-plus'
+import { uploadFileApi } from '@/api/file'
 
 const props = defineProps({
   modelValue: {
     type: String,
-    default: "",
-  },
-});
+    default: ''
+  }
+})
 
-const emit = defineEmits(["update:modelValue"]);
-const imgUrl = useVModel(props, "modelValue", emit);
+const emit = defineEmits(['update:modelValue'])
+const imgUrl = useVModel(props, 'modelValue', emit)
 
 /**
  * 自定义图片上传
@@ -33,8 +33,8 @@ const imgUrl = useVModel(props, "modelValue", emit);
  * @param options
  */
 async function uploadFile(options: UploadRequestOptions): Promise<any> {
-  const { data: fileInfo } = await uploadFileApi(options.file);
-  imgUrl.value = fileInfo.url;
+  const { data: fileInfo } = await uploadFileApi(options.file)
+  imgUrl.value = fileInfo.url
 }
 
 /**
@@ -42,10 +42,10 @@ async function uploadFile(options: UploadRequestOptions): Promise<any> {
  */
 function handleBeforeUpload(file: UploadRawFile) {
   if (file.size > 2 * 1048 * 1048) {
-    ElMessage.warning("上传图片不能大于2M");
-    return false;
+    ElMessage.warning('上传图片不能大于2M')
+    return false
   }
-  return true;
+  return true
 }
 </script>
 
