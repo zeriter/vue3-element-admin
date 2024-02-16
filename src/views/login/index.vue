@@ -106,12 +106,6 @@
           @click.prevent="handleLogin"
           >{{ $t("login.login") }}
         </el-button>
-
-        <!-- 账号密码提示 -->
-        <div class="mt-10 text-sm">
-          <span>{{ $t("login.username") }}: admin</span>
-          <span class="ml-4"> {{ $t("login.password") }}: 123456</span>
-        </div>
       </el-form>
     </el-card>
 
@@ -181,8 +175,8 @@ const captchaBase64 = ref(); // 验证码图片Base64字符串
 const loginFormRef = ref(ElForm); // 登录表单ref
 
 const loginData = ref<LoginData>({
-  username: "admin",
-  password: "123456",
+  username: "",
+  password: "",
 });
 
 const { t } = useI18n();
@@ -201,7 +195,7 @@ const loginRules = computed(() => {
         required: true,
         trigger: "blur",
         validator: (rule: any, value: any, callback: any) => {
-          if (value.length < 6) {
+          if (value.length < 3) {
             callback(new Error("The password can not be less than 6 digits"));
           } else {
             callback();

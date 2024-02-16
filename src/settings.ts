@@ -1,5 +1,5 @@
 const defaultSettings: AppSettings = {
-  title: "vue3-element-admin",
+  title: "法信后台管理系统",
   version: "v2.8.2",
   showSettings: true,
   tagsView: true,
@@ -10,7 +10,7 @@ const defaultSettings: AppSettings = {
   size: "default",
   language: "zh-cn",
   themeColor: "#409EFF",
-  watermark: { enabled: false, content: "有来技术" },
+  watermark: { enabled: false, content: "法信智联" },
 };
 
 export default defaultSettings;

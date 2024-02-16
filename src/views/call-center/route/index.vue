@@ -211,7 +211,7 @@ function formatPhoneNumber(
 }
 
 function validatePhoneNumber(rule: any, phoneNumber: string, callback: any) {
-  if (phoneNumber.length == 0) {
+  if (!phoneNumber || phoneNumber.length == 0) {
     return true;
   }
 
