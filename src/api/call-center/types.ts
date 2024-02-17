@@ -99,15 +99,23 @@ export interface UserTelphone {
   /**
    * ID
    */
-  id?: number;
+  id: number;
   /**
    * 用户ID
    */
-  userId?: number;
+  userId: number;
   /**
    * 用户名称
    */
   userName: string;
+  /**
+   * 管理系统用户ID
+   */
+  sysUserId: number;
+  /**
+   * 管理系统用户名
+   */
+  sysUserName: string;
   /**
    * 话机类型
    */
@@ -115,7 +123,7 @@ export interface UserTelphone {
   /**
    * 坐席话机号码
    */
-  innerNumber: string;
+  innerNumber?: string;
   /**
    * 创建时间
    */
