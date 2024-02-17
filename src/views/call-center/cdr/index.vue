@@ -81,8 +81,13 @@ const shortcuts = [
 ];
 
 const cdrList = ref<CdrPageVO[]>();
-
 const userTelephoneList = ref<UserTelphone[]>();
+
+let buttonRect: DOMRect | null = null;
+const audioVisible = ref<boolean>(false);
+const audioTop = ref<number>(0);
+const audioLeft = ref<number>(0);
+const audioSrc = ref<string>("");
 
 /** 查询 */
 function handleQuery() {
@@ -158,16 +163,31 @@ function formatPhoneNumber(
   return formatInputPhoneNumber(phoneNumber);
 }
 
-const audioSrcs = [
-  "https://record.pstn.avc.qcloud.com/def/month2/000-1068773662-12366-77998d94e3ff4c4fa3cb9f3f6d6feee5-000-1708080028.mp3",
-  "https://record.pstn.avc.qcloud.com/def/month2/000-2612169483-12367-9f24250c26ba414098b5afd4f62ca2eb-000-1708080037.mp3",
-];
+const updateButtonRect = (event: MouseEvent) => {
+  const target = event.target as HTMLElement;
+  buttonRect = target.getBoundingClientRect();
+};
 
 function openAudioDialog(sessionId: string) {
-  listCdrRecords(sessionId).then((cdrRecords) => {});
+  listCdrRecords(sessionId).then(({ data }) => {
+    for (const record of data) {
+      if (record.endpointUser.includes("@")) {
+        audioSrc.value = record.recordUrl;
+      }
+    }
+
+    if (buttonRect) {
+      audioLeft.value = buttonRect.left - 320;
+      audioTop.value = buttonRect.top - buttonRect.height;
+    }
+
+    audioVisible.value = true;
+  });
 }
 
 onMounted(() => {
+  window.addEventListener("click", updateButtonRect);
+
   listUserTelephone().then(({ data }) => {
     userTelephoneList.value = data;
   });
@@ -300,7 +320,7 @@ onMounted(() => {
           label="会话方向"
           align="center"
           prop="direction"
-          min-width="50"
+          width="100"
         />
         <el-table-column
           label="通话时长"
@@ -373,6 +393,12 @@ onMounted(() => {
         @pagination="handleQuery"
       />
     </el-card>
-    <audio_player :audioSrc1="audioSrcs[0]" :audioSrc2="audioSrcs[1]" />
+    <audio_player
+      :isVisible="audioVisible"
+      :top="audioTop"
+      :left="audioLeft"
+      :audioSrc="audioSrc"
+      @hide="audioVisible = false"
+    />
   </div>
 </template>

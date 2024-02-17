@@ -1,7 +1,11 @@
 <template>
-  <div class="audio-player-container" v-show="isVisible" draggable="true">
-    <audio ref="audio1" :src="audioSrc1" @timeupdate="updateProgress"></audio>
-    <audio ref="audio2" :src="audioSrc2" @timeupdate="updateProgress"></audio>
+  <div
+    class="audio-player-container"
+    :style="{ top: top + 'px', left: left + 'px' }"
+    v-show="isVisible"
+    draggable="true"
+  >
+    <audio ref="audio" :src="audioSrc" @timeupdate="updateProgress"></audio>
     <div class="controls">
       <el-button
         size="large"
@@ -18,40 +22,50 @@
         <span>{{ formatTime(currentTime) }} / {{ formatTime(totalTime) }}</span>
       </div>
     </div>
+    <!-- 隐藏按钮 -->
+    <el-button
+      class="hide-button"
+      type="text"
+      :icon="Close"
+      circle
+      @click="hidePlayer"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, defineProps } from "vue";
-import { VideoPause, VideoPlay } from "@element-plus/icons-vue";
+import { ref, defineEmits, onMounted, defineProps } from "vue";
+import { Close, VideoPause, VideoPlay } from "@element-plus/icons-vue";
 
 const props = defineProps({
   isVisible: {
     type: Boolean,
-    default: true,
+    default: false,
   },
-  audioSrc1: {
-    required: true,
-    type: String,
-    default: "",
+  top: {
+    type: Number,
+    default: 0,
   },
-  audioSrc2: {
+  left: {
+    type: Number,
+    default: 0,
+  },
+  audioSrc: {
     required: true,
     type: String,
     default: "",
   },
 });
 
-const audio1 = ref<HTMLAudioElement>();
-const audio2 = ref<HTMLAudioElement>();
+const audio = ref<HTMLAudioElement>();
 
 const currentTime = ref<number>(0);
 const totalTime = ref<number>(0);
 const isPlaying = ref<Boolean>(false);
 
 onMounted(() => {
-  const audioValues = [audio1.value, audio2.value];
-  for (const audioValue of audioValues) {
+  const audioValue = audio.value;
+  if (audioValue) {
     audioValue.addEventListener("loadedmetadata", () => {
       totalTime.value = audioValue.duration;
       currentTime.value = 0;
@@ -61,8 +75,8 @@ onMounted(() => {
 });
 
 const togglePlay = () => {
-  const audioValues = [audio1.value, audio2.value];
-  for (const audioValue of audioValues) {
+  const audioValue = audio.value;
+  if (audioValue) {
     if (audioValue.paused) {
       audioValue.play();
       isPlaying.value = true;
@@ -74,16 +88,28 @@ const togglePlay = () => {
 };
 
 const updateProgress = () => {
-  const audioValues = [audio1.value, audio2.value];
-  for (const audioValue of audioValues) {
+  const audioValue = audio.value;
+  if (audioValue) {
     currentTime.value = audioValue.currentTime;
   }
 };
 
 const seek = () => {
-  const audioValues = [audio1.value, audio2.value];
-  for (const audioValue of audioValues) {
+  const audioValue = audio.value;
+  if (audioValue) {
     audioValue.currentTime = currentTime.value;
+  }
+};
+
+const emit = defineEmits(["hide"]);
+
+const hidePlayer = () => {
+  const audioValue = audio.value;
+  if (audioValue) {
+    audioValue.pause();
+    isPlaying.value = false;
+
+    emit("hide");
   }
 };
 
@@ -121,7 +147,15 @@ function formatTime(value: number): string {
 
 .progress {
   width: 100%;
+  margin-top: 10px;
   margin-left: 20px;
+}
+
+.hide-button {
+  position: absolute; /* 绝对定位 */
+  top: 0; /* 离顶部距离为 0 */
+  right: 0; /* 离右侧距离为 0 */
+  margin: 0;
 }
 
 /* 其他样式可以根据需要自行调整 */
