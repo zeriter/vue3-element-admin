@@ -203,12 +203,16 @@ onMounted(() => {
         <el-form-item prop="keywords" label="关键字">
           <el-input
             v-model="queryParams.keywords"
-            placeholder="主叫号码/被叫号码/用户名"
+            placeholder="主叫号码/被叫号码"
             clearable
             @keyup.enter="handleQuery"
           />
         </el-form-item>
-        <el-form-item label="律师&助理" prop="sysUserId">
+        <el-form-item
+          v-hasPerm="['cc:cdr:selectLawyer']"
+          label="律师&助理"
+          prop="sysUserId"
+        >
           <el-select
             v-model="queryParams.sysUserId"
             filterable
@@ -320,7 +324,7 @@ onMounted(() => {
           label="会话方向"
           align="center"
           prop="direction"
-          width="100"
+          min-width="100"
         />
         <el-table-column
           label="通话时长"
