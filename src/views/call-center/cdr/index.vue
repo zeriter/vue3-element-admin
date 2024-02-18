@@ -326,6 +326,11 @@ onMounted(() => {
           prop="direction"
           min-width="100"
         />
+        <el-table-column label="号码归属地" align="center" min-width="100">
+          <template #default="{ row }">
+            <span>{{ row.telProvince }} / {{ row.telCity }}</span>
+          </template>
+        </el-table-column>
         <el-table-column
           label="通话时长"
           align="center"
@@ -365,18 +370,12 @@ onMounted(() => {
           min-width="100"
         />
         <el-table-column
-          label="接听时间"
-          align="center"
-          prop="acceptTimestamp"
-          min-width="100"
-        />
-        <el-table-column
           label="结束时间"
           align="center"
           prop="endedTimestamp"
           min-width="100"
         />
-        <el-table-column fixed="right" label="操作" width="100">
+        <el-table-column align="center" fixed="right" label="操作" width="100">
           <template #default="scope">
             <el-button
               type="primary"
