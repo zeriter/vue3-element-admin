@@ -311,6 +311,7 @@ onMounted(() => {
           align="center"
           prop="userName"
           min-width="100"
+          fixed="left"
         />
         <el-table-column
           label="通话时长"
@@ -318,18 +319,21 @@ onMounted(() => {
           prop="duration"
           :formatter="formatDurationTable"
           width="100"
+          fixed="left"
         />
         <el-table-column
           label="会话方向"
           align="center"
           prop="direction"
           min-width="100"
+          fixed="left"
         />
         <el-table-column
           label="通话结果"
           align="center"
           prop="endStatusString"
           min-width="100"
+          fixed="left"
         />
         <el-table-column
           label="开始时间"
