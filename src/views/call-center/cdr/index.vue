@@ -307,30 +307,11 @@ onMounted(() => {
         border
       >
         <el-table-column
-          label="主叫方"
+          label="律师&助理"
           align="center"
-          prop="caller"
-          min-width="100"
-          :formatter="formatPhoneNumber"
-        />
-        <el-table-column
-          label="被叫方"
-          align="center"
-          prop="callee"
-          min-width="100"
-          :formatter="formatPhoneNumber"
-        />
-        <el-table-column
-          label="会话方向"
-          align="center"
-          prop="direction"
+          prop="userName"
           min-width="100"
         />
-        <el-table-column label="号码归属地" align="center" min-width="100">
-          <template #default="{ row }">
-            <span>{{ row.telProvince }} / {{ row.telCity }}</span>
-          </template>
-        </el-table-column>
         <el-table-column
           label="通话时长"
           align="center"
@@ -339,22 +320,9 @@ onMounted(() => {
           width="100"
         />
         <el-table-column
-          label="律师&助理"
+          label="会话方向"
           align="center"
-          prop="userName"
-          min-width="100"
-        />
-        <el-table-column
-          label="坐席号码"
-          align="center"
-          prop="seatPhone"
-          min-width="100"
-          :formatter="formatPhoneNumber"
-        />
-        <el-table-column
-          label="挂断方"
-          align="center"
-          prop="hungupSide"
+          prop="direction"
           min-width="100"
         />
         <el-table-column
@@ -367,13 +335,45 @@ onMounted(() => {
           label="开始时间"
           align="center"
           prop="startTimestamp"
+          min-width="170"
+        />
+        <el-table-column label="号码归属地" align="center" min-width="100">
+          <template #default="{ row }">
+            <span>{{ row.telProvince }} / {{ row.telCity }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="主叫号码"
+          align="center"
+          prop="caller"
+          min-width="150"
+          :formatter="formatPhoneNumber"
+        />
+        <el-table-column
+          label="被叫号码"
+          align="center"
+          prop="callee"
+          min-width="150"
+          :formatter="formatPhoneNumber"
+        />
+        <el-table-column
+          label="挂断方"
+          align="center"
+          prop="hungupSide"
           min-width="100"
+        />
+        <el-table-column
+          label="坐席号码"
+          align="center"
+          prop="seatPhone"
+          min-width="100"
+          :formatter="formatPhoneNumber"
         />
         <el-table-column
           label="结束时间"
           align="center"
           prop="endedTimestamp"
-          min-width="100"
+          min-width="200"
         />
         <el-table-column align="center" fixed="right" label="操作" width="100">
           <template #default="scope">
