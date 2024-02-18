@@ -8,6 +8,7 @@
     <audio ref="audio" :src="audioSrc" @timeupdate="updateProgress"></audio>
     <div class="controls">
       <el-button
+        class="play"
         size="large"
         :icon="isPlaying ? VideoPause : VideoPlay"
         @click="togglePlay"
@@ -132,7 +133,7 @@ function formatTime(value: number): string {
   position: fixed; /* 固定定位，相对于视口的位置 */
   z-index: 3; /* 确保在其他元素上面显示 */
   width: 300px;
-  height: 70px;
+  height: 80px;
   padding: 10px; /* 内边距 */
   background-color: white; /* 背景色 */
   border: 1px solid #ccc; /* 边框 */
@@ -142,12 +143,16 @@ function formatTime(value: number): string {
 
 .controls {
   display: flex; /* 使用 Flexbox 布局 */
-  align-items: top; /* 垂直居中 */
+  align-items: flex-end;
+}
+
+.play {
+  margin-bottom: 15px;
 }
 
 .progress {
   width: 100%;
-  margin-top: 10px;
+  margin-top: 20px;
   margin-left: 20px;
 }
 
