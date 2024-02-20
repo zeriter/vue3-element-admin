@@ -43,6 +43,7 @@ const phoneRouteList = ref<PhoneRoutePageVO[]>();
 
 const projectList = ref<Project[]>();
 
+let areaCodeListStatic: AreaCode[] = [];
 const areaCodeList = ref<AreaCode[]>();
 
 const userTelephoneList = ref<UserTelphone[]>();
@@ -122,6 +123,7 @@ function openDialog(phoneRouteId?: number) {
     projectList.value = data;
   });
   listAreaCode().then(({ data }) => {
+    areaCodeListStatic = data;
     areaCodeList.value = data;
   });
   listUserTelephone().then(({ data }) => {
@@ -220,6 +222,17 @@ function validatePhoneNumber(rule: any, phoneNumber: string, callback: any) {
     return true;
   } else {
     return false;
+  }
+}
+
+function filterAreaCode(query) {
+  if (query) {
+    areaCodeList.value = areaCodeListStatic.filter((item) => {
+      let label = `${item.code} - ${item.province} / ${item.city}`;
+      return label.indexOf(query) > -1;
+    });
+  } else {
+    areaCodeList.value = areaCodeListStatic;
   }
 }
 
@@ -377,6 +390,7 @@ onMounted(() => {
           <el-select
             v-model="formData.areaCode"
             filterable
+            :filter-method="filterAreaCode"
             placeholder="请选择区域编码"
           >
             <el-option
