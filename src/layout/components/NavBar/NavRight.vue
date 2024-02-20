@@ -22,6 +22,9 @@
         <router-link to="/">
           <el-dropdown-item>{{ $t("navbar.dashboard") }}</el-dropdown-item>
         </router-link>
+        <a href="http://sys.faxinai.cn" target="_blank">
+          <el-dropdown-item>{{ $t("navbar.case_sys") }}</el-dropdown-item>
+        </a>
         <el-dropdown-item divided @click="logout">
           {{ $t("navbar.logout") }}
         </el-dropdown-item>

@@ -72,9 +72,7 @@ orderCount.value = 2000;
             />
             <div>
               <p>{{ greetings }}</p>
-              <p class="text-sm text-gray">
-                今日天气晴朗，气温在15℃至25℃之间，东南风。
-              </p>
+              <p class="text-sm text-gray">待完善看板页面。</p>
             </div>
           </div>
         </el-col>
