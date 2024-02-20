@@ -90,14 +90,22 @@ const audioLeft = ref<number>(0);
 const audioSrc = ref<string>("");
 
 /** 查询 */
-function handleQuery() {
+function handleQuery(resetPage = false) {
   loading.value = true;
+
+  if (queryParams.keywords) {
+    queryParams.keywords = queryParams.keywords.replace("-", "");
+  }
+
   getCdrPage(queryParams)
     .then(({ data }) => {
       cdrList.value = data.list;
       total.value = data.total;
     })
     .finally(() => {
+      if (typeof resetPage === "boolean" && resetPage === true) {
+        queryParams.pageNum = 1;
+      }
       loading.value = false;
     });
 }
@@ -290,7 +298,7 @@ onMounted(() => {
         </el-form-item>
 
         <el-form-item>
-          <el-button type="primary" @click="handleQuery"
+          <el-button type="primary" @click="handleQuery(true)"
             ><i-ep-search />搜索</el-button
           >
           <el-button @click="resetQuery"><i-ep-refresh />重置</el-button>
