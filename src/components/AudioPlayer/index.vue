@@ -5,7 +5,6 @@
     v-show="isVisible"
     draggable="true"
   >
-    <audio ref="audio" :src="audioSrc" @timeupdate="updateProgress"></audio>
     <div class="controls">
       <el-button
         class="play"
@@ -13,7 +12,11 @@
         :icon="isPlaying ? VideoPause : VideoPlay"
         @click="togglePlay"
       />
-      <div class="progress">
+      <div
+        class="progress"
+        @mousedown="isDragging = true"
+        @mouseup="isDragging = false"
+      >
         <el-slider
           size="small"
           v-model="currentTime"
@@ -31,6 +34,7 @@
       circle
       @click="hidePlayer"
     />
+    <audio ref="audio" :src="audioSrc" @timeupdate="updateProgress"></audio>
   </div>
 </template>
 
@@ -63,6 +67,7 @@ const audio = ref<HTMLAudioElement>();
 const currentTime = ref<number>(0);
 const totalTime = ref<number>(0);
 const isPlaying = ref<Boolean>(false);
+const isDragging = ref<Boolean>(false);
 
 onMounted(() => {
   const audioValue = audio.value;
@@ -70,6 +75,9 @@ onMounted(() => {
     audioValue.addEventListener("loadedmetadata", () => {
       totalTime.value = audioValue.duration;
       currentTime.value = 0;
+      isPlaying.value = false;
+    });
+    audioValue.addEventListener("ended", () => {
       isPlaying.value = false;
     });
   }
@@ -90,7 +98,7 @@ const togglePlay = () => {
 
 const updateProgress = () => {
   const audioValue = audio.value;
-  if (audioValue) {
+  if (!isDragging.value && audioValue) {
     currentTime.value = audioValue.currentTime;
   }
 };

@@ -351,7 +351,11 @@ onMounted(() => {
         />
         <el-table-column label="号码归属地" align="center" min-width="100">
           <template #default="{ row }">
-            <span>{{ row.telProvince }} / {{ row.telCity }}</span>
+            <span>{{
+              row.telProvince
+                ? row.telProvince + " / " + row.telCity
+                : row.telCity
+            }}</span>
           </template>
         </el-table-column>
         <el-table-column
