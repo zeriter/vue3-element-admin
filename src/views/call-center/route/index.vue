@@ -225,7 +225,7 @@ function validatePhoneNumber(rule: any, phoneNumber: string, callback: any) {
   }
 }
 
-function filterAreaCode(query) {
+function filterAreaCode(query: string) {
   if (query) {
     areaCodeList.value = areaCodeListStatic.filter((item) => {
       let label = `${item.code} - ${item.province} / ${item.city}`;
