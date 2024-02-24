@@ -146,31 +146,35 @@ function openDialog(phoneRouteId?: number, multiple = true) {
 function handleSubmit() {
   phoneRouteFormRef.value.validate((valid: any) => {
     if (valid) {
-      loading.value = true;
-      const phoneUserId = formData.id;
+      if (formData.areaCode || formData.callerNumber) {
+        loading.value = true;
+        const phoneUserId = formData.id;
 
-      formData.callerNumber = formData.callerNumber?.replace(/-/g, "");
-      if (formData.callerNumber) {
-        formData.callerNumber = "0086" + formData.callerNumber;
-      }
+        formData.callerNumber = formData.callerNumber?.replace(/-/g, "");
+        if (formData.callerNumber) {
+          formData.callerNumber = "0086" + formData.callerNumber;
+        }
 
-      if (phoneUserId) {
-        formData.areaCode = [formData.areaCode];
-        updatePhoneRoute(phoneUserId, formData)
-          .then(() => {
-            ElMessage.success("修改成功");
-            closeDialog();
-            resetQuery();
-          })
-          .finally(() => (loading.value = false));
+        if (phoneUserId) {
+          formData.areaCode = [formData.areaCode as unknown as string];
+          updatePhoneRoute(phoneUserId, formData)
+            .then(() => {
+              ElMessage.success("修改成功");
+              closeDialog();
+              resetQuery();
+            })
+            .finally(() => (loading.value = false));
+        } else {
+          addPhoneRoute(formData)
+            .then(() => {
+              ElMessage.success("新增成功");
+              closeDialog();
+              resetQuery();
+            })
+            .finally(() => (loading.value = false));
+        }
       } else {
-        addPhoneRoute(formData)
-          .then(() => {
-            ElMessage.success("新增成功");
-            closeDialog();
-            resetQuery();
-          })
-          .finally(() => (loading.value = false));
+        ElMessage.error("区号和主叫号码至少选择一项");
       }
     }
   });
