@@ -145,7 +145,7 @@ export interface PhoneRouteForm {
   /**
    * 座机区号
    */
-  areaCode?: string;
+  areaCode?: string[];
   /**
    * 电话号码，去掉0086前缀
    */

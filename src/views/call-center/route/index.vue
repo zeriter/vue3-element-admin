@@ -54,10 +54,10 @@ const dialog = reactive({
 });
 
 const formData = reactive<PhoneRouteForm>({});
+const isMultiple = ref<boolean>(true);
 
 const rules = reactive({
   project: [{ required: true, message: "请输入项目名", trigger: "blur" }],
-  areaCode: [{ required: true, message: "请输入区域编码", trigger: "blur" }],
   userName: [{ required: true, message: "请选择律师&助理", trigger: "blur" }],
   callerNumber: [
     {
@@ -117,7 +117,7 @@ function handleDelete(routeUserId?: number) {
 }
 
 /** 打开路由项表单弹窗 */
-function openDialog(phoneRouteId?: number) {
+function openDialog(phoneRouteId?: number, multiple = true) {
   dialog.visible = true;
   listProject().then(({ data }) => {
     projectList.value = data;
@@ -131,13 +131,15 @@ function openDialog(phoneRouteId?: number) {
   });
 
   if (phoneRouteId) {
-    dialog.title = "修改角色";
+    dialog.title = "修改路由";
     getPhoneRouteForm(phoneRouteId).then(({ data }) => {
       Object.assign(formData, data);
     });
   } else {
-    dialog.title = "新增角色";
+    dialog.title = "新增路由";
+    formData.areaCode = [];
   }
+  isMultiple.value = multiple;
 }
 
 /** 角色保存提交 */
@@ -148,8 +150,12 @@ function handleSubmit() {
       const phoneUserId = formData.id;
 
       formData.callerNumber = formData.callerNumber?.replace(/-/g, "");
+      if (formData.callerNumber) {
+        formData.callerNumber = "0086" + formData.callerNumber;
+      }
 
       if (phoneUserId) {
+        formData.areaCode = [formData.areaCode];
         updatePhoneRoute(phoneUserId, formData)
           .then(() => {
             ElMessage.success("修改成功");
@@ -180,6 +186,8 @@ function resetForm() {
   formData.areaCode = undefined;
   formData.callerNumber = "";
   formData.userName = undefined;
+
+  isMultiple.value = true;
 }
 
 function formatInputPhoneNumber(phoneNumber: string): string {
@@ -254,9 +262,10 @@ onMounted(() => {
         <el-form-item prop="keywords" label="关键字">
           <el-input
             v-model="queryParams.keywords"
-            placeholder="区号/省份/城市/电话号码/姓名"
+            placeholder="姓名/区号/省份/城市/电话号码"
             clearable
             @keyup.enter="handleQuery"
+            style="width: 210px"
           />
         </el-form-item>
 
@@ -294,7 +303,7 @@ onMounted(() => {
         <el-table-column
           label="项目名称"
           align="center"
-          prop="project"
+          prop="projectAlias"
           min-width="150"
         />
         <el-table-column
@@ -342,7 +351,7 @@ onMounted(() => {
               type="primary"
               size="small"
               link
-              @click="openDialog(scope.row.id)"
+              @click="openDialog(scope.row.id, false)"
             >
               <i-ep-edit />编辑
             </el-button>
@@ -380,7 +389,7 @@ onMounted(() => {
             <el-option
               v-for="item in projectList"
               :key="item.id"
-              :label="item.name"
+              :label="item.alias"
               :value="item.name"
             />
           </el-select>
@@ -390,6 +399,7 @@ onMounted(() => {
           <el-select
             v-model="formData.areaCode"
             filterable
+            :multiple="isMultiple"
             :filter-method="filterAreaCode"
             placeholder="请选择区域编码"
           >
