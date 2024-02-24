@@ -266,7 +266,7 @@ onMounted(() => {
         <el-form-item prop="keywords" label="关键字">
           <el-input
             v-model="queryParams.keywords"
-            placeholder="姓名/区号/省份/城市/电话号码"
+            placeholder="项目|律师|区号|省份|城市|电话号码"
             clearable
             @keyup.enter="handleQuery"
             style="width: 210px"
