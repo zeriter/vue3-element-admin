@@ -49,6 +49,7 @@ export interface UserPageVO {
    * 用户ID
    */
   id?: number;
+  seatName?: string;
   /**
    * 手机号
    */
@@ -95,6 +96,9 @@ export interface UserForm {
    * 用户ID
    */
   id?: number;
+
+  seatName?: string;
+
   mobile?: string;
   /**
    * 昵称

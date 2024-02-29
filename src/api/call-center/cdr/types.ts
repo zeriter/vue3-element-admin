@@ -4,7 +4,7 @@
 export interface CdrPageQuery extends PageQuery {
   keywords?: string;
 
-  sysUserId?: string;
+  userId?: string;
 
   direction?: string;
 
@@ -32,8 +32,6 @@ export interface CdrPageVO {
   telOperator?: string;
   userId?: number;
   userName?: string;
-  sysUserId?: number;
-  sysUserName?: string;
   ivrDuration?: number;
   ringTimestamp?: Date; // 这里假设 LocalDateTime 被转换为 Date
   acceptTimestamp?: Date;

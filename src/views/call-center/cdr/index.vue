@@ -219,10 +219,10 @@ onMounted(() => {
         <el-form-item
           v-hasPerm="['cc:cdr:selectLawyer']"
           label="律师&助理"
-          prop="sysUserId"
+          prop="userId"
         >
           <el-select
-            v-model="queryParams.sysUserId"
+            v-model="queryParams.userId"
             filterable
             clearable
             placeholder="全部"
@@ -231,8 +231,8 @@ onMounted(() => {
             <el-option
               v-for="item in userTelephoneList"
               :key="item.id"
-              :label="item.sysUserName"
-              :value="item.sysUserId"
+              :label="item.userName"
+              :value="item.userId"
             />
           </el-select>
         </el-form-item>

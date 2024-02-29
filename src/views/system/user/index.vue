@@ -438,43 +438,31 @@ onMounted(() => {
             <el-table-column
               key="id"
               label="编号"
+              fixed="left"
               align="center"
               prop="id"
-              width="100"
+              width="80"
             />
             <el-table-column
-              key="username"
-              label="用户名"
-              align="center"
-              prop="username"
-            />
-            <el-table-column
-              label="用户昵称"
-              width="120"
+              label="姓名"
+              width="80"
+              fixed="left"
               align="center"
               prop="nickname"
             />
-
             <el-table-column
-              label="性别"
-              width="100"
+              label="坐席号码"
+              fixed="left"
               align="center"
-              prop="genderLabel"
+              prop="seatName"
+              width="100"
             />
-
             <el-table-column
               label="部门"
-              width="120"
+              width="150"
               align="center"
               prop="deptName"
             />
-            <el-table-column
-              label="手机号码"
-              align="center"
-              prop="mobile"
-              width="120"
-            />
-
             <el-table-column label="状态" align="center" prop="status">
               <template #default="scope">
                 <el-tag :type="scope.row.status == 1 ? 'success' : 'info'">{{
@@ -488,6 +476,25 @@ onMounted(() => {
               prop="createTime"
               width="180"
             />
+            <el-table-column
+              label="手机号码"
+              align="center"
+              prop="mobile"
+              width="120"
+            />
+            <el-table-column
+              key="username"
+              label="用户名"
+              align="center"
+              prop="username"
+            />
+            <el-table-column
+              label="性别"
+              width="100"
+              align="center"
+              prop="genderLabel"
+            />
+
             <el-table-column label="操作" fixed="right" width="220">
               <template #default="scope">
                 <el-button
@@ -582,7 +589,13 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-
+        <el-form-item label="坐席号码" prop="seatName">
+          <el-input
+            v-model="formData.seatName"
+            placeholder="请输入坐席号码"
+            maxlength="4"
+          />
+        </el-form-item>
         <el-form-item label="手机号码" prop="mobile">
           <el-input
             v-model="formData.mobile"
