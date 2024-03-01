@@ -4,11 +4,13 @@ import {
   getPhoneRouteForm,
   listProject,
   listAreaCode,
-  listUserTelephone,
   addPhoneRoute,
   updatePhoneRoute,
   deletePhoneRoute,
-} from "@/api/call-center/index";
+} from "@/api/call-center/route/index";
+
+import { listSeat } from "@/api/call-center/seat/index";
+import { Seat } from "@/api/call-center/seat/types";
 
 import {
   PhoneRouteQuery,
@@ -17,8 +19,7 @@ import {
   PhoneRoutePageResult,
   Project,
   AreaCode,
-  UserTelphone,
-} from "@/api/call-center/types";
+} from "@/api/call-center/route/types";
 import { TableColumnCtx } from "element-plus";
 
 defineOptions({
@@ -46,7 +47,7 @@ const projectList = ref<Project[]>();
 let areaCodeListStatic: AreaCode[] = [];
 const areaCodeList = ref<AreaCode[]>();
 
-const userTelephoneList = ref<UserTelphone[]>();
+const seatList = ref<listSeat[]>();
 
 const dialog = reactive({
   title: "",
@@ -126,8 +127,8 @@ function openDialog(phoneRouteId?: number, multiple = true) {
     areaCodeListStatic = data;
     areaCodeList.value = data;
   });
-  listUserTelephone().then(({ data }) => {
-    userTelephoneList.value = data;
+  listSeat(null, 0).then(({ data }) => {
+    seatList.value = data;
   });
 
   if (phoneRouteId) {
@@ -252,6 +253,12 @@ function filterAreaCode(query: string) {
 function closeDialog() {
   dialog.visible = false;
   resetForm();
+}
+
+function handleEnter() {
+  if (this.$refs.selectDropdown.isVisible()) {
+    this.$refs.selectDropdown.select(this.selectedItem);
+  }
 }
 
 onMounted(() => {
@@ -388,6 +395,7 @@ onMounted(() => {
           <el-select
             v-model="formData.project"
             filterable
+            default-first-option
             placeholder="请选择项目"
           >
             <el-option
@@ -403,8 +411,10 @@ onMounted(() => {
           <el-select
             v-model="formData.areaCode"
             filterable
+            default-first-option
             :multiple="isMultiple"
             :filter-method="filterAreaCode"
+            @keydown.enter="handleEnter"
             placeholder="请选择区域编码"
           >
             <el-option
@@ -428,12 +438,13 @@ onMounted(() => {
           <el-select
             v-model="formData.userName"
             filterable
-            placeholder="请选择区域编码"
+            default-first-option
+            placeholder="请选择律师&助理"
           >
             <el-option
-              v-for="item in userTelephoneList"
+              v-for="item in seatList"
               :key="item.id"
-              :label="item.userName"
+              :label="`${item.userName} / ${item.seatName}`"
               :value="item.userName"
             />
           </el-select>
@@ -449,3 +460,4 @@ onMounted(() => {
     </el-dialog>
   </div>
 </template>
+@/api/call-center/route/index@/api/call-center/route/types

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import audio_player from "@/components/AudioPlayer/index.vue";
 import { getCdrPage, listCdrRecords } from "@/api/call-center/cdr/index";
-import { listUserTelephone } from "@/api/call-center/index";
+import { listSeat } from "@/api/call-center/seat/index";
 
 import {
   CdrPageQuery,
@@ -9,7 +9,7 @@ import {
   CdrPageResult,
   CdrRecordVO,
 } from "@/api/call-center/cdr/types";
-import { UserTelphone } from "@/api/call-center/types";
+import { Seat } from "@/api/call-center/seat/types";
 import { TableColumnCtx } from "element-plus";
 
 defineOptions({
@@ -81,7 +81,7 @@ const shortcuts = [
 ];
 
 const cdrList = ref<CdrPageVO[]>();
-const userTelephoneList = ref<UserTelphone[]>();
+const seatList = ref<Seat[]>();
 
 let buttonRect: DOMRect | null = null;
 const audioVisible = ref<boolean>(false);
@@ -196,8 +196,8 @@ function openAudioDialog(sessionId: string) {
 onMounted(() => {
   window.addEventListener("click", updateButtonRect);
 
-  listUserTelephone().then(({ data }) => {
-    userTelephoneList.value = data;
+  listSeat().then(({ data }) => {
+    seatList.value = data;
   });
 
   handleQuery();
@@ -229,7 +229,7 @@ onMounted(() => {
             class="!w-[100px]"
           >
             <el-option
-              v-for="item in userTelephoneList"
+              v-for="item in seatList"
               :key="item.id"
               :label="item.userName"
               :value="item.userId"
@@ -421,3 +421,4 @@ onMounted(() => {
     />
   </div>
 </template>
+@/api/call-center/route/index@/api/call-center/route/types

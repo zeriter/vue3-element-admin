@@ -95,41 +95,6 @@ export interface AreaCode {
   city: string;
 }
 
-export interface UserTelphone {
-  /**
-   * ID
-   */
-  id: number;
-  /**
-   * 用户ID
-   */
-  userId: number;
-  /**
-   * 用户名称
-   */
-  userName: string;
-  /**
-   * 管理系统用户ID
-   */
-  sysUserId: number;
-  /**
-   * 管理系统用户名
-   */
-  sysUserName: string;
-  /**
-   * 话机类型
-   */
-  telType?: string;
-  /**
-   * 坐席话机号码
-   */
-  innerNumber?: string;
-  /**
-   * 创建时间
-   */
-  createTime?: string;
-}
-
 /**
  * 电话坐席表单对象
  */

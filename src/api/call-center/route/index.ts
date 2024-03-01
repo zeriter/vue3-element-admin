@@ -6,7 +6,6 @@ import {
   PhoneRouteForm,
   Project,
   AreaCode,
-  UserTelphone,
 } from "./types";
 
 /**
@@ -20,6 +19,8 @@ import {
  *  7. 增加/编辑坐席——根据姓名模糊搜索助理
  */
 
+const root_path = "/api/v1/cc/route/";
+
 /**
  * 获取坐席分配分页列表
  *
@@ -29,7 +30,7 @@ export function getPhoneRoutePage(
   queryParams?: PhoneRouteQuery
 ): AxiosPromise<PhoneRoutePageResult> {
   return request({
-    url: "/api/v1/route/page",
+    url: root_path + "page",
     method: "get",
     params: queryParams,
   });
@@ -42,7 +43,7 @@ export function getPhoneRoutePage(
  */
 export function getPhoneRouteForm(id: number): AxiosPromise<PhoneRouteForm> {
   return request({
-    url: "/api/v1/route/" + id,
+    url: root_path + id,
     method: "get",
   });
 }
@@ -54,7 +55,7 @@ export function getPhoneRouteForm(id: number): AxiosPromise<PhoneRouteForm> {
  */
 export function addPhoneRoute(data: PhoneRouteForm) {
   return request({
-    url: "/api/v1/route/add",
+    url: root_path + "add",
     method: "post",
     data: data,
   });
@@ -68,7 +69,7 @@ export function addPhoneRoute(data: PhoneRouteForm) {
  */
 export function updatePhoneRoute(id: number, data: PhoneRouteForm) {
   return request({
-    url: "/api/v1/route/" + id,
+    url: root_path + id,
     method: "put",
     data: data,
   });
@@ -81,7 +82,7 @@ export function updatePhoneRoute(id: number, data: PhoneRouteForm) {
  */
 export function deletePhoneRoute(ids: string) {
   return request({
-    url: "/api/v1/route/" + ids,
+    url: root_path + ids,
     method: "delete",
   });
 }
@@ -93,7 +94,7 @@ export function deletePhoneRoute(ids: string) {
  */
 export function listProject(): AxiosPromise<Project[]> {
   return request({
-    url: "/api/v1/route/listProject",
+    url: root_path + "listProject",
     method: "get",
   });
 }
@@ -105,19 +106,7 @@ export function listProject(): AxiosPromise<Project[]> {
  */
 export function listAreaCode(): AxiosPromise<AreaCode[]> {
   return request({
-    url: "/api/v1/route/listAreaCode",
-    method: "get",
-  });
-}
-
-/**
- * 获取所有用户
- *
- * @param ids
- */
-export function listUserTelephone(): AxiosPromise<UserTelphone[]> {
-  return request({
-    url: "/api/v1/route/listUserTelephone",
+    url: root_path + "listAreaCode",
     method: "get",
   });
 }

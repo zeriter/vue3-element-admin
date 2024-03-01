@@ -18,6 +18,7 @@ import {
 } from "@/api/user";
 import { getDeptOptions } from "@/api/dept";
 import { getRoleOptions } from "@/api/role";
+import { listSeat } from "@/api/call-center/seat";
 
 import { UserForm, UserQuery, UserPageVO } from "@/api/user/types";
 import type { UploadInstance } from "element-plus";
@@ -53,6 +54,9 @@ const dialog = reactive({
   width: 800,
   title: "",
 });
+
+//可分配的坐席列表
+const seatList = ref<listSeat[]>();
 
 // 用户表单数据
 const formData = reactive<UserForm>({
@@ -160,6 +164,10 @@ async function loadDeptOptions() {
 async function openDialog(type: string, id?: number) {
   dialog.visible = true;
   dialog.type = type;
+
+  listSeat(null, 1).then(({ data }) => {
+    seatList.value = data;
+  });
 
   if (dialog.type === "user-form") {
     // 用户表单弹窗
@@ -432,6 +440,7 @@ onMounted(() => {
           <el-table
             v-loading="loading"
             :data="pageData"
+            sticky
             @selection-change="handleSelectionChange"
           >
             <el-table-column type="selection" width="50" align="center" />
@@ -589,12 +598,24 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="坐席号码" prop="seatName">
-          <el-input
+        <el-form-item label="坐席号码" prop="mobile">
+          <el-select
             v-model="formData.seatName"
-            placeholder="请输入坐席号码"
-            maxlength="4"
-          />
+            filterable
+            default-first-option
+            placeholder="坐席号码/原归属人"
+          >
+            <el-option
+              v-for="item in seatList"
+              :key="item.id"
+              :label="
+                item.userName
+                  ? item.seatName + ' / ' + item.userName
+                  : item.seatName
+              "
+              :value="item.seatName"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="手机号码" prop="mobile">
           <el-input
