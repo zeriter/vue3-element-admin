@@ -19,6 +19,7 @@ import {
 import { getDeptOptions } from "@/api/dept";
 import { getRoleOptions } from "@/api/role";
 import { listSeat } from "@/api/call-center/seat";
+import { Seat } from "@/api/call-center/seat/types";
 import { useRouter } from "vue-router";
 
 import { UserForm, UserQuery, UserPageVO } from "@/api/user/types";
@@ -59,7 +60,7 @@ const dialog = reactive({
 });
 
 //可分配的坐席列表
-const seatList = ref<listSeat[]>();
+const seatList = ref<Seat[]>();
 
 // 用户表单数据
 const formData = reactive<UserForm>({
@@ -168,7 +169,8 @@ async function openDialog(type: string, id?: number) {
   dialog.visible = true;
   dialog.type = type;
 
-  listSeat(null, 1).then(({ data }) => {
+  const queryParams = { status: 1 };
+  listSeat(queryParams).then(({ data }) => {
     seatList.value = data;
   });
 

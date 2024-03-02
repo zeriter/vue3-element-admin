@@ -1,6 +1,6 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
-import { Seat } from "./types";
+import { Seat, SeatForm, SeatQuery } from "./types";
 
 const root_path = "/api/v1/cc/seat/";
 /**
@@ -8,17 +8,11 @@ const root_path = "/api/v1/cc/seat/";
  *
  * @param ids
  */
-export function listSeat(
-  keywords?: string,
-  status?: number
-): AxiosPromise<Seat[]> {
+export function listSeat(seatQuery: SeatQuery | null): AxiosPromise<Seat[]> {
   return request({
     url: root_path + "listSeat",
     method: "get",
-    params: {
-      keywords: keywords,
-      status: status,
-    },
+    params: seatQuery,
   });
 }
 
@@ -27,7 +21,7 @@ export function listSeat(
  *
  * @param data
  */
-export function addSeat(data: Seat) {
+export function addSeat(data: SeatForm) {
   return request({
     url: root_path + "add",
     method: "post",

@@ -196,7 +196,7 @@ function openAudioDialog(sessionId: string) {
 onMounted(() => {
   window.addEventListener("click", updateButtonRect);
 
-  listSeat().then(({ data }) => {
+  listSeat(null).then(({ data }) => {
     seatList.value = data;
   });
 

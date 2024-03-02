@@ -5,7 +5,7 @@ import {
   deleteSeats,
   reuseSeats,
 } from "@/api/call-center/seat";
-import { Seat } from "@/api/call-center/seat";
+import { Seat, SeatForm, SeatQuery } from "@/api/call-center/seat/types";
 
 import { TableColumnCtx } from "element-plus";
 
@@ -15,15 +15,16 @@ defineOptions({
 });
 
 const queryFormRef = ref(ElForm);
-const queryParams = reactive({});
+const queryParams = reactive<SeatQuery>({});
 
 const seatFormRef = ref(ElForm);
-const formData = reactive<Seat>({});
+const formData = reactive<SeatForm>({});
 
 const loading = ref(false);
 const ids = ref<number[]>([]);
 
 const seatList = ref<Seat[]>();
+const seatCount = ref<number>(0);
 
 const dialog = reactive({
   title: "",
@@ -37,9 +38,10 @@ const rules = reactive({
 /** 查询 */
 function handleQuery() {
   loading.value = true;
-  listSeat(queryParams.keywords, queryParams.status)
+  listSeat(queryParams)
     .then(({ data }) => {
       seatList.value = data;
+      seatCount.value = data.length;
     })
     .finally(() => {
       loading.value = false;
@@ -49,8 +51,8 @@ function handleQuery() {
 /** 重置查询 */
 function resetQuery() {
   queryFormRef.value.resetFields();
-  queryParams.keywords = null;
-  queryParams.status = null;
+  queryParams.keywords = undefined;
+  queryParams.status = undefined;
   handleQuery();
 }
 
@@ -95,7 +97,7 @@ function handleDelete(seatName?: number) {
     type: "warning",
   }).then(() => {
     loading.value = true;
-    deleteSeats(routeUserIds)
+    deleteSeats(seatNames)
       .then(() => {
         ElMessage.success("删除成功");
       })
@@ -172,6 +174,9 @@ onMounted(() => {
             ><i-ep-search />搜索</el-button
           >
           <el-button @click="resetQuery"><i-ep-refresh />重置</el-button>
+          <el-text style="margin-left: 10px">
+            共 <span style="color: #409eff">{{ seatCount }}</span> 坐席</el-text
+          >
         </el-form-item>
       </el-form>
     </div>
@@ -207,9 +212,9 @@ onMounted(() => {
       >
         <el-table-column type="selection" align="center" width="55" />
         <el-table-column
-          label="坐席ID"
+          label="序号"
+          type="index"
           align="center"
-          prop="id"
           min-width="80"
         />
         <el-table-column

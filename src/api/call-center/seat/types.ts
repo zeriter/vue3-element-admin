@@ -1,8 +1,26 @@
+export interface SeatForm {
+  /**
+   * 坐席号码/名称
+   */
+  seatName?: string;
+}
+
+export interface SeatQuery {
+  keywords?: string;
+  status?: number;
+}
+
 export interface Seat {
   /**
    * ID
    */
   id: number;
+
+  /**
+   * 坐席号码/名称
+   */
+  seatName: string;
+
   /**
    * 用户ID
    */
@@ -14,15 +32,15 @@ export interface Seat {
   /**
    * 话机类型
    */
-  telType?: string;
+  telType: string;
   /**
    * 坐席话机号码
    */
-  innerNumber?: string;
+  innerNumber: string;
   /**
    * 创建时间
    */
-  createTime?: string;
+  createTime: string;
 
   deleted: number;
 }

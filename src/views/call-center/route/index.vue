@@ -47,7 +47,7 @@ const projectList = ref<Project[]>();
 let areaCodeListStatic: AreaCode[] = [];
 const areaCodeList = ref<AreaCode[]>();
 
-const seatList = ref<listSeat[]>();
+const seatList = ref<Seat[]>();
 
 const dialog = reactive({
   title: "",
@@ -126,7 +126,8 @@ function openDialog(phoneRouteId?: number, multiple = true) {
     areaCodeListStatic = data;
     areaCodeList.value = data;
   });
-  listSeat(null, 0).then(({ data }) => {
+  const seatQuery = { status: 0 };
+  listSeat(seatQuery).then(({ data }) => {
     seatList.value = data;
   });
 
@@ -250,12 +251,6 @@ function filterAreaCode(query: string) {
 function closeDialog() {
   dialog.visible = false;
   resetForm();
-}
-
-function handleEnter() {
-  if (this.$refs.selectDropdown.isVisible()) {
-    this.$refs.selectDropdown.select(this.selectedItem);
-  }
 }
 
 onMounted(() => {
@@ -411,7 +406,6 @@ onMounted(() => {
             default-first-option
             :multiple="isMultiple"
             :filter-method="filterAreaCode"
-            @keydown.enter="handleEnter"
             placeholder="请选择区域编码"
           >
             <el-option
