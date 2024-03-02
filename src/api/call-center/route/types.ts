@@ -3,6 +3,8 @@
  */
 export interface PhoneRouteQuery extends PageQuery {
   keywords?: string;
+  project?: string;
+  userId?: string;
 }
 
 /**
@@ -53,7 +55,7 @@ export interface PhoneRoutePageVO {
   /**
    * 是否禁用
    */
-  disable?: number;
+  deleted?: number;
 }
 
 /**

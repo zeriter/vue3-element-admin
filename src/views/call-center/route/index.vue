@@ -86,6 +86,9 @@ function handleQuery() {
 function resetQuery() {
   queryFormRef.value.resetFields();
   queryParams.pageNum = 1;
+  queryParams.keywords = undefined;
+  queryParams.project = undefined;
+  queryParams.userId = undefined;
   handleQuery();
 }
 
@@ -119,18 +122,6 @@ function handleDelete(routeUserId?: number) {
 /** 打开路由项表单弹窗 */
 function openDialog(phoneRouteId?: number, multiple = true) {
   dialog.visible = true;
-  listProject().then(({ data }) => {
-    projectList.value = data;
-  });
-  listAreaCode().then(({ data }) => {
-    areaCodeListStatic = data;
-    areaCodeList.value = data;
-  });
-  const seatQuery = { status: 0 };
-  listSeat(seatQuery).then(({ data }) => {
-    seatList.value = data;
-  });
-
   if (phoneRouteId) {
     dialog.title = "修改路由";
     getPhoneRouteForm(phoneRouteId).then(({ data }) => {
@@ -254,6 +245,18 @@ function closeDialog() {
 }
 
 onMounted(() => {
+  listProject().then(({ data }) => {
+    projectList.value = data;
+  });
+  listAreaCode().then(({ data }) => {
+    areaCodeListStatic = data;
+    areaCodeList.value = data;
+  });
+  const seatQuery = { status: 0 };
+  listSeat(seatQuery).then(({ data }) => {
+    seatList.value = data;
+  });
+
   handleQuery();
 });
 </script>
@@ -271,7 +274,39 @@ onMounted(() => {
             style="width: 210px"
           />
         </el-form-item>
-
+        <el-form-item label="项目" prop="project">
+          <el-select
+            v-model="queryParams.project"
+            filterable
+            clearable
+            default-first-option
+            style="width: 100px"
+            placeholder="选择项目"
+          >
+            <el-option
+              v-for="item in projectList"
+              :key="item.id"
+              :label="item.alias"
+              :value="item.name"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="律师&助理" prop="userId">
+          <el-select
+            v-model="queryParams.userId"
+            filterable
+            clearable
+            placeholder="全部"
+            class="!w-[100px]"
+          >
+            <el-option
+              v-for="item in seatList"
+              :key="item.id"
+              :label="item.userName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleQuery"
             ><i-ep-search />搜索</el-button
@@ -343,7 +378,7 @@ onMounted(() => {
         />
         <el-table-column label="状态" align="center" width="100">
           <template #default="scope">
-            <el-tag v-if="scope.row.disable === 0" type="success">正常</el-tag>
+            <el-tag v-if="scope.row.deleted === 0" type="success">正常</el-tag>
             <el-tag v-else type="info">禁用</el-tag>
           </template>
         </el-table-column>
