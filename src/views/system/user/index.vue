@@ -19,10 +19,13 @@ import {
 import { getDeptOptions } from "@/api/dept";
 import { getRoleOptions } from "@/api/role";
 import { listSeat } from "@/api/call-center/seat";
+import { useRouter } from "vue-router";
 
 import { UserForm, UserQuery, UserPageVO } from "@/api/user/types";
 import type { UploadInstance } from "element-plus";
 import { genFileId } from "element-plus";
+
+const router = useRouter();
 
 const queryFormRef = ref(ElForm); // 查询表单
 const userFormRef = ref(ElForm); // 用户表单
@@ -220,7 +223,6 @@ const handleSubmit = useThrottleFn(() => {
             .then(() => {
               ElMessage.success("修改用户成功");
               closeDialog();
-              resetQuery();
             })
             .finally(() => (loading.value = false));
         } else {
@@ -228,7 +230,6 @@ const handleSubmit = useThrottleFn(() => {
             .then(() => {
               ElMessage.success("新增用户成功");
               closeDialog();
-              resetQuery();
             })
             .finally(() => (loading.value = false));
         }
@@ -246,7 +247,6 @@ const handleSubmit = useThrottleFn(() => {
     importUser(importData?.deptId, importData?.file).then((response) => {
       ElMessage.success(response.data);
       closeDialog();
-      resetQuery();
     });
   }
 }, 3000);
@@ -266,7 +266,6 @@ function handleDelete(id?: number) {
   }).then(function () {
     deleteUsers(userIds).then(() => {
       ElMessage.success("删除成功");
-      resetQuery();
     });
   });
 }

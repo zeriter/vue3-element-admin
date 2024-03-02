@@ -111,7 +111,6 @@ function handleDelete(routeUserId?: number) {
     deletePhoneRoute(routeUserIds)
       .then(() => {
         ElMessage.success("删除成功");
-        resetQuery();
       })
       .finally(() => (loading.value = false));
   });
@@ -162,7 +161,6 @@ function handleSubmit() {
             .then(() => {
               ElMessage.success("修改成功");
               closeDialog();
-              resetQuery();
             })
             .finally(() => (loading.value = false));
         } else {
@@ -170,7 +168,6 @@ function handleSubmit() {
             .then(() => {
               ElMessage.success("新增成功");
               closeDialog();
-              resetQuery();
             })
             .finally(() => (loading.value = false));
         }

@@ -76,7 +76,6 @@ function handleReuse(seatName?: string) {
     reuseSeats(seatNames)
       .then(() => {
         ElMessage.success("回收成功");
-        resetQuery();
       })
       .finally(() => (loading.value = false));
   });
@@ -99,7 +98,6 @@ function handleDelete(seatName?: number) {
     deleteSeats(routeUserIds)
       .then(() => {
         ElMessage.success("删除成功");
-        resetQuery();
       })
       .finally(() => (loading.value = false));
   });
@@ -120,7 +118,6 @@ function handleSubmit() {
         .then(() => {
           ElMessage.success("新增成功");
           closeDialog();
-          resetQuery();
         })
         .finally(() => (loading.value = false));
     }
