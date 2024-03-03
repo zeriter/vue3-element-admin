@@ -21,6 +21,8 @@ import {
   LawyerVO,
   CourtVO,
 } from "@/api/case/misc/types";
+
+import { toRefs } from "vue";
 import { TableColumnCtx } from "element-plus";
 
 defineOptions({
@@ -96,6 +98,38 @@ const courtList = ref<CourtVO[]>();
 const caseStateList = ref<CaseStateVO[]>();
 const sueTplList = ref<SueTplVO[]>();
 
+function updateStatistics() {
+  let copiedQueryParams = JSON.parse(JSON.stringify(queryParams));
+  copiedQueryParams.clientId = undefined;
+  listClients(copiedQueryParams).then(({ data }) => {
+    clientList.value = data;
+  });
+
+  copiedQueryParams = JSON.parse(JSON.stringify(queryParams));
+  copiedQueryParams.lawyerId = undefined;
+  listCaseLawyers(copiedQueryParams).then(({ data }) => {
+    lawyerList.value = data;
+  });
+
+  copiedQueryParams = JSON.parse(JSON.stringify(queryParams));
+  copiedQueryParams.courtIds = undefined;
+  listCaseCourts(copiedQueryParams).then(({ data }) => {
+    courtList.value = data;
+  });
+
+  copiedQueryParams = JSON.parse(JSON.stringify(queryParams));
+  copiedQueryParams.stateId = undefined;
+  listCaseStates(copiedQueryParams).then(({ data }) => {
+    caseStateList.value = data;
+  });
+
+  copiedQueryParams = JSON.parse(JSON.stringify(queryParams));
+  copiedQueryParams.sueTplId = undefined;
+  listSueTpls(copiedQueryParams).then(({ data }) => {
+    sueTplList.value = data;
+  });
+}
+
 /** 查询 */
 function handleQuery(resetPage = false) {
   loading.value = true;
@@ -111,6 +145,8 @@ function handleQuery(resetPage = false) {
       }
       loading.value = false;
     });
+
+  updateStatistics();
 }
 
 /** 重置查询 */
@@ -123,23 +159,18 @@ function resetQuery() {
   handleQuery();
 }
 
-onMounted(() => {
-  listClients().then(({ data }) => {
-    clientList.value = data;
-  });
-  listCaseLawyers().then(({ data }) => {
-    lawyerList.value = data;
-  });
-  listCaseCourts().then(({ data }) => {
-    courtList.value = data;
-  });
-  listCaseStates().then(({ data }) => {
-    caseStateList.value = data;
-  });
-  listSueTpls().then(({ data }) => {
-    sueTplList.value = data;
-  });
+const eventTypeNameMap: Record<number, string> = {
+  [1]: "主动联系法院",
+  [2]: "法院回联",
+  [3]: "法院短信通知",
+  [4]: "律师平台反馈",
+  [5]: "执行操作",
+  [6]: "系统录入",
+  [7]: "其他",
+  [8]: "广东诉讼服务网反馈",
+};
 
+onMounted(() => {
   handleQuery();
 });
 </script>
@@ -163,6 +194,7 @@ onMounted(() => {
             placeholder="全部"
             filterable
             clearable
+            collapse-tags
             class="!w-[200px]"
           >
             <el-option
@@ -179,7 +211,7 @@ onMounted(() => {
             filterable
             clearable
             placeholder="全部"
-            class="!w-[200px]"
+            class="!w-[300px]"
           >
             <el-option
               v-for="item in lawyerList"
@@ -311,14 +343,23 @@ onMounted(() => {
           min-width="100"
           fixed="left"
         />
-        <el-table-column
-          label="办案日志"
-          align="left"
-          prop="followRecords"
-          width="500"
-        >
-          <template #default="{ row }">
-            <div style="white-space: pre-line">{{ row.followRecords }}</div>
+        <el-table-column label="办案日志" align="left" width="500">
+          <template #default="scope">
+            <div v-if="scope.row.followRecords">
+              <el-timeline>
+                <el-timeline-item
+                  v-for="item in scope.row.followRecords"
+                  :key="item.createTime"
+                  :timestamp="
+                    item.createTime + ' ' + eventTypeNameMap[item.eventType]
+                  "
+                  placement="top"
+                >
+                  {{ item.content }}
+                </el-timeline-item>
+              </el-timeline>
+            </div>
+            <div v-else>无跟进记录</div>
           </template>
         </el-table-column>
         <el-table-column

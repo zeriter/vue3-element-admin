@@ -1,30 +1,50 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
 import { ClientVO, SueTplVO, CaseStateVO, CourtVO, LawyerVO } from "./types";
+import { CasePageQuery } from "../main/types";
+import qs from "qs";
 
 const root_path = "/api/v1/case/misc/";
 /**
  * 获取案源方
  *
  */
-export function listClients(): AxiosPromise<ClientVO[]> {
+export function listClients(
+  pageQuery?: CasePageQuery
+): AxiosPromise<ClientVO[]> {
   return request({
     url: root_path + "listClients",
     method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
   });
 }
 
-export function listCaseLawyers(): AxiosPromise<LawyerVO[]> {
+export function listCaseLawyers(
+  pageQuery?: CasePageQuery
+): AxiosPromise<LawyerVO[]> {
   return request({
     url: root_path + "listCaseLawyers",
     method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
   });
 }
 
-export function listCaseCourts(): AxiosPromise<CourtVO[]> {
+export function listCaseCourts(
+  pageQuery?: CasePageQuery
+): AxiosPromise<CourtVO[]> {
   return request({
     url: root_path + "listCaseCourts",
     method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
   });
 }
 
@@ -32,10 +52,16 @@ export function listCaseCourts(): AxiosPromise<CourtVO[]> {
  * 获取所有案件状态
  *
  */
-export function listCaseStates(): AxiosPromise<CaseStateVO[]> {
+export function listCaseStates(
+  pageQuery?: CasePageQuery
+): AxiosPromise<CaseStateVO[]> {
   return request({
     url: root_path + "listCaseStates",
     method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
   });
 }
 
@@ -43,9 +69,15 @@ export function listCaseStates(): AxiosPromise<CaseStateVO[]> {
  * 获取所有模板
  *
  */
-export function listSueTpls(): AxiosPromise<SueTplVO[]> {
+export function listSueTpls(
+  pageQuery?: CasePageQuery
+): AxiosPromise<SueTplVO[]> {
   return request({
     url: root_path + "listSueTpls",
     method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
   });
 }
