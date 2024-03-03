@@ -345,7 +345,10 @@ onMounted(() => {
         />
         <el-table-column label="办案日志" align="left" width="500">
           <template #default="scope">
-            <div v-if="scope.row.followRecords">
+            <div
+              v-if="scope.row.followRecords"
+              style="max-height: 200px; overflow: auto"
+            >
               <el-timeline>
                 <el-timeline-item
                   v-for="item in scope.row.followRecords"
