@@ -1,0 +1,55 @@
+export interface CasePageQuery extends PageQuery {
+  keywords?: string;
+  lawyerId?: number;
+  clientId?: number | undefined;
+  stateId?: string;
+  sueTplId?: number | undefined;
+  platformState?: string;
+  courtIds?: number[] | undefined;
+  followStartTime?: string;
+  followEndTime?: string;
+  rpaPlatformUpdateStartTime?: string;
+  rpaPlatformUpdateEndTime?: string;
+}
+
+export type CasePageResult = PageResult<CasePageVO[]>;
+
+export interface CasePageVO {
+  id?: number;
+  lawyer?: string;
+  client?: string;
+  plaintiff?: string;
+  sueTpl?: string;
+  courtShortName?: string;
+  assetCount?: number;
+  borrowerName?: string;
+  idCardNumber?: string;
+  sex?: string;
+  birthDate?: Date | undefined;
+  ethnicity?: string;
+  province?: string;
+  city?: string;
+  county?: string;
+  state?: string;
+  submitState?: string;
+  platformState?: string;
+  caseNumbersInfo?: string;
+  lastFollowTime?: Date | undefined;
+  followRecords?: string;
+  todoNotes?: string;
+  mailRequirements?: string;
+  mailInfo?: string;
+  remarks?: string;
+  printSubmissionCount?: number;
+  lastPrintSubmissionTime?: Date | undefined;
+  sueDate?: Date | undefined;
+  overdueBaseAmount?: number;
+  overdueInterestStartDate?: Date | undefined;
+  overdueDays?: number;
+  overdueInterestRate?: number;
+  overdueInterestAmount?: number;
+  lawyerFeeAmount?: number;
+  travelFeeAmount?: number;
+  sueDebtTotalAmount?: number;
+  sueClaimTotalAmount?: number;
+}

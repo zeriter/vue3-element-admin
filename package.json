@@ -55,6 +55,7 @@
     "path-browserify": "^1.0.1",
     "path-to-regexp": "^6.2.1",
     "pinia": "^2.1.7",
+    "qs": "^6.11.2",
     "screenfull": "^6.0.2",
     "sockjs-client": "1.6.1",
     "sortablejs": "^1.15.1",

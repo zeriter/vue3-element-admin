@@ -18,8 +18,6 @@ defineOptions({
 });
 
 const queryFormRef = ref(ElForm);
-const phoneRouteFormRef = ref(ElForm);
-const menuRef = ref(ElTree);
 
 const loading = ref(false);
 const ids = ref<number[]>([]);
@@ -421,4 +419,3 @@ onMounted(() => {
     />
   </div>
 </template>
-@/api/call-center/route/index@/api/call-center/route/types

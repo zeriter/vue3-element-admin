@@ -486,4 +486,3 @@ onMounted(() => {
     </el-dialog>
   </div>
 </template>
-@/api/call-center/route/index@/api/call-center/route/types
