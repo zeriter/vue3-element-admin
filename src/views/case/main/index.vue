@@ -99,33 +99,23 @@ const caseStateList = ref<CaseStateVO[]>();
 const sueTplList = ref<SueTplVO[]>();
 
 function updateStatistics() {
-  let copiedQueryParams = JSON.parse(JSON.stringify(queryParams));
-  copiedQueryParams.clientId = undefined;
-  listClients(copiedQueryParams).then(({ data }) => {
+  listClients(queryParams).then(({ data }) => {
     clientList.value = data;
   });
 
-  copiedQueryParams = JSON.parse(JSON.stringify(queryParams));
-  copiedQueryParams.lawyerId = undefined;
-  listCaseLawyers(copiedQueryParams).then(({ data }) => {
+  listCaseLawyers(queryParams).then(({ data }) => {
     lawyerList.value = data;
   });
 
-  copiedQueryParams = JSON.parse(JSON.stringify(queryParams));
-  copiedQueryParams.courtIds = undefined;
-  listCaseCourts(copiedQueryParams).then(({ data }) => {
+  listCaseCourts(queryParams).then(({ data }) => {
     courtList.value = data;
   });
 
-  copiedQueryParams = JSON.parse(JSON.stringify(queryParams));
-  copiedQueryParams.stateId = undefined;
-  listCaseStates(copiedQueryParams).then(({ data }) => {
+  listCaseStates(queryParams).then(({ data }) => {
     caseStateList.value = data;
   });
 
-  copiedQueryParams = JSON.parse(JSON.stringify(queryParams));
-  copiedQueryParams.sueTplId = undefined;
-  listSueTpls(copiedQueryParams).then(({ data }) => {
+  listSueTpls(queryParams).then(({ data }) => {
     sueTplList.value = data;
   });
 }
@@ -182,7 +172,7 @@ onMounted(() => {
         <el-form-item prop="keywords" label="关键字">
           <el-input
             v-model="queryParams.keywords"
-            placeholder="法院/被告姓名/省市区/案号"
+            placeholder="法院/被告姓名/身份证/省市区/案号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-[200px]"
