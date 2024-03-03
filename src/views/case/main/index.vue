@@ -43,6 +43,16 @@ const queryParams = reactive<CasePageQuery>({
   pageSize: 10,
 });
 
+const rules = reactive({
+  keywords: [
+    {
+      validator: validateKeywords,
+      message: "请至少输入2个字",
+      trigger: "blur",
+    },
+  ],
+});
+
 watch(dateTimeRange, (newVal) => {
   if (newVal) {
     queryParams.followStartTime = newVal[0];
@@ -98,6 +108,13 @@ const courtList = ref<CourtVO[]>();
 const caseStateList = ref<CaseStateVO[]>();
 const sueTplList = ref<SueTplVO[]>();
 
+function validateKeywords(rule: any, keywords: string, callback: any) {
+  if (keywords != null && keywords.length == 1) {
+    return false;
+  }
+  return true;
+}
+
 function updateStatistics() {
   listClients(queryParams).then(({ data }) => {
     clientList.value = data;
@@ -122,21 +139,26 @@ function updateStatistics() {
 
 /** 查询 */
 function handleQuery(resetPage = false) {
-  loading.value = true;
+  queryFormRef.value.validate((valid: any) => {
+    if (valid) {
+      loading.value = true;
+      listCases(queryParams)
+        .then(({ data }) => {
+          caseList.value = data.list;
+          total.value = data.total;
+        })
+        .finally(() => {
+          if (typeof resetPage === "boolean" && resetPage === true) {
+            queryParams.pageNum = 1;
+          }
+          loading.value = false;
+        });
 
-  listCases(queryParams)
-    .then(({ data }) => {
-      caseList.value = data.list;
-      total.value = data.total;
-    })
-    .finally(() => {
-      if (typeof resetPage === "boolean" && resetPage === true) {
-        queryParams.pageNum = 1;
-      }
-      loading.value = false;
-    });
-
-  updateStatistics();
+      updateStatistics();
+    } else {
+      ElMessage.fail("请至少输入2个字");
+    }
+  });
 }
 
 /** 重置查询 */
@@ -168,14 +190,19 @@ onMounted(() => {
 <template>
   <div class="app-container">
     <div class="search-container">
-      <el-form ref="queryFormRef" :model="queryParams" :inline="true">
+      <el-form
+        ref="queryFormRef"
+        :model="queryParams"
+        :inline="true"
+        :rules="rules"
+      >
         <el-form-item prop="keywords" label="关键字">
           <el-input
             v-model="queryParams.keywords"
             placeholder="法院/被告姓名/身份证/省市区/案号"
             clearable
             @keyup.enter="handleQuery"
-            class="!w-[200px]"
+            class="!w-[250px]"
           />
         </el-form-item>
         <el-form-item label="案源方" prop="clientId">
