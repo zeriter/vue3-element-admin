@@ -1,6 +1,13 @@
 <script setup lang="ts">
-import audio_player from "@/components/AudioPlayer/index.vue";
-import { listCases } from "@/api/case/main/index";
+import { Close, Plus, Delete, Edit } from "@element-plus/icons-vue";
+
+import {
+  ClientVO,
+  SueTplVO,
+  CaseStateVO,
+  LawyerVO,
+  CourtVO,
+} from "@/api/case/misc/types";
 import {
   listClients,
   listCaseLawyers,
@@ -9,18 +16,22 @@ import {
   listSueTpls,
 } from "@/api/case/misc/index";
 
+import { LlmLabelVO, LlmEffectiveActionVO } from "@/api/case/llm/types";
+import {
+  addEffectiveAction,
+  deleteEffectiveAction,
+  addLabel,
+  deleteLabel,
+  updateLabel,
+  queryLabelTypes,
+} from "@/api/case/llm/index";
+
 import {
   CasePageQuery,
   CasePageVO,
   CasePageResult,
 } from "@/api/case/main/types";
-import {
-  ClientVO,
-  SueTplVO,
-  CaseStateVO,
-  LawyerVO,
-  CourtVO,
-} from "@/api/case/misc/types";
+import { listCases } from "@/api/case/main/index";
 
 import { toRefs } from "vue";
 import { TableColumnCtx } from "element-plus";
@@ -35,12 +46,24 @@ const queryFormRef = ref(ElForm);
 const loading = ref(false);
 const ids = ref<number[]>([]);
 const total = ref(0);
+const isLogHovering = ref<number | undefined>(0);
+const isActionHovering = ref<number | undefined>(0);
 
 const dateTimeRange = ref("");
 
 const queryParams = reactive<CasePageQuery>({
   pageNum: 1,
   pageSize: 10,
+});
+
+const labelFormRef = ref(ElForm);
+const allLabels = ref<LlmLabelVO[]>();
+const labelKeyList = ref<string[]>();
+const labelValueList = ref<string[]>();
+const formData = reactive<LlmLabelVO>({});
+const dialog = reactive({
+  title: "",
+  visible: false,
 });
 
 const rules = reactive({
@@ -171,6 +194,82 @@ function resetQuery() {
   handleQuery();
 }
 
+const rulesForm = reactive({
+  labelKey: [
+    { required: true, message: "请输入不予立案原因", trigger: "blur" },
+  ],
+});
+
+/** 打开路由项表单弹窗 */
+function openDialog(casePageVO?: CasePageVO) {
+  if (!casePageVO) {
+    return;
+  }
+
+  if (casePageVO.labels) {
+    dialog.title = "修改标注";
+    Object.assign(formData, casePageVO.labels[0]);
+    updateLabelOptions();
+  } else {
+    dialog.title = "新增标注";
+    formData.caseId = casePageVO.id;
+  }
+  dialog.visible = true;
+}
+
+/** 关闭表单弹窗 */
+function closeDialog() {
+  dialog.visible = false;
+  resetForm();
+}
+
+/** 重置表单 */
+function resetForm() {
+  labelFormRef.value.resetFields();
+  labelFormRef.value.clearValidate();
+  reloadLabelOptions();
+}
+
+/** 角色保存提交 */
+function handleSubmit() {
+  labelFormRef.value.validate((valid: any) => {
+    if (valid) {
+      loading.value = true;
+      if (formData.id) {
+        updateLabel(formData)
+          .then(() => {
+            ElMessage.success("修改成功");
+            closeDialog();
+            handleQuery();
+          })
+          .finally(() => (loading.value = false));
+      } else {
+        addLabel(formData)
+          .then(() => {
+            ElMessage.success("新增成功");
+            closeDialog();
+            handleQuery();
+          })
+          .finally(() => (loading.value = false));
+      }
+    }
+  });
+}
+
+function handleDeleteLabel(record: any) {
+  ElMessageBox.confirm("确认删除不予立案原因?", "警告", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
+  }).then(() => {
+    const id = record.labels[0].id;
+    deleteLabel(id).then(() => {
+      ElMessage.success("删除成功");
+      handleQuery();
+    });
+  });
+}
+
 const eventTypeNameMap: Record<number, string> = {
   [1]: "主动联系法院",
   [2]: "法院回联",
@@ -182,8 +281,95 @@ const eventTypeNameMap: Record<number, string> = {
   [8]: "广东诉讼服务网反馈",
 };
 
+function handleAddEffectiveAction(row: any, record: any) {
+  if (isLogHovering.value == record.id) {
+    if (!row.effectiveActions) {
+      row.effectiveActions = [];
+    }
+
+    const action: LlmEffectiveActionVO = {};
+    Object.assign(action, record);
+    action.id = undefined;
+    action.actionTime = record.createTime;
+    action.followRecordId = record.id;
+    addEffectiveAction(action).then(({ data }) => {
+      action.id = data;
+      row.effectiveActions.unshift(action);
+      row.effectiveActions.sort(
+        (a: any, b: any) =>
+          new Date(b.actionTime).getTime() - new Date(a.actionTime).getTime()
+      );
+    });
+  }
+}
+
+function handleDeleteEffectiveAction(record: any) {
+  if (isActionHovering.value == record.id) {
+    ElMessageBox.confirm("确认删除有效跟进?", "警告", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      type: "warning",
+    }).then(() => {
+      deleteEffectiveAction(record.id).then(() => {
+        ElMessage.success("删除成功");
+        handleQuery();
+      });
+    });
+  }
+}
+
+function reloadLabelOptions() {
+  queryLabelTypes().then(({ data }) => {
+    allLabels.value = data;
+    updateLabelOptions();
+  });
+}
+
+function updateLabelOptions() {
+  if (!allLabels || !allLabels.value) {
+    return;
+  }
+
+  if (formData.labelValue) {
+    labelKeyList.value = Array.from<any>(
+      new Set(
+        allLabels.value
+          .filter(
+            (obj) => obj.labelKey && obj.labelValue == formData.labelValue
+          )
+          .map((obj) => obj.labelKey)
+      )
+    );
+  } else {
+    labelKeyList.value = Array.from<any>(
+      new Set(
+        allLabels.value.filter((obj) => obj.labelKey).map((obj) => obj.labelKey)
+      )
+    );
+  }
+
+  if (formData.labelKey) {
+    labelValueList.value = Array.from<any>(
+      new Set(
+        allLabels.value
+          .filter((obj) => obj.labelValue && obj.labelKey == formData.labelKey)
+          .map((obj) => obj.labelValue)
+      )
+    );
+  } else {
+    labelValueList.value = Array.from<any>(
+      new Set(
+        allLabels.value
+          .filter((obj) => obj.labelValue)
+          .map((obj) => obj.labelValue)
+      )
+    );
+  }
+}
+
 onMounted(() => {
   handleQuery();
+  reloadLabelOptions();
 });
 </script>
 
@@ -325,6 +511,7 @@ onMounted(() => {
           prop="id"
           min-width="70"
           fixed="left"
+          v-if="false"
         />
         <el-table-column
           label="律师"
@@ -343,39 +530,110 @@ onMounted(() => {
         <el-table-column
           label="被告姓名"
           align="center"
-          prop="borrowerName"
-          min-width="100"
-        />
-        <el-table-column
-          label="法院"
-          align="center"
-          prop="courtShortName"
-          min-width="150"
+          min-width="180"
           fixed="left"
-        />
-        <el-table-column
-          label="案件状态"
-          align="center"
-          prop="state"
-          min-width="100"
-          fixed="left"
-        />
-        <el-table-column label="办案日志" align="left" width="500">
+        >
+          <template #default="scope">
+            <div>
+              <span
+                style=" margin-left: 10px;font-size: 16px; font-weight: bold"
+                >{{ scope.row.borrowerName }}</span
+              >
+              <span style="margin-left: 10px">{{ scope.row.sex }}</span>
+              <span style="margin-left: 10px"
+                >{{
+                  new Date().getFullYear() -
+                  new Date(scope.row.birthDate).getFullYear()
+                }}岁</span
+              >
+            </div>
+            <div>
+              <span style="margin-left: 10px; font-size: 14px">{{
+                scope.row.idCardNumber
+              }}</span>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="法院" align="center" min-width="150">
+          <template #default="scope">
+            <div>
+              <span
+                style=" margin-left: 10px;font-size: 16px; font-weight: bold"
+                >{{ scope.row.courtShortName }}</span
+              >
+            </div>
+            <div>
+              <span style="margin-left: 10px; font-size: 14px">
+                {{ scope.row.province }} / {{ scope.row.city }}
+              </span>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="办案日志" align="center" width="400">
           <template #default="scope">
             <div
               v-if="scope.row.followRecords"
               style="max-height: 200px; overflow: auto"
+              align="left"
             >
               <el-timeline>
                 <el-timeline-item
                   v-for="item in scope.row.followRecords"
-                  :key="item.createTime"
+                  :key="item.id"
                   :timestamp="
                     item.createTime + ' ' + eventTypeNameMap[item.eventType]
                   "
                   placement="top"
+                  @mouseenter="isLogHovering = item.id"
+                  @mouseleave="isLogHovering = undefined"
+                  @click="handleAddEffectiveAction(scope.row, item)"
                 >
-                  {{ item.content }}
+                  <div style="display: flex">
+                    <div>
+                      {{ item.content }}
+                    </div>
+                    <div
+                      style="position: absolute; top: 0; right: 0; padding: 0"
+                      v-if="isLogHovering === item.id"
+                    >
+                      <button style=" padding: 0;border: none">&gt;&gt;</button>
+                    </div>
+                  </div>
+                </el-timeline-item>
+              </el-timeline>
+            </div>
+            <div v-else>无跟进记录</div>
+          </template>
+        </el-table-column>
+        <el-table-column label="有效跟进" align="center" width="200">
+          <template #default="scope">
+            <div
+              v-if="scope.row.effectiveActions"
+              style="max-height: 200px; overflow: auto"
+              align="left"
+            >
+              <el-timeline>
+                <el-timeline-item
+                  v-for="item in scope.row.effectiveActions"
+                  :key="item.id"
+                  :timestamp="item.actionTime"
+                  placement="top"
+                  @mouseenter="isActionHovering = item.id"
+                  @mouseleave="isActionHovering = undefined"
+                >
+                  <div style="display: flex">
+                    <div>
+                      {{ item.content }}
+                    </div>
+                    <div
+                      style="position: absolute; top: 0; right: 0; padding: 0"
+                      v-if="isActionHovering === item.id"
+                    >
+                      <el-icon @click="handleDeleteEffectiveAction(item)">
+                        <Close />
+                      </el-icon>
+                    </div>
+                  </div>
                 </el-timeline-item>
               </el-timeline>
             </div>
@@ -383,40 +641,88 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column
-          label="省份"
+          label="不予立案"
           align="center"
-          prop="province"
-          min-width="100"
-        />
+          prop=""
+          min-width="120"
+        >
+          <template #default="scope">
+            <div
+              v-if="scope.row.labels"
+              style="max-height: 200px; overflow: auto"
+              align="left"
+            >
+              <div>
+                <span
+                  style=" margin-left: 10px;font-size: 16px; font-weight: bold"
+                  >{{ scope.row.labels[0].labelKey }}</span
+                >
+                <el-icon
+                  @click="handleDeleteLabel(scope.row)"
+                  style="margin-left: 10px"
+                >
+                  <Close />
+                </el-icon>
+                <el-icon
+                  @click="openDialog(scope.row)"
+                  style="margin-left: 5px"
+                >
+                  <Edit />
+                </el-icon>
+              </div>
+              <div>
+                <span style="margin-left: 10px">{{
+                  scope.row.labels[0].labelValue
+                }}</span>
+              </div>
+              <div>
+                <span style="margin-left: 10px; font-size: 14px">{{
+                  scope.row.labels[0].remark
+                }}</span>
+              </div>
+            </div>
+            <div v-else>
+              <el-icon @click="openDialog(scope.row)">
+                <Plus />
+              </el-icon>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column
-          label="城市"
+          label="案件状态"
           align="center"
-          prop="city"
+          prop="state"
           min-width="100"
+          fixed="left"
+          v-if="false"
         />
         <el-table-column
           label="诉讼模板"
           align="center"
           prop="sueTpl"
           min-width="100"
+          v-if="false"
         />
         <el-table-column
           label="资产数量"
           align="center"
           prop="assetCount"
           min-width="100"
+          v-if="false"
         />
         <el-table-column
           label="本息总和"
           align="center"
           prop="sueDebtTotalAmount"
           min-width="100"
+          v-if="false"
         />
         <el-table-column
           label="案号"
           align="center"
           prop="caseNumbersInfo"
           min-width="100"
+          v-if="false"
         />
         <el-table-column
           label="最新跟进时间"
@@ -434,5 +740,73 @@ onMounted(() => {
         @pagination="handleQuery"
       />
     </el-card>
+    <el-dialog
+      v-model="dialog.visible"
+      :title="dialog.title"
+      width="500px"
+      @close="closeDialog"
+    >
+      <el-form
+        ref="labelFormRef"
+        :model="formData"
+        :rules="rulesForm"
+        label-width="120px"
+      >
+        <el-form-item label="不予立案分类" prop="labelKey">
+          <el-select
+            v-model="formData.labelKey"
+            filterable
+            clearable
+            allow-create
+            fit-input-width
+            default-first-option
+            @change="updateLabelOptions()"
+            placeholder="请选择或输入分类"
+          >
+            <el-option
+              v-for="item in labelKeyList"
+              :key="item"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="原因" prop="labelValue">
+          <el-select
+            v-model="formData.labelValue"
+            filterable
+            clearable
+            allow-create
+            default-first-option
+            fit-input-width
+            @change="updateLabelOptions()"
+            placeholder="请选择或输入原因"
+          >
+            <el-option
+              v-for="item in labelValueList"
+              :key="item"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="备注" prop="remark">
+          <el-input
+            type="textarea"
+            v-model="formData.remark"
+            placeholder="请输入备注"
+            maxlength="100"
+            :rows="3"
+          />
+        </el-form-item>
+      </el-form>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="handleSubmit">确 定</el-button>
+          <el-button @click="closeDialog">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>

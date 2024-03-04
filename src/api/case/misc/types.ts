@@ -27,3 +27,13 @@ export interface SueTplVO {
   name?: string;
   count?: number;
 }
+
+export interface FollowReocrdVO {
+  id: number;
+  caseId?: number;
+  followTime?: Date;
+  event_type?: number;
+  content?: string;
+  readTime?: Date;
+  createTime?: Date;
+}

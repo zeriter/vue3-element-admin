@@ -112,6 +112,18 @@ function openDialog() {
   dialog.visible = true;
 }
 
+/** 关闭表单弹窗 */
+function closeDialog() {
+  dialog.visible = false;
+  resetForm();
+}
+
+/** 重置表单 */
+function resetForm() {
+  seatFormRef.value.resetFields();
+  seatFormRef.value.clearValidate();
+}
+
 /** 角色保存提交 */
 function handleSubmit() {
   seatFormRef.value.validate((valid: any) => {
@@ -127,18 +139,6 @@ function handleSubmit() {
         .finally(() => (loading.value = false));
     }
   });
-}
-
-/** 重置表单 */
-function resetForm() {
-  seatFormRef.value.resetFields();
-  seatFormRef.value.clearValidate();
-}
-
-/** 关闭表单弹窗 */
-function closeDialog() {
-  dialog.visible = false;
-  resetForm();
 }
 
 onMounted(() => {
