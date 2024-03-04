@@ -47,7 +47,7 @@ const rules = reactive({
   keywords: [
     {
       validator: validateKeywords,
-      message: "请至少输入2个字",
+      message: "搜索结果太多，请至少输入2个字",
       trigger: "blur",
     },
   ],
@@ -156,7 +156,7 @@ function handleQuery(resetPage = false) {
 
       updateStatistics();
     } else {
-      ElMessage.fail("请至少输入2个字");
+      ElMessage.error("搜索结果太多，请至少输入2个字");
     }
   });
 }
@@ -323,7 +323,7 @@ onMounted(() => {
           label="案件ID"
           align="center"
           prop="id"
-          min-width="60"
+          min-width="70"
           fixed="left"
         />
         <el-table-column

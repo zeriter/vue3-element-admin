@@ -225,6 +225,7 @@ const handleSubmit = useThrottleFn(() => {
             .then(() => {
               ElMessage.success("修改用户成功");
               closeDialog();
+              handleQuery();
             })
             .finally(() => (loading.value = false));
         } else {
@@ -232,6 +233,7 @@ const handleSubmit = useThrottleFn(() => {
             .then(() => {
               ElMessage.success("新增用户成功");
               closeDialog();
+              handleQuery();
             })
             .finally(() => (loading.value = false));
         }
@@ -268,6 +270,7 @@ function handleDelete(id?: number) {
   }).then(function () {
     deleteUsers(userIds).then(() => {
       ElMessage.success("删除成功");
+      handleQuery();
     });
   });
 }
