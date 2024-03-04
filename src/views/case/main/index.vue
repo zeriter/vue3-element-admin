@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { Close, Plus, Delete, Edit } from "@element-plus/icons-vue";
+import {
+  Close,
+  Plus,
+  Delete,
+  Edit,
+  DArrowRight,
+  Warning,
+} from "@element-plus/icons-vue";
 
 import {
   ClientVO,
@@ -206,14 +213,20 @@ function openDialog(casePageVO?: CasePageVO) {
     return;
   }
 
+  formData.id = undefined;
+  formData.labelKey = undefined;
+  formData.labelValue = undefined;
+  formData.remark = undefined;
+  formData.caseId = undefined;
+
   if (casePageVO.labels) {
     dialog.title = "修改标注";
     Object.assign(formData, casePageVO.labels[0]);
-    updateLabelOptions();
   } else {
     dialog.title = "新增标注";
     formData.caseId = casePageVO.id;
   }
+  updateLabelOptions();
   dialog.visible = true;
 }
 
@@ -266,6 +279,7 @@ function handleDeleteLabel(record: any) {
     deleteLabel(id).then(() => {
       ElMessage.success("删除成功");
       handleQuery();
+      resetForm();
     });
   });
 }
@@ -506,26 +520,19 @@ onMounted(() => {
         border
       >
         <el-table-column
+          label="序号"
+          type="index"
+          align="center"
+          min-width="60"
+          fixed="left"
+        />
+        <el-table-column
           label="案件ID"
           align="center"
           prop="id"
           min-width="70"
           fixed="left"
           v-if="false"
-        />
-        <el-table-column
-          label="律师"
-          align="center"
-          prop="lawyer"
-          width="80"
-          fixed="left"
-        />
-        <el-table-column
-          label="案源方"
-          align="center"
-          prop="client"
-          min-width="80"
-          fixed="left"
         />
         <el-table-column
           label="被告姓名"
@@ -536,7 +543,7 @@ onMounted(() => {
           <template #default="scope">
             <div>
               <span
-                style=" margin-left: 10px;font-size: 16px; font-weight: bold"
+                style="margin-left: 10px; font-size: 16px; font-weight: bold"
                 >{{ scope.row.borrowerName }}</span
               >
               <span style="margin-left: 10px">{{ scope.row.sex }}</span>
@@ -558,7 +565,7 @@ onMounted(() => {
           <template #default="scope">
             <div>
               <span
-                style=" margin-left: 10px;font-size: 16px; font-weight: bold"
+                style="margin-left: 10px; font-size: 16px; font-weight: bold"
                 >{{ scope.row.courtShortName }}</span
               >
             </div>
@@ -570,6 +577,15 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column label="办案日志" align="center" width="400">
+          <template #header>
+            <span>办案日志</span>
+            <el-tooltip
+              content="双击或者点击箭头添加有效跟进记录"
+              placement="top"
+            >
+              <el-icon style="margin-left: 10px"> <Warning /></el-icon>
+            </el-tooltip>
+          </template>
           <template #default="scope">
             <div
               v-if="scope.row.followRecords"
@@ -586,7 +602,7 @@ onMounted(() => {
                   placement="top"
                   @mouseenter="isLogHovering = item.id"
                   @mouseleave="isLogHovering = undefined"
-                  @click="handleAddEffectiveAction(scope.row, item)"
+                  @dblclick="handleAddEffectiveAction(scope.row, item)"
                 >
                   <div style="display: flex">
                     <div>
@@ -596,7 +612,12 @@ onMounted(() => {
                       style="position: absolute; top: 0; right: 0; padding: 0"
                       v-if="isLogHovering === item.id"
                     >
-                      <button style=" padding: 0;border: none">&gt;&gt;</button>
+                      <el-icon
+                        title="点击添加为有效跟进记录"
+                        @click="handleAddEffectiveAction(scope.row, item)"
+                      >
+                        <DArrowRight />
+                      </el-icon>
                     </div>
                   </div>
                 </el-timeline-item>
@@ -644,7 +665,7 @@ onMounted(() => {
           label="不予立案"
           align="center"
           prop=""
-          min-width="120"
+          min-width="200"
         >
           <template #default="scope">
             <div
@@ -654,7 +675,7 @@ onMounted(() => {
             >
               <div>
                 <span
-                  style=" margin-left: 10px;font-size: 16px; font-weight: bold"
+                  style="margin-left: 10px; font-size: 16px; font-weight: bold"
                   >{{ scope.row.labels[0].labelKey }}</span
                 >
                 <el-icon
@@ -676,9 +697,10 @@ onMounted(() => {
                 }}</span>
               </div>
               <div>
-                <span style="margin-left: 10px; font-size: 14px">{{
-                  scope.row.labels[0].remark
-                }}</span>
+                <span
+                  style="margin-left: 10px; font-size: 14px; color: #808080"
+                  >{{ scope.row.labels[0].remark }}</span
+                >
               </div>
             </div>
             <div v-else>
@@ -688,6 +710,13 @@ onMounted(() => {
             </div>
           </template>
         </el-table-column>
+        <el-table-column label="律师" align="center" prop="lawyer" width="80" />
+        <el-table-column
+          label="案源方"
+          align="center"
+          prop="client"
+          min-width="80"
+        />
         <el-table-column
           label="案件状态"
           align="center"
