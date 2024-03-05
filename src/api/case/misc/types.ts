@@ -28,6 +28,12 @@ export interface SueTplVO {
   count?: number;
 }
 
+export interface OptionVO {
+  id?: number;
+  name?: string;
+  count?: number;
+}
+
 export interface FollowReocrdVO {
   id: number;
   caseId?: number;

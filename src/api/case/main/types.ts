@@ -10,7 +10,8 @@ export interface CasePageQuery extends PageQuery {
   followEndTime?: string;
   rpaPlatformUpdateStartTime?: string;
   rpaPlatformUpdateEndTime?: string;
-  label?: string;
+  labelKey?: string;
+  labelValue?: string;
 }
 
 export type CasePageResult = PageResult<CasePageVO[]>;

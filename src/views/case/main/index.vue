@@ -14,6 +14,7 @@ import {
   CaseStateVO,
   LawyerVO,
   CourtVO,
+  OptionVO,
 } from "@/api/case/misc/types";
 import {
   listClients,
@@ -21,6 +22,8 @@ import {
   listCaseCourts,
   listCaseStates,
   listSueTpls,
+  listLabelKeys,
+  listLabelValues,
 } from "@/api/case/misc/index";
 
 import { LlmLabelVO, LlmEffectiveActionVO } from "@/api/case/llm/types";
@@ -137,6 +140,8 @@ const lawyerList = ref<LawyerVO[]>();
 const courtList = ref<CourtVO[]>();
 const caseStateList = ref<CaseStateVO[]>();
 const sueTplList = ref<SueTplVO[]>();
+const labelKeyQueryList = ref<OptionVO[]>();
+const labelValueQueryList = ref<OptionVO[]>();
 
 function validateKeywords(rule: any, keywords: string, callback: any) {
   if (keywords != null && keywords.length == 1) {
@@ -164,6 +169,14 @@ function updateStatistics() {
 
   listSueTpls(queryParams).then(({ data }) => {
     sueTplList.value = data;
+  });
+
+  listLabelKeys(queryParams).then(({ data }) => {
+    labelKeyQueryList.value = data;
+  });
+
+  listLabelValues(queryParams).then(({ data }) => {
+    labelValueQueryList.value = data;
   });
 }
 
@@ -417,7 +430,7 @@ onMounted(() => {
             <el-option
               v-for="item in clientList"
               :key="item.id"
-              :label="`${item.name}（${item.count}案）`"
+              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
               :value="item.id"
             />
           </el-select>
@@ -433,8 +446,8 @@ onMounted(() => {
             <el-option
               v-for="item in lawyerList"
               :key="item.id"
-              :label="`${item.name}（${item.count}案）`"
-              :value="item.id"
+              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
+              :value="item.id ? item.id : -1"
             />
           </el-select>
         </el-form-item>
@@ -484,6 +497,42 @@ onMounted(() => {
               :key="item.id"
               :label="`${item.name}（${item.count}案）`"
               :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="不予立案分类" prop="labelKey">
+          <el-select
+            v-model="queryParams.labelKey"
+            filterable
+            clearable
+            fit-input-width
+            placeholder="全部"
+            class="!w-[250px]"
+          >
+            <el-option
+              v-for="item in labelKeyQueryList"
+              :key="item.name"
+              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
+              :value="item.name ? item.name : '未设置'"
+            />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="不予立案原因" prop="labelValue">
+          <el-select
+            v-model="queryParams.labelValue"
+            filterable
+            clearable
+            fit-input-width
+            placeholder="全部"
+            class="!w-[250px]"
+          >
+            <el-option
+              v-for="item in labelValueQueryList"
+              :key="item.name"
+              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
+              :value="item.name ? item.name : '未设置'"
             />
           </el-select>
         </el-form-item>
@@ -561,7 +610,12 @@ onMounted(() => {
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="法院" align="center" min-width="150">
+        <el-table-column
+          label="法院"
+          align="center"
+          min-width="150"
+          fixed="left"
+        >
           <template #default="scope">
             <div>
               <span
@@ -658,7 +712,7 @@ onMounted(() => {
                 </el-timeline-item>
               </el-timeline>
             </div>
-            <div v-else>无跟进记录</div>
+            <div v-else>未标记有效跟进</div>
           </template>
         </el-table-column>
         <el-table-column

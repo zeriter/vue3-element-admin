@@ -1,6 +1,13 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
-import { ClientVO, SueTplVO, CaseStateVO, CourtVO, LawyerVO } from "./types";
+import {
+  ClientVO,
+  SueTplVO,
+  CaseStateVO,
+  CourtVO,
+  LawyerVO,
+  OptionVO,
+} from "./types";
 import { CasePageQuery } from "../main/types";
 import qs from "qs";
 
@@ -74,6 +81,36 @@ export function listSueTpls(
 ): AxiosPromise<SueTplVO[]> {
   return request({
     url: root_path + "listSueTpls",
+    method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
+  });
+}
+
+/**
+ * 获取所有模板
+ *
+ */
+export function listLabelKeys(
+  pageQuery?: CasePageQuery
+): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "listLabelKeys",
+    method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
+  });
+}
+
+export function listLabelValues(
+  pageQuery?: CasePageQuery
+): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "listLabelValues",
     method: "get",
     params: pageQuery,
     paramsSerializer: function (params) {
