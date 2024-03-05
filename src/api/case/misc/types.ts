@@ -38,8 +38,10 @@ export interface FollowReocrdVO {
   id: number;
   caseId?: number;
   followTime?: Date;
-  event_type?: number;
+  eventType?: number;
   content?: string;
   readTime?: Date;
+  createUserId?: number;
+  createUserName?: string;
   createTime?: Date;
 }

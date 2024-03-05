@@ -651,7 +651,11 @@ onMounted(() => {
                   v-for="item in scope.row.followRecords"
                   :key="item.id"
                   :timestamp="
-                    item.createTime + ' ' + eventTypeNameMap[item.eventType]
+                    item.createTime +
+                    ' ' +
+                    eventTypeNameMap[item.eventType] +
+                    ' ' +
+                    (item.createUserName ? item.createUserName : '')
                   "
                   placement="top"
                   @mouseenter="isLogHovering = item.id"
@@ -663,7 +667,12 @@ onMounted(() => {
                       {{ item.content }}
                     </div>
                     <div
-                      style="position: absolute; top: 0; right: 0; padding: 0"
+                      style="
+                        position: absolute;
+                        top: 0;
+                        right: 20px;
+                        padding: 0;
+                      "
                       v-if="isLogHovering === item.id"
                     >
                       <el-icon
