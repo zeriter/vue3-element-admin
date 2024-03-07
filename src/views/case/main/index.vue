@@ -36,6 +36,9 @@ import {
   queryLabelTypes,
 } from "@/api/case/llm/index";
 
+import { CaseDispatchBatchVO } from "@/api/case/dispatch/types";
+import { doDispatch } from "@/api/case/dispatch/index";
+
 import {
   CasePageQuery,
   CasePageVO,
@@ -54,7 +57,6 @@ defineOptions({
 const queryFormRef = ref(ElForm);
 
 const loading = ref(false);
-const ids = ref<number[]>([]);
 const total = ref(0);
 const isLogHovering = ref<number | undefined>(0);
 const isActionHovering = ref<number | undefined>(0);
@@ -70,6 +72,8 @@ const labelFormRef = ref(ElForm);
 const allLabels = ref<LlmLabelVO[]>();
 const labelKeyList = ref<string[]>();
 const labelValueList = ref<string[]>();
+
+//打标签的对话框
 const formData = reactive<LlmLabelVO>({});
 const dialog = reactive({
   title: "",
@@ -85,6 +89,104 @@ const rules = reactive({
     },
   ],
 });
+
+//分案对话框
+const items = ref<CasePageVO[]>([]);
+const dispatchCaseFormRef = ref(ElForm);
+const dispatchCaseFormData = reactive<CaseDispatchBatchVO>({});
+const dispatchLawyerList = ref<LawyerVO[]>();
+const dialogDispatchVisible = ref<boolean>(false);
+
+const rulesFormDispatch = reactive({
+  lawyerId: [{ required: true, message: "请选择律师", trigger: "blur" }],
+});
+
+function caseCount(
+  cases: CasePageVO[],
+  prop: (item: CasePageVO) => string,
+  typeName: string,
+  allCounts: CaseStatisticsVO[]
+) {
+  const clientStatistics: { [key: string]: number } = items.value.reduce(
+    (acc: { [key: string]: number }, item: Item) => {
+      acc[prop(item)] = (acc[prop(item)] || 0) + 1;
+      return acc;
+    },
+    {}
+  );
+
+  const groupdCounts = [];
+  for (let key in clientStatistics) {
+    groupdCounts.push({
+      type: typeName,
+      name: key,
+      count: clientStatistics[key],
+    });
+  }
+  groupdCounts.sort((a: any, b: any) => b.count - a.count);
+  if (groupdCounts.length > 0) {
+    groupdCounts[0].rows = groupdCounts.length;
+  }
+  allCounts.push(...groupdCounts);
+}
+
+function openDispatchDialog() {
+  const allCounts = [];
+
+  caseCount(items, (item: any) => item.client, "案源方", allCounts);
+  caseCount(items, (item: any) => item.lawyer, "律师&助理", allCounts);
+  caseCount(
+    items,
+    (item: CaseDispatchBatchVO) =>
+      item.areaCode + "(" + item.areaCodeFullname + ")",
+    "城市(区号)",
+    allCounts
+  );
+  dispatchCaseFormData.caseStatistics = [...allCounts];
+
+  dispatchCaseFormData.cases = items.value.map((item) => ({
+    caseId: item.id,
+    fromLawyerId: item.lawyerId,
+  }));
+
+  listCaseLawyers().then(({ data }) => {
+    dispatchLawyerList.value = data;
+  });
+
+  dialogDispatchVisible.value = true;
+}
+
+function typeSpanMethod({ row, column, rowIndex, columnIndex }) {
+  if (columnIndex === 0) {
+    if (row.rows) {
+      return [row.rows, 1];
+    } else {
+      return [0, 0];
+    }
+  }
+}
+
+function handleDispatchCaseSubmit() {
+  dispatchCaseFormRef.value.validate((valid: any) => {
+    if (valid) {
+      loading.value = true;
+      doDispatch(dispatchCaseFormData)
+        .then(() => {
+          ElMessage.success("分案成功");
+          closeDispatchDialog();
+        })
+        .finally(() => {
+          loading.value = false;
+        });
+    }
+  });
+}
+
+function closeDispatchDialog() {
+  dialogDispatchVisible.value = false;
+  dispatchCaseFormRef.value.resetFields();
+  dispatchCaseFormRef.value.clearValidate();
+}
 
 watch(dateTimeRange, (newVal) => {
   if (newVal) {
@@ -212,6 +314,11 @@ function resetQuery() {
   queryParams.followStartTime = undefined;
   queryParams.followEndTime = undefined;
   handleQuery();
+}
+
+/** 行checkbox 选中事件 */
+function handleSelectionChange(selection: any) {
+  items.value = selection;
 }
 
 const rulesForm = reactive({
@@ -412,7 +519,7 @@ onMounted(() => {
         <el-form-item prop="keywords" label="关键字">
           <el-input
             v-model="queryParams.keywords"
-            placeholder="法院/被告姓名/身份证/省市区/案号"
+            placeholder="ID/法院/被告姓名/身份证/省市区/案号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-[250px]"
@@ -440,8 +547,9 @@ onMounted(() => {
             v-model="queryParams.lawyerId"
             filterable
             clearable
+            fit-input-width
             placeholder="全部"
-            class="!w-[300px]"
+            class="!w-[200px]"
           >
             <el-option
               v-for="item in lawyerList"
@@ -457,8 +565,9 @@ onMounted(() => {
             filterable
             clearable
             multiple
+            fit-input-width
             placeholder="全部"
-            class="!w-[200px]"
+            class="!w-[300px]"
           >
             <el-option
               v-for="item in courtList"
@@ -473,6 +582,7 @@ onMounted(() => {
             v-model="queryParams.stateId"
             filterable
             clearable
+            fit-input-width
             placeholder="全部"
             class="!w-[200px]"
           >
@@ -489,8 +599,9 @@ onMounted(() => {
             v-model="queryParams.sueTplId"
             filterable
             clearable
+            fit-input-width
             placeholder="全部"
-            class="!w-[250px]"
+            class="!w-[300px]"
           >
             <el-option
               v-for="item in sueTplList"
@@ -560,6 +671,20 @@ onMounted(() => {
     </div>
 
     <el-card shadow="never" class="table-container">
+      <template #header>
+        <el-button
+          v-hasPerm="['case:admin:dispatch']"
+          type="success"
+          :disabled="items.length === 0"
+          @click="openDispatchDialog()"
+          ><i-ep-switch />分案</el-button
+        >
+
+        <el-text style="margin-left: 10px" v-if="items.length > 0">
+          已选中
+          <span style="color: #409eff">{{ items.length }}</span> 案</el-text
+        >
+      </template>
       <el-table
         ref="dataTableRef"
         v-loading="loading"
@@ -567,7 +692,14 @@ onMounted(() => {
         highlight-current-row
         max-height="800"
         border
+        @selection-change="handleSelectionChange"
       >
+        <el-table-column
+          v-hasPerm="['case:admin:dispatch']"
+          type="selection"
+          align="center"
+          width="40"
+        />
         <el-table-column
           label="序号"
           type="index"
@@ -581,10 +713,17 @@ onMounted(() => {
           prop="id"
           min-width="70"
           fixed="left"
-          v-if="false"
+          v-hasPerm="['case:admin:dispatch']"
         />
         <el-table-column
-          label="被告姓名"
+          label="案源方"
+          align="center"
+          prop="client"
+          min-width="80"
+          fixed="left"
+        />
+        <el-table-column
+          label="被告"
           align="center"
           min-width="180"
           fixed="left"
@@ -775,12 +914,6 @@ onMounted(() => {
         </el-table-column>
         <el-table-column label="律师" align="center" prop="lawyer" width="80" />
         <el-table-column
-          label="案源方"
-          align="center"
-          prop="client"
-          min-width="80"
-        />
-        <el-table-column
           label="案件状态"
           align="center"
           prop="state"
@@ -827,6 +960,7 @@ onMounted(() => {
       <pagination
         v-if="total > 0"
         v-model:total="total"
+        :page-sizes="[10, 50, 100, 200, 500, 1000]"
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
         @pagination="handleQuery"
@@ -899,6 +1033,71 @@ onMounted(() => {
           <el-button @click="closeDialog">取 消</el-button>
         </div>
       </template>
+    </el-dialog>
+
+    <el-dialog
+      :v-hasPerm="['case:admin:dispatch']"
+      v-model="dialogDispatchVisible"
+      title="分案详情"
+      width="600px"
+      @close="closeDispatchDialog"
+    >
+      <el-form
+        :inline="true"
+        ref="dispatchCaseFormRef"
+        :model="dispatchCaseFormData"
+        :rules="rulesFormDispatch"
+      >
+        <el-form-item label="律师" prop="lawyerId">
+          <el-select
+            v-model="dispatchCaseFormData.lawyerId"
+            filterable
+            fit-input-width
+            placeholder="请选择律师"
+            class="!w-[200px]"
+          >
+            <el-option
+              v-for="item in dispatchLawyerList"
+              :key="item.id"
+              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
+              :value="item.id ? item.id : -1"
+            />
+          </el-select>
+
+          <div style="margin-left: 10px">
+            <el-button type="primary" @click="handleDispatchCaseSubmit"
+              >确 定</el-button
+            >
+            <el-button @click="closeDispatchDialog">取 消</el-button>
+          </div>
+        </el-form-item>
+        <el-table
+          :data="dispatchCaseFormData.caseStatistics"
+          max-height="500"
+          border
+          :span-method="typeSpanMethod"
+          @selection-change="handleSelectionChange"
+        >
+          <el-table-column
+            label="统计类型"
+            align="center"
+            prop="type"
+            min-width="100"
+          />
+          <el-table-column
+            label="统计指标"
+            align="center"
+            prop="name"
+            min-width="100"
+          />
+          <el-table-column
+            label="案件量"
+            align="center"
+            prop="count"
+            min-width="50"
+          />
+        </el-table>
+      </el-form>
     </el-dialog>
   </div>
 </template>

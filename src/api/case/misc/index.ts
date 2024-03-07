@@ -7,6 +7,7 @@ import {
   CourtVO,
   LawyerVO,
   OptionVO,
+  CaseDispatchBatchVO,
 } from "./types";
 import { CasePageQuery } from "../main/types";
 import qs from "qs";

@@ -18,11 +18,14 @@ export type CasePageResult = PageResult<CasePageVO[]>;
 
 export interface CasePageVO {
   id?: number;
+  lawyerId?: number;
   lawyer?: string;
   client?: string;
   plaintiff?: string;
   sueTpl?: string;
   courtShortName?: string;
+  areaCode?: string;
+  areaCodeFullname?: string;
   assetCount?: number;
   borrowerName?: string;
   idCardNumber?: string;
