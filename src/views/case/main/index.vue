@@ -38,7 +38,10 @@ import {
   queryLabelTypes,
 } from "@/api/case/llm/index";
 
-import { CaseDispatchBatchVO } from "@/api/case/dispatch/types";
+import {
+  CaseStatisticsVO,
+  CaseDispatchBatchVO,
+} from "@/api/case/dispatch/types";
 import { doDispatch } from "@/api/case/dispatch/index";
 
 import {
@@ -110,14 +113,15 @@ function caseCount(
   allCounts: CaseStatisticsVO[]
 ) {
   const clientStatistics: { [key: string]: number } = items.value.reduce(
-    (acc: { [key: string]: number }, item: Item) => {
+    (acc: { [key: string]: number }, item: CasePageVO) => {
       acc[prop(item)] = (acc[prop(item)] || 0) + 1;
       return acc;
     },
     {}
   );
 
-  const groupdCounts = [];
+  const groupdCounts: CaseStatisticsVO[] = [];
+
   for (let key in clientStatistics) {
     groupdCounts.push({
       type: typeName,
@@ -133,14 +137,13 @@ function caseCount(
 }
 
 function openDispatchDialog() {
-  const allCounts = [];
+  const allCounts = [{}];
 
-  caseCount(items, (item: any) => item.client, "案源方", allCounts);
-  caseCount(items, (item: any) => item.lawyer, "律师&助理", allCounts);
+  caseCount(items.value, (item: any) => item.client, "案源方", allCounts);
+  caseCount(items.value, (item: any) => item.lawyer, "律师&助理", allCounts);
   caseCount(
-    items,
-    (item: CaseDispatchBatchVO) =>
-      item.areaCode + "(" + item.areaCodeFullname + ")",
+    items.value,
+    (item: CasePageVO) => item.areaCode + "(" + item.areaCodeFullname + ")",
     "城市(区号)",
     allCounts
   );
@@ -158,7 +161,19 @@ function openDispatchDialog() {
   dialogDispatchVisible.value = true;
 }
 
-function typeSpanMethod({ row, column, rowIndex, columnIndex }) {
+interface TypeSpanMethodParams {
+  row: any;
+  column: TableColumnCtx<any>;
+  rowIndex: number;
+  columnIndex: number;
+}
+
+function typeSpanMethod({
+  row,
+  column,
+  rowIndex,
+  columnIndex,
+}: TypeSpanMethodParams): number[] | undefined {
   if (columnIndex === 0) {
     if (row.rows) {
       return [row.rows, 1];
@@ -1099,9 +1114,9 @@ onMounted(() => {
         :model="dispatchCaseFormData"
         :rules="rulesFormDispatch"
       >
-        <el-form-item label="律师" prop="lawyerId">
+        <el-form-item label="律师" prop="toLawyerId">
           <el-select
-            v-model="dispatchCaseFormData.lawyerId"
+            v-model="dispatchCaseFormData.toLawyerId"
             filterable
             fit-input-width
             placeholder="请选择律师"
