@@ -46,38 +46,3 @@ export interface FollowReocrdVO {
   createUserName?: string;
   createTime?: Date;
 }
-
-export interface CaseStatisticsVO {
-  id?: number;
-  type?: string;
-  name?: string;
-  count?: number;
-  rows?: number;
-}
-
-export interface CaseDispatchDetailVO {
-  id?: number;
-  batchId?: number;
-  caseId?: number;
-  oldLawyerId?: number;
-  oldLawyerName?: string;
-  lawyerId?: number;
-  lawyerName?: string;
-  createUserId?: number;
-  createUserName?: string;
-  createTime?: Date;
-  deleted?: number;
-}
-
-export interface CaseDispatchBatchVO {
-  id?: number;
-  lawyerId?: number;
-  lawyerName?: string;
-  cases?: CaseDispatchDetailVO[];
-  caseStatistics?: CaseStatisticsVO[];
-  createUserId?: number;
-  createUserName?: string;
-  createTime?: Date;
-  updateTime?: Date;
-  deleted?: number;
-}

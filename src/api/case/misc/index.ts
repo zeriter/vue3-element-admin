@@ -7,7 +7,6 @@ import {
   CourtVO,
   LawyerVO,
   OptionVO,
-  CaseDispatchBatchVO,
 } from "./types";
 import { CasePageQuery } from "../main/types";
 import qs from "qs";
@@ -138,6 +137,32 @@ export function listAreaCodes(
 ): AxiosPromise<OptionVO[]> {
   return request({
     url: root_path + "listAreaCodes",
+    method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
+  });
+}
+
+export function listSubmitStates(
+  pageQuery?: CasePageQuery
+): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "listSubmitStates",
+    method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
+  });
+}
+
+export function listPlatformStates(
+  pageQuery?: CasePageQuery
+): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "listPlatformStates",
     method: "get",
     params: pageQuery,
     paramsSerializer: function (params) {

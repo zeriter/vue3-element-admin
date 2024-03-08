@@ -26,6 +26,8 @@ import {
   listLabelValues,
   listProvinces,
   listAreaCodes,
+  listSubmitStates,
+  listPlatformStates,
 } from "@/api/case/misc/index";
 
 import { LlmLabelVO, LlmEffectiveActionVO } from "@/api/case/llm/types";
@@ -258,6 +260,8 @@ const clientList = ref<ClientVO[]>();
 const lawyerList = ref<LawyerVO[]>();
 const courtList = ref<CourtVO[]>();
 const caseStateList = ref<CaseStateVO[]>();
+const submitStateList = ref<OptionVO[]>();
+const platformStateList = ref<OptionVO[]>();
 const sueTplList = ref<SueTplVO[]>();
 const labelKeyQueryList = ref<OptionVO[]>();
 const labelValueQueryList = ref<OptionVO[]>();
@@ -352,6 +356,18 @@ function updateStatistics() {
   copiedQueryParams.areaCodes = undefined;
   listAreaCodes(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.areaCodes, areaCodeList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.submitStates = undefined;
+  listSubmitStates(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.submitStates, submitStateList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.platformStates = undefined;
+  listPlatformStates(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.platformStates, platformStateList);
   });
 }
 
@@ -670,6 +686,44 @@ onMounted(() => {
               :key="item.id"
               :label="`${item.name}（${item.count}案）`"
               :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="RPA提交状态" prop="submitStates">
+          <el-select
+            v-model="queryParams.submitStates"
+            filterable
+            clearable
+            multiple
+            fit-input-width
+            @change="handleQuery"
+            placeholder="全部"
+            class="!w-[200px]"
+          >
+            <el-option
+              v-for="item in submitStateList"
+              :key="item.id"
+              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
+              :value="item.name ? item.name : '未设置'"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="立案平台状态" prop="platformStates">
+          <el-select
+            v-model="queryParams.platformStates"
+            filterable
+            clearable
+            multiple
+            fit-input-width
+            @change="handleQuery"
+            placeholder="全部"
+            class="!w-[200px]"
+          >
+            <el-option
+              v-for="item in platformStateList"
+              :key="item.id"
+              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
+              :value="item.name ? item.name : '未设置'"
             />
           </el-select>
         </el-form-item>
@@ -1046,7 +1100,20 @@ onMounted(() => {
           prop="state"
           min-width="100"
           fixed="left"
-          v-if="false"
+        />
+        <el-table-column
+          label="提交状态"
+          align="center"
+          prop="submitState"
+          min-width="100"
+          fixed="left"
+        />
+        <el-table-column
+          label="立案平台状态"
+          align="center"
+          prop="platformState"
+          min-width="100"
+          fixed="left"
         />
         <el-table-column
           label="诉讼模板"
