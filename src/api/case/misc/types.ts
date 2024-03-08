@@ -29,7 +29,7 @@ export interface SueTplVO {
 }
 
 export interface OptionVO {
-  id?: number;
+  id?: number | string;
   name?: string;
   alias?: string;
   count?: number;

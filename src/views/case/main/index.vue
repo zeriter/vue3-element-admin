@@ -271,41 +271,83 @@ function validateKeywords(rule: any, keywords: string, callback: any) {
   return true;
 }
 
+function renewOptionList(
+  data: OptionVO[],
+  selectedIds: number[],
+  optionList: OptionVO[]
+) {
+  let oldList: any[] = [];
+
+  if (selectedIds && optionList.value) {
+    oldList = optionList.value.filter((item) => selectedIds.includes(item.id));
+  }
+
+  optionList.value = data;
+
+  if (selectedIds && optionList.value) {
+    for (const oldItem of oldList) {
+      if (!optionList.value.find((item) => item.id === oldItem.id)) {
+        oldItem.count = 0;
+        optionList.value.push(oldItem);
+      }
+    }
+  }
+}
+
 function updateStatistics() {
-  listClients(queryParams).then(({ data }) => {
-    clientList.value = data;
+  const json_query_params = JSON.stringify(queryParams);
+  let copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.clientIds = undefined;
+  listClients(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.clientIds, clientList);
   });
 
-  listCaseLawyers(queryParams).then(({ data }) => {
-    lawyerList.value = data;
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.lawyerIds = undefined;
+  listCaseLawyers(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.lawyerIds, lawyerList);
   });
 
-  listCaseCourts(queryParams).then(({ data }) => {
-    courtList.value = data;
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.courtIds = undefined;
+  listCaseCourts(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.courtIds, courtList);
   });
 
-  listCaseStates(queryParams).then(({ data }) => {
-    caseStateList.value = data;
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.stateIds = undefined;
+  listCaseStates(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.stateIds, caseStateList);
   });
 
-  listSueTpls(queryParams).then(({ data }) => {
-    sueTplList.value = data;
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.sueTplIds = undefined;
+  listSueTpls(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.sueTplIds, sueTplList);
   });
 
-  listLabelKeys(queryParams).then(({ data }) => {
-    labelKeyQueryList.value = data;
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.labelKeys = undefined;
+  listLabelKeys(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.labelKeys, labelKeyQueryList);
   });
 
-  listLabelValues(queryParams).then(({ data }) => {
-    labelValueQueryList.value = data;
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.labelValues = undefined;
+  listLabelValues(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.labelValues, labelValueQueryList);
   });
 
-  listProvinces(queryParams).then(({ data }) => {
-    provinceList.value = data;
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.provinces = undefined;
+  listProvinces(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.provinces, provinceList);
   });
 
-  listAreaCodes(queryParams).then(({ data }) => {
-    areaCodeList.value = data;
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.areaCodes = undefined;
+  listAreaCodes(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.areaCodes, areaCodeList);
   });
 }
 
@@ -552,14 +594,15 @@ onMounted(() => {
             class="!w-[250px]"
           />
         </el-form-item>
-        <el-form-item label="案源方" prop="clientId">
+        <el-form-item label="案源方" prop="clientIds">
           <el-select
-            v-model="queryParams.clientId"
+            v-model="queryParams.clientIds"
             placeholder="全部"
             filterable
             clearable
-            collapse-tags
+            multiple
             class="!w-[200px]"
+            @change="handleQuery"
           >
             <el-option
               v-for="item in clientList"
@@ -569,13 +612,15 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="律师" prop="lawyerId">
+        <el-form-item label="律师" prop="lawyerIds">
           <el-select
-            v-model="queryParams.lawyerId"
+            v-model="queryParams.lawyerIds"
             filterable
             clearable
+            multiple
             fit-input-width
             placeholder="全部"
+            @change="handleQuery"
             class="!w-[200px]"
           >
             <el-option
@@ -593,6 +638,7 @@ onMounted(() => {
             clearable
             multiple
             fit-input-width
+            @change="handleQuery"
             placeholder="全部"
             class="!w-[300px]"
           >
@@ -604,12 +650,14 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="案件状态" prop="stateId">
+        <el-form-item label="案件状态" prop="stateIds">
           <el-select
-            v-model="queryParams.stateId"
+            v-model="queryParams.stateIds"
             filterable
             clearable
+            multiple
             fit-input-width
+            @change="handleQuery"
             placeholder="全部"
             class="!w-[200px]"
           >
@@ -626,7 +674,9 @@ onMounted(() => {
             v-model="queryParams.sueTplId"
             filterable
             clearable
+            multiple
             fit-input-width
+            @change="handleQuery"
             placeholder="全部"
             class="!w-[300px]"
           >
@@ -639,12 +689,14 @@ onMounted(() => {
           </el-select>
         </el-form-item>
 
-        <el-form-item label="不予立案分类" prop="labelKey">
+        <el-form-item label="不予立案分类" prop="labelKeys">
           <el-select
-            v-model="queryParams.labelKey"
+            v-model="queryParams.labelKeys"
             filterable
             clearable
+            multiple
             fit-input-width
+            @change="handleQuery"
             placeholder="全部"
             class="!w-[250px]"
           >
@@ -657,12 +709,14 @@ onMounted(() => {
           </el-select>
         </el-form-item>
 
-        <el-form-item label="不予立案原因" prop="labelValue">
+        <el-form-item label="不予立案原因" prop="labelValues">
           <el-select
-            v-model="queryParams.labelValue"
+            v-model="queryParams.labelValues"
             filterable
             clearable
+            multiple
             fit-input-width
+            @change="handleQuery"
             placeholder="全部"
             class="!w-[250px]"
           >
@@ -675,12 +729,14 @@ onMounted(() => {
           </el-select>
         </el-form-item>
 
-        <el-form-item label="省份" prop="province">
+        <el-form-item label="省份" prop="provinces">
           <el-select
-            v-model="queryParams.province"
+            v-model="queryParams.provinces"
             filterable
             clearable
+            multiple
             fit-input-width
+            @change="handleQuery"
             placeholder="全部"
             class="!w-[250px]"
           >
@@ -700,6 +756,7 @@ onMounted(() => {
             clearable
             multiple
             fit-input-width
+            @change="handleQuery"
             placeholder="全部"
             class="!w-[250px]"
           >

@@ -1,18 +1,18 @@
 export interface CasePageQuery extends PageQuery {
   keywords?: string;
-  lawyerId?: number;
-  clientId?: number | undefined;
-  stateId?: string;
-  sueTplId?: number | undefined;
+  lawyerIds?: number[];
+  clientIds?: number;
+  stateIds?: string[];
+  sueTplIds?: number[];
   platformState?: string;
-  courtIds?: number[] | undefined;
+  courtIds?: number[];
   followStartTime?: string;
   followEndTime?: string;
   rpaPlatformUpdateStartTime?: string;
   rpaPlatformUpdateEndTime?: string;
-  labelKey?: string;
-  labelValue?: string;
-  province?: string;
+  labelKeys?: string[];
+  labelValues?: string[];
+  provinces?: string[];
   areaCodes?: string[];
 }
 
