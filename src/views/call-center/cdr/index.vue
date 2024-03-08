@@ -79,6 +79,7 @@ const shortcuts = [
 ];
 
 const cdrList = ref<CdrPageVO[]>();
+const userList = ref<Seat[]>();
 const seatList = ref<Seat[]>();
 
 let buttonRect: DOMRect | null = null;
@@ -196,6 +197,7 @@ onMounted(() => {
 
   listSeat(null).then(({ data }) => {
     seatList.value = data;
+    userList.value = data.filter((seat) => seat.userId != undefined);
   });
 
   handleQuery();
@@ -227,10 +229,30 @@ onMounted(() => {
             class="!w-[100px]"
           >
             <el-option
-              v-for="item in seatList"
+              v-for="item in userList"
               :key="item.id"
               :label="item.userName"
               :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item
+          v-hasPerm="['cc:cdr:selectLawyer']"
+          label="坐席"
+          prop="userId"
+        >
+          <el-select
+            v-model="queryParams.seat"
+            filterable
+            clearable
+            placeholder="全部"
+            class="!w-[100px]"
+          >
+            <el-option
+              v-for="item in seatList"
+              :key="item.id"
+              :label="item.seatName"
+              :value="item.seatName"
             />
           </el-select>
         </el-form-item>

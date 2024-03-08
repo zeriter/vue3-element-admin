@@ -119,3 +119,29 @@ export function listLabelValues(
     },
   });
 }
+
+export function listProvinces(
+  pageQuery?: CasePageQuery
+): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "listProvinces",
+    method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
+  });
+}
+
+export function listAreaCodes(
+  pageQuery?: CasePageQuery
+): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "listAreaCodes",
+    method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
+  });
+}

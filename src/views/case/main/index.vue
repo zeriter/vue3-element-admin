@@ -24,6 +24,8 @@ import {
   listSueTpls,
   listLabelKeys,
   listLabelValues,
+  listProvinces,
+  listAreaCodes,
 } from "@/api/case/misc/index";
 
 import { LlmLabelVO, LlmEffectiveActionVO } from "@/api/case/llm/types";
@@ -244,6 +246,8 @@ const caseStateList = ref<CaseStateVO[]>();
 const sueTplList = ref<SueTplVO[]>();
 const labelKeyQueryList = ref<OptionVO[]>();
 const labelValueQueryList = ref<OptionVO[]>();
+const provinceList = ref<OptionVO[]>();
+const areaCodeList = ref<OptionVO[]>();
 
 function validateKeywords(rule: any, keywords: string, callback: any) {
   if (keywords != null && keywords.length == 1) {
@@ -279,6 +283,14 @@ function updateStatistics() {
 
   listLabelValues(queryParams).then(({ data }) => {
     labelValueQueryList.value = data;
+  });
+
+  listProvinces(queryParams).then(({ data }) => {
+    provinceList.value = data;
+  });
+
+  listAreaCodes(queryParams).then(({ data }) => {
+    areaCodeList.value = data;
   });
 }
 
@@ -643,6 +655,45 @@ onMounted(() => {
               v-for="item in labelValueQueryList"
               :key="item.name"
               :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
+              :value="item.name ? item.name : '未设置'"
+            />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="省份" prop="province">
+          <el-select
+            v-model="queryParams.province"
+            filterable
+            clearable
+            fit-input-width
+            placeholder="全部"
+            class="!w-[250px]"
+          >
+            <el-option
+              v-for="item in provinceList"
+              :key="item.name"
+              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
+              :value="item.name ? item.name : '未设置'"
+            />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="区号" prop="areaCodes">
+          <el-select
+            v-model="queryParams.areaCodes"
+            filterable
+            clearable
+            multiple
+            fit-input-width
+            placeholder="全部"
+            class="!w-[250px]"
+          >
+            <el-option
+              v-for="item in areaCodeList"
+              :key="item.name"
+              :label="`${item.name} / ${item.alias ? item.alias : '未设置'}（${
+                item.count
+              }案）`"
               :value="item.name ? item.name : '未设置'"
             />
           </el-select>

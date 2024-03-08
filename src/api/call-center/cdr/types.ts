@@ -8,6 +8,8 @@ export interface CdrPageQuery extends PageQuery {
 
   direction?: string;
 
+  seat?: string;
+
   endStatusString?: string;
 
   startTime?: string;

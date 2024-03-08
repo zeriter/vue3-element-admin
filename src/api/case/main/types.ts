@@ -12,6 +12,8 @@ export interface CasePageQuery extends PageQuery {
   rpaPlatformUpdateEndTime?: string;
   labelKey?: string;
   labelValue?: string;
+  province?: string;
+  areaCodes?: string[];
 }
 
 export type CasePageResult = PageResult<CasePageVO[]>;
