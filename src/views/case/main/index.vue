@@ -273,20 +273,24 @@ function validateKeywords(rule: any, keywords: string, callback: any) {
 
 function renewOptionList(
   data: OptionVO[],
-  selectedIds: number[],
-  optionList: OptionVO[]
+  selectedIds?: any[],
+  optionList?: { value: OptionVO[] | undefined }
 ) {
-  let oldList: any[] = [];
+  let oldList: OptionVO[] = [];
 
-  if (selectedIds && optionList.value) {
-    oldList = optionList.value.filter((item) => selectedIds.includes(item.id));
+  if (selectedIds && optionList && optionList.value) {
+    oldList = optionList.value.filter((item: OptionVO) =>
+      selectedIds.includes(item.id)
+    );
   }
 
-  optionList.value = data;
+  if (optionList) {
+    optionList.value = data;
+  }
 
-  if (selectedIds && optionList.value) {
+  if (selectedIds && optionList && optionList.value) {
     for (const oldItem of oldList) {
-      if (!optionList.value.find((item) => item.id === oldItem.id)) {
+      if (!optionList.value.find((item: any) => item.id === oldItem.id)) {
         oldItem.count = 0;
         optionList.value.push(oldItem);
       }
@@ -669,9 +673,9 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="批次模板" prop="sueTplId">
+        <el-form-item label="批次模板" prop="sueTplIds">
           <el-select
-            v-model="queryParams.sueTplId"
+            v-model="queryParams.sueTplIds"
             filterable
             clearable
             multiple

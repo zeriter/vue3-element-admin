@@ -1,7 +1,7 @@
 export interface CasePageQuery extends PageQuery {
   keywords?: string;
   lawyerIds?: number[];
-  clientIds?: number;
+  clientIds?: number[];
   stateIds?: string[];
   sueTplIds?: number[];
   platformState?: string;
