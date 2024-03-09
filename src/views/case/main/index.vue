@@ -640,6 +640,7 @@ onMounted(() => {
               clearable
               @keyup.enter="handleQuery"
               class="!w-[250px]"
+              @change="handleQuery(false)"
             />
           </el-form-item>
         </div>
