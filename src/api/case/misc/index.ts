@@ -42,6 +42,13 @@ export function listCaseLawyers(
   });
 }
 
+export function listAllCaseLawyers(): AxiosPromise<LawyerVO[]> {
+  return request({
+    url: root_path + "listAllCaseLawyers",
+    method: "get",
+  });
+}
+
 export function listCaseCourts(
   pageQuery?: CasePageQuery
 ): AxiosPromise<CourtVO[]> {

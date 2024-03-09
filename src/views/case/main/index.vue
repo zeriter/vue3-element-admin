@@ -19,6 +19,7 @@ import {
 import {
   listClients,
   listCaseLawyers,
+  listAllCaseLawyers,
   listCaseCourts,
   listCaseStates,
   listSueTpls,
@@ -55,6 +56,7 @@ import { listCases } from "@/api/case/main/index";
 
 import { toRefs } from "vue";
 import { TableColumnCtx } from "element-plus";
+import { AreaCode } from "../../../api/call-center/route/types";
 
 defineOptions({
   name: "Case",
@@ -139,16 +141,34 @@ function caseCount(
 }
 
 function openDispatchDialog() {
-  const allCounts = [{}];
-
-  caseCount(items.value, (item: any) => item.client, "案源方", allCounts);
-  caseCount(items.value, (item: any) => item.lawyer, "律师&助理", allCounts);
+  const seatCounts: any[] = [];
   caseCount(
     items.value,
-    (item: CasePageVO) => item.areaCode + "(" + item.areaCodeFullname + ")",
-    "城市(区号)",
-    allCounts
+    (item: CasePageVO) =>
+      (item.ccProjectAlias ? item.ccProjectAlias : "未设置") +
+      "_" +
+      item.areaCode +
+      "_" +
+      item.areaCodeFullname,
+    "呼叫坐席",
+    seatCounts
   );
+
+  dispatchCaseFormData.seatStatistics = seatCounts.map((item) => {
+    const projectAreaCode = item.name.split("_");
+    let seatStatistics = {
+      projectAlias: projectAreaCode[0],
+      areaCode: projectAreaCode[1],
+      areaCodeFullname: projectAreaCode[2],
+      count: item.count,
+      update: false,
+    };
+    return seatStatistics;
+  });
+
+  const allCounts: any[] = [];
+  caseCount(items.value, (item: any) => item.client, "案源方", allCounts);
+  caseCount(items.value, (item: any) => item.lawyer, "律师&助理", allCounts);
   dispatchCaseFormData.caseStatistics = [...allCounts];
 
   dispatchCaseFormData.cases = items.value.map((item) => ({
@@ -156,7 +176,7 @@ function openDispatchDialog() {
     fromLawyerId: item.lawyerId,
   }));
 
-  listCaseLawyers().then(({ data }) => {
+  listAllCaseLawyers().then(({ data }) => {
     dispatchLawyerList.value = data;
   });
 
@@ -193,6 +213,7 @@ function handleDispatchCaseSubmit() {
         .then(() => {
           ElMessage.success("分案成功");
           closeDispatchDialog();
+          handleQuery();
         })
         .finally(() => {
           loading.value = false;
@@ -410,6 +431,12 @@ function handleSelectionChange(selection: any) {
   items.value = selection;
 }
 
+function handleAreaCodeSelectionChange(selection: any) {
+  for (const item of selection) {
+    item.update = true;
+  }
+}
+
 const rulesForm = reactive({
   labelKey: [
     { required: true, message: "请输入不予立案原因", trigger: "blur" },
@@ -605,230 +632,251 @@ onMounted(() => {
         :inline="true"
         :rules="rules"
       >
-        <el-form-item prop="keywords" label="关键字">
-          <el-input
-            v-model="queryParams.keywords"
-            placeholder="ID/法院/被告姓名/身份证/省市区/案号"
-            clearable
-            @keyup.enter="handleQuery"
-            class="!w-[250px]"
-          />
-        </el-form-item>
-        <el-form-item label="案源方" prop="clientIds">
-          <el-select
-            v-model="queryParams.clientIds"
-            placeholder="全部"
-            filterable
-            clearable
-            multiple
-            class="!w-[200px]"
-            @change="handleQuery"
-          >
-            <el-option
-              v-for="item in clientList"
-              :key="item.id"
-              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
-              :value="item.id"
+        <div>
+          <el-form-item prop="keywords" label="关键字">
+            <el-input
+              v-model="queryParams.keywords"
+              placeholder="ID/法院/被告姓名/身份证/省市区/案号"
+              clearable
+              @keyup.enter="handleQuery"
+              class="!w-[250px]"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="律师" prop="lawyerIds">
-          <el-select
-            v-model="queryParams.lawyerIds"
-            filterable
-            clearable
-            multiple
-            fit-input-width
-            placeholder="全部"
-            @change="handleQuery"
-            class="!w-[200px]"
-          >
-            <el-option
-              v-for="item in lawyerList"
-              :key="item.id"
-              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
-              :value="item.id ? item.id : -1"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="法院" prop="courtIds">
-          <el-select
-            v-model="queryParams.courtIds"
-            filterable
-            clearable
-            multiple
-            fit-input-width
-            @change="handleQuery"
-            placeholder="全部"
-            class="!w-[300px]"
-          >
-            <el-option
-              v-for="item in courtList"
-              :key="item.id"
-              :label="`${item.name}（${item.count}案）`"
-              :value="item.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="案件状态" prop="stateIds">
-          <el-select
-            v-model="queryParams.stateIds"
-            filterable
-            clearable
-            multiple
-            fit-input-width
-            @change="handleQuery"
-            placeholder="全部"
-            class="!w-[200px]"
-          >
-            <el-option
-              v-for="item in caseStateList"
-              :key="item.id"
-              :label="`${item.name}（${item.count}案）`"
-              :value="item.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="RPA提交状态" prop="submitStates">
-          <el-select
-            v-model="queryParams.submitStates"
-            filterable
-            clearable
-            multiple
-            fit-input-width
-            @change="handleQuery"
-            placeholder="全部"
-            class="!w-[200px]"
-          >
-            <el-option
-              v-for="item in submitStateList"
-              :key="item.id"
-              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
-              :value="item.name ? item.name : '未设置'"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="立案平台状态" prop="platformStates">
-          <el-select
-            v-model="queryParams.platformStates"
-            filterable
-            clearable
-            multiple
-            fit-input-width
-            @change="handleQuery"
-            placeholder="全部"
-            class="!w-[200px]"
-          >
-            <el-option
-              v-for="item in platformStateList"
-              :key="item.id"
-              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
-              :value="item.name ? item.name : '未设置'"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="批次模板" prop="sueTplIds">
-          <el-select
-            v-model="queryParams.sueTplIds"
-            filterable
-            clearable
-            multiple
-            fit-input-width
-            @change="handleQuery"
-            placeholder="全部"
-            class="!w-[300px]"
-          >
-            <el-option
-              v-for="item in sueTplList"
-              :key="item.id"
-              :label="`${item.name}（${item.count}案）`"
-              :value="item.id"
-            />
-          </el-select>
-        </el-form-item>
+          </el-form-item>
+        </div>
+        <div>
+          <el-form-item label="案源方" prop="clientIds">
+            <el-select
+              v-model="queryParams.clientIds"
+              placeholder="全部"
+              filterable
+              clearable
+              multiple
+              class="!w-[150px]"
+              @change="handleQuery"
+            >
+              <el-option
+                v-for="item in clientList"
+                :key="item.id"
+                :label="`${item.name ? item.name : '未设置'}（${
+                  item.count
+                }案）`"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="律师" prop="lawyerIds">
+            <el-select
+              v-model="queryParams.lawyerIds"
+              filterable
+              clearable
+              multiple
+              fit-input-width
+              placeholder="全部"
+              @change="handleQuery"
+              class="!w-[180px]"
+            >
+              <el-option
+                v-for="item in lawyerList"
+                :key="item.id"
+                :label="`${item.name ? item.name : '未设置'}（${
+                  item.count
+                }案）`"
+                :value="item.id ? item.id : -1"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="法院" prop="courtIds">
+            <el-select
+              v-model="queryParams.courtIds"
+              filterable
+              clearable
+              multiple
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[200px]"
+            >
+              <el-option
+                v-for="item in courtList"
+                :key="item.id"
+                :label="`${item.name}（${item.count}案）`"
+                :value="item.id"
+                class="!w-[300px]"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="批次模板" prop="sueTplIds">
+            <el-select
+              v-model="queryParams.sueTplIds"
+              filterable
+              clearable
+              multiple
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[300px]"
+            >
+              <el-option
+                v-for="item in sueTplList"
+                :key="item.id"
+                :label="`${item.name}（${item.count}案）`"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
+        </div>
+        <div>
+          <el-form-item label="省份" prop="provinces">
+            <el-select
+              v-model="queryParams.provinces"
+              filterable
+              clearable
+              multiple
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[250px]"
+            >
+              <el-option
+                v-for="item in provinceList"
+                :key="item.name"
+                :label="`${item.name ? item.name : '未设置'}（${
+                  item.count
+                }案）`"
+                :value="item.name ? item.name : '未设置'"
+              />
+            </el-select>
+          </el-form-item>
 
-        <el-form-item label="不予立案分类" prop="labelKeys">
-          <el-select
-            v-model="queryParams.labelKeys"
-            filterable
-            clearable
-            multiple
-            fit-input-width
-            @change="handleQuery"
-            placeholder="全部"
-            class="!w-[250px]"
-          >
-            <el-option
-              v-for="item in labelKeyQueryList"
-              :key="item.name"
-              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
-              :value="item.name ? item.name : '未设置'"
-            />
-          </el-select>
-        </el-form-item>
+          <el-form-item label="区号" prop="areaCodes">
+            <el-select
+              v-model="queryParams.areaCodes"
+              filterable
+              clearable
+              multiple
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[300px]"
+            >
+              <el-option
+                v-for="item in areaCodeList"
+                :key="item.name"
+                :label="`${item.name} / ${
+                  item.alias ? item.alias : '未设置'
+                }（${item.count}案）`"
+                :value="item.name ? item.name : '未设置'"
+              />
+            </el-select>
+          </el-form-item>
+        </div>
+        <div>
+          <el-form-item label="案件状态" prop="stateIds">
+            <el-select
+              v-model="queryParams.stateIds"
+              filterable
+              clearable
+              multiple
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[200px]"
+            >
+              <el-option
+                v-for="item in caseStateList"
+                :key="item.id"
+                :label="`${item.name}（${item.count}案）`"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="RPA提交状态" prop="submitStates">
+            <el-select
+              v-model="queryParams.submitStates"
+              filterable
+              clearable
+              multiple
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[200px]"
+            >
+              <el-option
+                v-for="item in submitStateList"
+                :key="item.id"
+                :label="`${item.name ? item.name : '未设置'}（${
+                  item.count
+                }案）`"
+                :value="item.name ? item.name : '未设置'"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="立案平台状态" prop="platformStates">
+            <el-select
+              v-model="queryParams.platformStates"
+              filterable
+              clearable
+              multiple
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[200px]"
+            >
+              <el-option
+                v-for="item in platformStateList"
+                :key="item.id"
+                :label="`${item.name ? item.name : '未设置'}（${
+                  item.count
+                }案）`"
+                :value="item.name ? item.name : '未设置'"
+              />
+            </el-select>
+          </el-form-item>
+        </div>
+        <div>
+          <el-form-item label="不予立案分类" prop="labelKeys">
+            <el-select
+              v-model="queryParams.labelKeys"
+              filterable
+              clearable
+              multiple
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[250px]"
+            >
+              <el-option
+                v-for="item in labelKeyQueryList"
+                :key="item.name"
+                :label="`${item.name ? item.name : '未设置'}（${
+                  item.count
+                }案）`"
+                :value="item.name ? item.name : '未设置'"
+              />
+            </el-select>
+          </el-form-item>
 
-        <el-form-item label="不予立案原因" prop="labelValues">
-          <el-select
-            v-model="queryParams.labelValues"
-            filterable
-            clearable
-            multiple
-            fit-input-width
-            @change="handleQuery"
-            placeholder="全部"
-            class="!w-[250px]"
-          >
-            <el-option
-              v-for="item in labelValueQueryList"
-              :key="item.name"
-              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
-              :value="item.name ? item.name : '未设置'"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="省份" prop="provinces">
-          <el-select
-            v-model="queryParams.provinces"
-            filterable
-            clearable
-            multiple
-            fit-input-width
-            @change="handleQuery"
-            placeholder="全部"
-            class="!w-[250px]"
-          >
-            <el-option
-              v-for="item in provinceList"
-              :key="item.name"
-              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
-              :value="item.name ? item.name : '未设置'"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="区号" prop="areaCodes">
-          <el-select
-            v-model="queryParams.areaCodes"
-            filterable
-            clearable
-            multiple
-            fit-input-width
-            @change="handleQuery"
-            placeholder="全部"
-            class="!w-[250px]"
-          >
-            <el-option
-              v-for="item in areaCodeList"
-              :key="item.name"
-              :label="`${item.name} / ${item.alias ? item.alias : '未设置'}（${
-                item.count
-              }案）`"
-              :value="item.name ? item.name : '未设置'"
-            />
-          </el-select>
-        </el-form-item>
-
+          <el-form-item label="不予立案原因" prop="labelValues">
+            <el-select
+              v-model="queryParams.labelValues"
+              filterable
+              clearable
+              multiple
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[250px]"
+            >
+              <el-option
+                v-for="item in labelValueQueryList"
+                :key="item.name"
+                :label="`${item.name ? item.name : '未设置'}（${
+                  item.count
+                }案）`"
+                :value="item.name ? item.name : '未设置'"
+              />
+            </el-select>
+          </el-form-item>
+        </div>
         <el-form-item label="最新跟进时间">
           <el-date-picker
             class="!w-[240px]"
@@ -1099,42 +1147,36 @@ onMounted(() => {
           align="center"
           prop="state"
           min-width="100"
-          fixed="left"
         />
         <el-table-column
           label="提交状态"
           align="center"
           prop="submitState"
           min-width="100"
-          fixed="left"
         />
         <el-table-column
           label="立案平台状态"
           align="center"
           prop="platformState"
           min-width="100"
-          fixed="left"
         />
         <el-table-column
           label="诉讼模板"
           align="center"
           prop="sueTpl"
           min-width="100"
-          v-if="false"
         />
         <el-table-column
           label="资产数量"
           align="center"
           prop="assetCount"
           min-width="100"
-          v-if="false"
         />
         <el-table-column
           label="本息总和"
           align="center"
           prop="sueDebtTotalAmount"
           min-width="100"
-          v-if="false"
         />
         <el-table-column
           label="案号"
@@ -1232,7 +1274,7 @@ onMounted(() => {
     <el-dialog
       :v-hasPerm="['case:admin:dispatch']"
       v-model="dialogDispatchVisible"
-      title="分案详情"
+      title="分案预览（选择律师、更新呼叫坐席）"
       width="600px"
       @close="closeDispatchDialog"
     >
@@ -1266,11 +1308,48 @@ onMounted(() => {
           </div>
         </el-form-item>
         <el-table
+          :data="dispatchCaseFormData.seatStatistics"
+          max-height="500"
+          border
+          @selection-change="handleAreaCodeSelectionChange"
+        >
+          <el-table-column
+            label="坐席分配策略"
+            align="center"
+            prop="projectAlias"
+            min-width="100"
+          />
+          <el-table-column
+            label="区号"
+            align="center"
+            prop="areaCode"
+            min-width="100"
+          />
+          <el-table-column
+            label="城市"
+            align="center"
+            prop="areaCodeFullname"
+            min-width="150"
+          />
+          <el-table-column
+            label="案件量"
+            align="center"
+            prop="count"
+            min-width="70"
+          />
+          <el-table-column
+            label="更新坐席"
+            type="selection"
+            align="center"
+            min-width="50"
+          />
+        </el-table>
+        <el-table
+          style="margin-top: 20px"
           :data="dispatchCaseFormData.caseStatistics"
           max-height="500"
           border
           :span-method="typeSpanMethod"
-          @selection-change="handleSelectionChange"
         >
           <el-table-column
             label="统计类型"

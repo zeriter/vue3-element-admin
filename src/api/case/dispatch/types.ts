@@ -6,6 +6,15 @@ export interface CaseStatisticsVO {
   rows?: number;
 }
 
+export interface SeatStatisticsVO {
+  id?: number;
+  project?: string;
+  areaCode?: string;
+  areaCodeFullname?: string;
+  count?: number;
+  update?: boolean;
+}
+
 export interface CaseDispatchDetailVO {
   id?: number;
   batchId?: number;
@@ -25,6 +34,7 @@ export interface CaseDispatchBatchVO {
   toLawyerId?: number;
   toLawyerName?: string;
   cases?: CaseDispatchDetailVO[];
+  seatStatistics?: SeatStatisticsVO[];
   caseStatistics?: CaseStatisticsVO[];
   createUserId?: number;
   createUserName?: string;

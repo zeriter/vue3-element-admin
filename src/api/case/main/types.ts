@@ -27,6 +27,7 @@ export interface CasePageVO {
   plaintiff?: string;
   sueTpl?: string;
   courtShortName?: string;
+  ccProjectAlias?: string;
   areaCode?: string;
   areaCodeFullname?: string;
   assetCount?: number;
