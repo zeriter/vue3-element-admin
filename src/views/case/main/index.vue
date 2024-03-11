@@ -54,7 +54,7 @@ import {
 } from "@/api/case/main/types";
 import { listCases } from "@/api/case/main/index";
 
-import { toRefs } from "vue";
+import { toRefs, reactive } from "vue";
 import { TableColumnCtx } from "element-plus";
 import { AreaCode } from "../../../api/call-center/route/types";
 
@@ -240,7 +240,7 @@ watch(dateTimeRange, (newVal) => {
 
 const shortcuts = [
   {
-    text: "今天",
+    text: "今天跟进",
     value: () => {
       const end = new Date();
       const start = new Date();
@@ -248,7 +248,27 @@ const shortcuts = [
     },
   },
   {
-    text: "最近一周",
+    text: "一周未跟进",
+    value: () => {
+      const start = new Date();
+      const end = new Date();
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+      end.setTime(end.getTime() - 3600 * 1000 * 24 * 7);
+      return [start, end];
+    },
+  },
+  {
+    text: "一月未跟进",
+    value: () => {
+      const start = new Date();
+      const end = new Date();
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 60);
+      end.setTime(end.getTime() - 3600 * 1000 * 24 * 30);
+      return [start, end];
+    },
+  },
+  {
+    text: "一周内跟进",
     value: () => {
       const end = new Date();
       const start = new Date();
@@ -257,7 +277,7 @@ const shortcuts = [
     },
   },
   {
-    text: "最近一月",
+    text: "一月内跟进",
     value: () => {
       const end = new Date();
       const start = new Date();
@@ -266,7 +286,7 @@ const shortcuts = [
     },
   },
   {
-    text: "最近三月",
+    text: "三月内跟进",
     value: () => {
       const end = new Date();
       const start = new Date();
@@ -617,6 +637,8 @@ function updateLabelOptions() {
   }
 }
 
+const viewPanel = ref(["默认"]);
+
 onMounted(() => {
   handleQuery();
   reloadLabelOptions();
@@ -626,6 +648,34 @@ onMounted(() => {
 <template>
   <div class="app-container">
     <div class="search-container">
+      <el-tooltip
+        content="选择视图模式，改变筛选框和列表展示形式"
+        placement="top"
+      >
+        <el-checkbox-group
+          style="float: right; margin-right: 10px"
+          v-model="viewPanel"
+          size="small"
+        >
+          <el-checkbox-button :key="`默认`" label="默认" />
+          <el-checkbox-button
+            v-hasPerm="['case:admin:dispatch:*']"
+            :key="`分案`"
+            label="分案"
+          />
+          <el-checkbox-button
+            v-hasPerm="['case:admin:label:*']"
+            :key="`标注`"
+            label="标注"
+          />
+          <el-checkbox-button
+            v-hasPerm="['case:admin:submit:*']"
+            :key="`立案`"
+            label="立案"
+          />
+          <el-checkbox-button :key="`简洁`" label="简洁" />
+        </el-checkbox-group>
+      </el-tooltip>
       <el-form
         ref="queryFormRef"
         :model="queryParams"
@@ -686,25 +736,6 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="法院" prop="courtIds">
-            <el-select
-              v-model="queryParams.courtIds"
-              filterable
-              clearable
-              multiple
-              @change="handleQuery"
-              placeholder="全部"
-              class="!w-[200px]"
-            >
-              <el-option
-                v-for="item in courtList"
-                :key="item.id"
-                :label="`${item.name}（${item.count}案）`"
-                :value="item.id"
-                class="!w-[300px]"
-              />
-            </el-select>
-          </el-form-item>
           <el-form-item label="批次模板" prop="sueTplIds">
             <el-select
               v-model="queryParams.sueTplIds"
@@ -747,10 +778,30 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-
-          <el-form-item label="区号" prop="areaCodes">
+          <el-form-item label="城市(区号)" prop="areaCodes">
             <el-select
               v-model="queryParams.areaCodes"
+              filterable
+              clearable
+              multiple
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[250px]"
+            >
+              <el-option
+                v-for="item in areaCodeList"
+                :key="item.name"
+                :label="`${item.name} / ${
+                  item.alias ? item.alias : '未设置'
+                }（${item.count}案）`"
+                :value="item.name ? item.name : '未设置'"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="法院" prop="courtIds">
+            <el-select
+              v-model="queryParams.courtIds"
               filterable
               clearable
               multiple
@@ -760,12 +811,11 @@ onMounted(() => {
               class="!w-[300px]"
             >
               <el-option
-                v-for="item in areaCodeList"
-                :key="item.name"
-                :label="`${item.name} / ${
-                  item.alias ? item.alias : '未设置'
-                }（${item.count}案）`"
-                :value="item.name ? item.name : '未设置'"
+                v-for="item in courtList"
+                :key="item.id"
+                :label="`${item.name}（${item.count}案）`"
+                :value="item.id"
+                class="!w-[300px]"
               />
             </el-select>
           </el-form-item>
@@ -790,7 +840,11 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="RPA提交状态" prop="submitStates">
+          <el-form-item
+            v-if="viewPanel.includes('立案')"
+            label="RPA提交状态"
+            prop="submitStates"
+          >
             <el-select
               v-model="queryParams.submitStates"
               filterable
@@ -833,7 +887,7 @@ onMounted(() => {
             </el-select>
           </el-form-item>
         </div>
-        <div>
+        <div v-if="viewPanel.includes('标注')">
           <el-form-item label="不予立案分类" prop="labelKeys">
             <el-select
               v-model="queryParams.labelKeys"
@@ -878,7 +932,7 @@ onMounted(() => {
             </el-select>
           </el-form-item>
         </div>
-        <el-form-item label="最新跟进时间">
+        <el-form-item label="跟进时间">
           <el-date-picker
             class="!w-[240px]"
             v-model="dateTimeRange"
@@ -888,13 +942,11 @@ onMounted(() => {
             end-placeholder="截止时间"
             value-format="YYYY-MM-DD"
             :shortcuts="shortcuts"
+            @change="handleQuery(true)"
           />
         </el-form-item>
 
         <el-form-item>
-          <el-button type="primary" @click="handleQuery(true)"
-            ><i-ep-search />搜索</el-button
-          >
           <el-button @click="resetQuery"><i-ep-refresh />重置</el-button>
         </el-form-item>
       </el-form>
@@ -903,7 +955,7 @@ onMounted(() => {
     <el-card shadow="never" class="table-container">
       <template #header>
         <el-button
-          v-hasPerm="['case:admin:dispatch']"
+          v-if="viewPanel.some((item) => ['分案', '立案'].includes(item))"
           type="success"
           :disabled="items.length === 0"
           @click="openDispatchDialog()"
@@ -925,7 +977,7 @@ onMounted(() => {
         @selection-change="handleSelectionChange"
       >
         <el-table-column
-          v-hasPerm="['case:admin:dispatch']"
+          v-if="viewPanel.some((item) => ['分案', '立案'].includes(item))"
           type="selection"
           align="center"
           width="40"
@@ -943,7 +995,14 @@ onMounted(() => {
           prop="id"
           min-width="70"
           fixed="left"
-          v-hasPerm="['case:admin:dispatch']"
+          v-if="!viewPanel.includes('简洁')"
+        />
+        <el-table-column
+          label="律师"
+          align="center"
+          prop="lawyer"
+          width="80"
+          fixed="left"
         />
         <el-table-column
           label="案源方"
@@ -951,11 +1010,12 @@ onMounted(() => {
           prop="client"
           min-width="80"
           fixed="left"
+          v-if="!viewPanel.includes('标注')"
         />
         <el-table-column
           label="被告"
           align="center"
-          min-width="180"
+          :width="viewPanel.includes('简洁') ? 100 : 180"
           fixed="left"
         >
           <template #default="scope">
@@ -964,15 +1024,17 @@ onMounted(() => {
                 style="margin-left: 10px; font-size: 16px; font-weight: bold"
                 >{{ scope.row.borrowerName }}</span
               >
-              <span style="margin-left: 10px">{{ scope.row.sex }}</span>
-              <span style="margin-left: 10px"
-                >{{
-                  new Date().getFullYear() -
-                  new Date(scope.row.birthDate).getFullYear()
-                }}岁</span
-              >
+              <span v-if="!viewPanel.includes('简洁')">
+                <span style="margin-left: 10px">{{ scope.row.sex }}</span>
+                <span style="margin-left: 10px"
+                  >{{
+                    new Date().getFullYear() -
+                    new Date(scope.row.birthDate).getFullYear()
+                  }}岁</span
+                >
+              </span>
             </div>
-            <div>
+            <div v-if="!viewPanel.includes('简洁')">
               <span style="margin-left: 10px; font-size: 14px">{{
                 scope.row.idCardNumber
               }}</span>
@@ -992,19 +1054,25 @@ onMounted(() => {
                 >{{ scope.row.courtShortName }}</span
               >
             </div>
-            <div>
+            <div v-if="!viewPanel.includes('简洁')">
               <span style="margin-left: 10px; font-size: 14px">
                 {{ scope.row.province }} / {{ scope.row.city }}
               </span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="办案日志" align="center" width="400">
+        <el-table-column
+          v-if="!viewPanel.includes('简洁') || viewPanel.includes('标注')"
+          label="办案日志"
+          align="center"
+          width="400"
+        >
           <template #header>
             <span>办案日志</span>
             <el-tooltip
               content="双击或者点击箭头添加有效跟进记录"
               placement="top"
+              v-if="viewPanel.includes('标注')"
             >
               <el-icon style="margin-left: 10px"> <Warning /></el-icon>
             </el-tooltip>
@@ -1042,7 +1110,10 @@ onMounted(() => {
                         right: 20px;
                         padding: 0;
                       "
-                      v-if="isLogHovering === item.id"
+                      v-if="
+                        viewPanel.includes('标注') && isLogHovering === item.id
+                      "
+                      v-hasPerm="['case:admin:label:all']"
                     >
                       <el-icon
                         title="点击添加为有效跟进记录"
@@ -1058,7 +1129,12 @@ onMounted(() => {
             <div v-else>无跟进记录</div>
           </template>
         </el-table-column>
-        <el-table-column label="有效跟进" align="center" width="200">
+        <el-table-column
+          v-if="viewPanel.includes('标注')"
+          label="有效跟进"
+          align="center"
+          width="200"
+        >
           <template #default="scope">
             <div
               v-if="scope.row.effectiveActions"
@@ -1081,6 +1157,7 @@ onMounted(() => {
                     <div
                       style="position: absolute; top: 0; right: 0; padding: 0"
                       v-if="isActionHovering === item.id"
+                      v-hasPerm="['case:admin:label:all']"
                     >
                       <el-icon @click="handleDeleteEffectiveAction(item)">
                         <Close />
@@ -1094,6 +1171,7 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column
+          v-if="viewPanel.includes('标注')"
           label="不予立案"
           align="center"
           prop=""
@@ -1113,12 +1191,14 @@ onMounted(() => {
                 <el-icon
                   @click="handleDeleteLabel(scope.row)"
                   style="margin-left: 10px"
+                  v-hasPerm="['case:admin:label:all']"
                 >
                   <Close />
                 </el-icon>
                 <el-icon
                   @click="openDialog(scope.row)"
                   style="margin-left: 5px"
+                  v-hasPerm="['case:admin:label:all']"
                 >
                   <Edit />
                 </el-icon>
@@ -1136,13 +1216,15 @@ onMounted(() => {
               </div>
             </div>
             <div v-else>
-              <el-icon @click="openDialog(scope.row)">
+              <el-icon
+                @click="openDialog(scope.row)"
+                v-hasPerm="['case:admin:label:all']"
+              >
                 <Plus />
               </el-icon>
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="律师" align="center" prop="lawyer" width="80" />
         <el-table-column
           label="案件状态"
           align="center"
@@ -1154,18 +1236,21 @@ onMounted(() => {
           align="center"
           prop="submitState"
           min-width="100"
+          v-if="viewPanel.includes('立案')"
         />
         <el-table-column
           label="立案平台状态"
           align="center"
           prop="platformState"
           min-width="100"
+          v-if="viewPanel.includes('立案')"
         />
         <el-table-column
           label="诉讼模板"
           align="center"
           prop="sueTpl"
           min-width="100"
+          v-if="viewPanel.includes('立案')"
         />
         <el-table-column
           label="资产数量"
@@ -1184,13 +1269,14 @@ onMounted(() => {
           align="center"
           prop="caseNumbersInfo"
           min-width="100"
-          v-if="false"
+          v-if="!viewPanel.includes('简洁')"
         />
         <el-table-column
           label="最新跟进时间"
           align="center"
           prop="lastFollowTime"
           min-width="170"
+          v-if="!viewPanel.includes('简洁')"
         />
       </el-table>
 
@@ -1273,7 +1359,7 @@ onMounted(() => {
     </el-dialog>
 
     <el-dialog
-      :v-hasPerm="['case:admin:dispatch']"
+      v-hasPerm="['case:admin:dispatch']"
       v-model="dialogDispatchVisible"
       title="分案预览（选择律师、更新呼叫坐席）"
       width="600px"

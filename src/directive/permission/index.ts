@@ -1,6 +1,24 @@
 import { useUserStoreHook } from "@/store/modules/user";
 import { Directive, DirectiveBinding } from "vue";
 
+function matchPermPrefix(requiredPerm: string, perm: string): boolean {
+  if (requiredPerm.endsWith("*")) {
+    requiredPerm = requiredPerm.slice(0, -1);
+    return perm.startsWith(requiredPerm);
+  } else {
+    return requiredPerm === perm;
+  }
+}
+
+function anyMatchPermPrefix(requiredPerms: string[], perm: string): boolean {
+  for (const requiredPerm of requiredPerms) {
+    if (matchPermPrefix(requiredPerm, perm)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
  * 按钮权限
  */
@@ -17,7 +35,7 @@ export const hasPerm: Directive = {
       const requiredPerms = value; // DOM绑定需要的按钮权限标识
 
       const hasPerm = perms?.some((perm) => {
-        return requiredPerms.includes(perm);
+        return anyMatchPermPrefix(requiredPerms, perm);
       });
 
       if (!hasPerm) {
