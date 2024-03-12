@@ -35,7 +35,7 @@ export interface OptionVO {
   count?: number;
 }
 
-export interface FollowReocrdVO {
+export interface FollowRecordVO {
   id: number;
   caseId?: number;
   followTime?: Date;

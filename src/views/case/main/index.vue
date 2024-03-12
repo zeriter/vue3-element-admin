@@ -8,6 +8,8 @@ import {
   Warning,
 } from "@element-plus/icons-vue";
 
+import { AreaCode } from "@/api/call-center/route/types";
+
 import {
   ClientVO,
   SueTplVO,
@@ -15,6 +17,7 @@ import {
   LawyerVO,
   CourtVO,
   OptionVO,
+  FollowRecordVO,
 } from "@/api/case/misc/types";
 import {
   listClients,
@@ -35,6 +38,7 @@ import { LlmLabelVO, LlmEffectiveActionVO } from "@/api/case/llm/types";
 import {
   addEffectiveAction,
   deleteEffectiveAction,
+  listRemarks,
   addLabel,
   deleteLabel,
   updateLabel,
@@ -56,7 +60,6 @@ import { listCases } from "@/api/case/main/index";
 
 import { toRefs, reactive } from "vue";
 import { TableColumnCtx } from "element-plus";
-import { AreaCode } from "../../../api/call-center/route/types";
 
 defineOptions({
   name: "Case",
@@ -540,54 +543,6 @@ function handleDeleteLabel(record: any) {
   });
 }
 
-const eventTypeNameMap: Record<number, string> = {
-  [1]: "主动联系法院",
-  [2]: "法院回联",
-  [3]: "法院短信通知",
-  [4]: "律师平台反馈",
-  [5]: "执行操作",
-  [6]: "系统录入",
-  [7]: "其他",
-  [8]: "广东诉讼服务网反馈",
-};
-
-function handleAddEffectiveAction(row: any, record: any) {
-  if (isLogHovering.value == record.id) {
-    if (!row.effectiveActions) {
-      row.effectiveActions = [];
-    }
-
-    const action: LlmEffectiveActionVO = {};
-    Object.assign(action, record);
-    action.id = undefined;
-    action.actionTime = record.createTime;
-    action.followRecordId = record.id;
-    addEffectiveAction(action).then(({ data }) => {
-      action.id = data;
-      row.effectiveActions.unshift(action);
-      row.effectiveActions.sort(
-        (a: any, b: any) =>
-          new Date(b.actionTime).getTime() - new Date(a.actionTime).getTime()
-      );
-    });
-  }
-}
-
-function handleDeleteEffectiveAction(record: any) {
-  if (isActionHovering.value == record.id) {
-    ElMessageBox.confirm("确认删除有效跟进?", "警告", {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
-      type: "warning",
-    }).then(() => {
-      deleteEffectiveAction(record.id).then(() => {
-        ElMessage.success("删除成功");
-        handleQuery();
-      });
-    });
-  }
-}
-
 function reloadLabelOptions() {
   queryLabelTypes().then(({ data }) => {
     allLabels.value = data;
@@ -637,6 +592,101 @@ function updateLabelOptions() {
   }
 }
 
+const eventTypeNameMap: Record<number, string> = {
+  [1]: "主动联系法院",
+  [2]: "法院回联",
+  [3]: "法院短信通知",
+  [4]: "律师平台反馈",
+  [5]: "执行操作",
+  [6]: "系统录入",
+  [7]: "其他",
+  [8]: "广东诉讼服务网反馈",
+};
+
+//打标签的对话框
+const labelEffectiveActionFormRef = ref(ElForm);
+const formEffectiveActionData = reactive<LlmEffectiveActionVO>({});
+const dialogEffectiveAction = reactive({
+  title: "",
+  visible: false,
+});
+const effectiveActionRemarkList = ref<string[]>();
+
+let rowOperating: any = undefined;
+
+function openAddEffectiveActionDialog(
+  row: any,
+  followRecordVO?: FollowRecordVO
+) {
+  reloadEffectiveActionRemarks();
+
+  rowOperating = row;
+
+  formEffectiveActionData.followRecordId = followRecordVO.id;
+  formEffectiveActionData.caseId = followRecordVO.caseId;
+  formEffectiveActionData.eventType = followRecordVO.eventType;
+  formEffectiveActionData.content = followRecordVO.content;
+  formEffectiveActionData.actionTime = followRecordVO.createTime;
+
+  dialogEffectiveAction.title = "添加为有效跟进";
+  dialogEffectiveAction.visible = true;
+}
+
+/** 打开路由项表单弹窗 */
+function openEditEffectiveActionDialog(
+  effectiveActionVO?: LlmEffectiveActionVO
+) {
+  formEffectiveActionData.id = undefined;
+  Object.assign(formEffectiveActionData, effectiveActionVO);
+  dialogEffectiveAction.title = "修改有效跟进";
+  dialogEffectiveAction.visible = true;
+}
+
+function handleSubmitEffectiveAction() {
+  if (!rowOperating.effectiveActions) {
+    rowOperating.effectiveActions = [];
+  }
+
+  const action: LlmEffectiveActionVO = {};
+  Object.assign(action, formEffectiveActionData);
+  addEffectiveAction(formEffectiveActionData).then(({ data }) => {
+    action.id = data;
+    rowOperating.effectiveActions.unshift(action);
+    rowOperating.effectiveActions.sort(
+      (a: any, b: any) =>
+        new Date(b.actionTime).getTime() - new Date(a.actionTime).getTime()
+    );
+    closeEffectiveActionDialog();
+  });
+}
+
+function handleDeleteEffectiveAction(record: any) {
+  if (isActionHovering.value == record.id) {
+    ElMessageBox.confirm("确认删除有效跟进?", "警告", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      type: "warning",
+    }).then(() => {
+      deleteEffectiveAction(record.id).then(() => {
+        ElMessage.success("删除成功");
+        handleQuery();
+      });
+    });
+  }
+}
+
+function closeEffectiveActionDialog() {
+  dialogEffectiveAction.visible = false;
+  labelEffectiveActionFormRef.value.resetFields();
+}
+
+function reloadEffectiveActionRemarks() {
+  listRemarks().then(({ data }) => {
+    effectiveActionRemarkList.value = data;
+  });
+}
+
+//面板选择对象
 const viewPanel = ref(["默认"]);
 
 onMounted(() => {
@@ -683,7 +733,7 @@ onMounted(() => {
         :rules="rules"
       >
         <div>
-          <el-form-item prop="keywords" label="关键字">
+          <el-form-item prop="keywords" label="案件">
             <el-input
               v-model="queryParams.keywords"
               placeholder="ID/法院/被告姓名/身份证/省市区/案号"
@@ -692,6 +742,29 @@ onMounted(() => {
               class="!w-[250px]"
               @change="handleQuery(false)"
             />
+          </el-form-item>
+          <el-form-item prop="keywordsFollowup" label="办案日志">
+            <el-input
+              v-model="queryParams.keywordsFollowup"
+              placeholder="日志内容"
+              clearable
+              @keyup.enter="handleQuery"
+              class="!w-[250px]"
+              @change="handleQuery(false)"
+            />
+          </el-form-item>
+          <el-form-item label="跟进类型" prop="eventTypes">
+            <el-select
+              v-model="queryParams.eventTypes"
+              clearable
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[200px]"
+            >
+              <el-option :key="`人工录入`" label="人工录入" value="1,2,3,5,7" />
+              <el-option :key="`系统录入`" label="系统录入" value="4,6,8" />
+            </el-select>
           </el-form-item>
         </div>
         <div>
@@ -1097,7 +1170,7 @@ onMounted(() => {
                   placement="top"
                   @mouseenter="isLogHovering = item.id"
                   @mouseleave="isLogHovering = undefined"
-                  @dblclick="handleAddEffectiveAction(scope.row, item)"
+                  @dblclick="openAddEffectiveActionDialog(scope.row, item)"
                 >
                   <div style="display: flex">
                     <div>
@@ -1117,7 +1190,7 @@ onMounted(() => {
                     >
                       <el-icon
                         title="点击添加为有效跟进记录"
-                        @click="handleAddEffectiveAction(scope.row, item)"
+                        @click="openAddEffectiveActionDialog(scope.row, item)"
                       >
                         <DArrowRight />
                       </el-icon>
@@ -1152,7 +1225,14 @@ onMounted(() => {
                 >
                   <div style="display: flex">
                     <div>
-                      {{ item.content }}
+                      <span
+                        style="
+                          margin-right: 5px;
+                          font-size: 14px;
+                          font-weight: bold;
+                        "
+                        >[ {{ item.remark }} ]</span
+                      >{{ item.content }}
                     </div>
                     <div
                       style="position: absolute; top: 0; right: 0; padding: 0"
@@ -1289,6 +1369,50 @@ onMounted(() => {
         @pagination="handleQuery"
       />
     </el-card>
+    <el-dialog
+      v-model="dialogEffectiveAction.visible"
+      :title="dialogEffectiveAction.title"
+      width="500px"
+      @close="closeEffectiveActionDialog"
+    >
+      <el-form
+        ref="labelEffectiveActionFormRef"
+        :model="formEffectiveActionData"
+        label-width="120px"
+      >
+        <el-form-item label="有效行动" prop="content">
+          <el-text class="mx-1" type="primary">{{
+            formEffectiveActionData.content
+          }}</el-text>
+        </el-form-item>
+        <el-form-item label="有效行动备注" prop="labelKey">
+          <el-select
+            v-model="formEffectiveActionData.remark"
+            filterable
+            clearable
+            allow-create
+            fit-input-width
+            placeholder="请选择有效跟进备注"
+          >
+            <el-option
+              v-for="item in effectiveActionRemarkList"
+              :key="item"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
+        </el-form-item>
+      </el-form>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="handleSubmitEffectiveAction"
+            >确 定</el-button
+          >
+          <el-button @click="closeEffectiveActionDialog">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
     <el-dialog
       v-model="dialog.visible"
       :title="dialog.title"

@@ -14,6 +14,6 @@ export interface LlmEffectiveActionVO {
   followRecordId?: number;
   eventType?: number;
   content?: string;
+  remark?: string;
   actionTime?: Date;
-  readTime?: Date;
 }

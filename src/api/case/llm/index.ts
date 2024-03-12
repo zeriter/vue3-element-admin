@@ -1,6 +1,7 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
 import { LlmEffectiveActionVO, LlmLabelVO } from "./types";
+import { OptionVO } from "../misc/types";
 
 const root_path = "/api/v1/case/llm/";
 /**
@@ -23,6 +24,13 @@ export function deleteEffectiveAction(
   return request({
     url: root_path + "action/" + effectiveActionId,
     method: "delete",
+  });
+}
+
+export function listRemarks(): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "action/listRemarks",
+    method: "get",
   });
 }
 

@@ -109,6 +109,7 @@ export interface PhoneRouteForm {
    * 项目名称
    */
   project?: string;
+  projectAlias?: string;
   /**
    * 座机区号
    */
@@ -121,4 +122,5 @@ export interface PhoneRouteForm {
    * 坐席人员
    */
   userName?: string;
+  userId?: number;
 }
