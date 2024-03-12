@@ -126,17 +126,13 @@ function openDialog(phoneRouteId?: number, multiple = true) {
   if (phoneRouteId) {
     dialog.title = "修改路由";
     getPhoneRouteForm(phoneRouteId).then(({ data }) => {
+      data.projectAlias = undefined;
+      data.userId = undefined;
       Object.assign(formData, data);
-      formData.projectAlias = undefined;
-      formData.userId = undefined;
     });
   } else {
     dialog.title = "新增路由";
     formData.areaCode = [];
-    formData.project = undefined;
-    formData.projectAlias = undefined;
-    formData.userId = undefined;
-    formData.userName = undefined;
   }
   isMultiple.value = multiple;
 }

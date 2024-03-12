@@ -683,7 +683,7 @@ onMounted(() => {
         :rules="rules"
       >
         <div>
-          <el-form-item prop="keywords" label="关键字">
+          <el-form-item prop="keywords" label="案件">
             <el-input
               v-model="queryParams.keywords"
               placeholder="ID/法院/被告姓名/身份证/省市区/案号"
@@ -692,6 +692,29 @@ onMounted(() => {
               class="!w-[250px]"
               @change="handleQuery(false)"
             />
+          </el-form-item>
+          <el-form-item prop="keywordsFollowup" label="办案日志">
+            <el-input
+              v-model="queryParams.keywordsFollowup"
+              placeholder="日志内容"
+              clearable
+              @keyup.enter="handleQuery"
+              class="!w-[250px]"
+              @change="handleQuery(false)"
+            />
+          </el-form-item>
+          <el-form-item label="跟进类型" prop="eventTypes">
+            <el-select
+              v-model="queryParams.eventTypes"
+              clearable
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[200px]"
+            >
+              <el-option :key="`人工录入`" label="人工录入" value="1,2,3,5,7" />
+              <el-option :key="`系统录入`" label="系统录入" value="4,6,8" />
+            </el-select>
           </el-form-item>
         </div>
         <div>
