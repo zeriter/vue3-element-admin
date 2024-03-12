@@ -1,5 +1,6 @@
 export interface LlmLabelVO {
   id?: number;
+  category?: string;
   labelKey?: string;
   labelValue?: string;
   remark?: string;

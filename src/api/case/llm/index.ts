@@ -57,9 +57,27 @@ export function updateLabel(label: LlmLabelVO): AxiosPromise<Boolean> {
   });
 }
 
-export function queryLabelTypes(): AxiosPromise<LlmLabelVO[]> {
+export function listLabelCategory(): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "label/listLabelCategory",
+    method: "get",
+  });
+}
+
+export function addLabelCategory(label: LlmLabelVO): AxiosPromise<Boolean> {
+  return request({
+    url: root_path + "label/addLabelCategory",
+    method: "post",
+    data: label,
+  });
+}
+
+export function queryLabelTypes(
+  llmLabelVO?: LlmLabelVO
+): AxiosPromise<LlmLabelVO[]> {
   return request({
     url: root_path + "label/queryLabelTypes",
     method: "get",
+    params: llmLabelVO,
   });
 }

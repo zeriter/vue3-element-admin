@@ -42,6 +42,8 @@ import {
   addLabel,
   deleteLabel,
   updateLabel,
+  addLabelCategory,
+  listLabelCategory,
   queryLabelTypes,
 } from "@/api/case/llm/index";
 
@@ -311,6 +313,7 @@ const labelKeyQueryList = ref<OptionVO[]>();
 const labelValueQueryList = ref<OptionVO[]>();
 const provinceList = ref<OptionVO[]>();
 const areaCodeList = ref<OptionVO[]>();
+const existingLabelCategories = ref<string[]>();
 
 function validateKeywords(rule: any, keywords: string, callback: any) {
   if (keywords != null && keywords.length == 1) {
@@ -420,6 +423,9 @@ function handleQuery(resetPage = false) {
   queryFormRef.value.validate((valid: any) => {
     if (valid) {
       loading.value = true;
+
+      reloadLabelOptions();
+
       listCases(queryParams)
         .then(({ data }) => {
           caseList.value = data.list;
@@ -461,31 +467,34 @@ function handleAreaCodeSelectionChange(selection: any) {
 }
 
 const rulesForm = reactive({
-  labelKey: [
-    { required: true, message: "请输入不予立案原因", trigger: "blur" },
-  ],
+  category: [{ required: true, message: "请输入标签类别", trigger: "blur" }],
+  labelKey: [{ required: true, message: "请输入标签值", trigger: "blur" }],
 });
 
-/** 打开路由项表单弹窗 */
-function openDialog(casePageVO?: CasePageVO) {
+function openDialog(casePageVO?: CasePageVO, category?: string) {
   if (!casePageVO) {
     return;
   }
 
   formData.id = undefined;
+  formData.category = category;
   formData.labelKey = undefined;
   formData.labelValue = undefined;
   formData.remark = undefined;
   formData.caseId = undefined;
 
-  if (casePageVO.labels) {
+  if (
+    casePageVO.labels &&
+    category &&
+    casePageVO.labels.hasOwnProperty(category)
+  ) {
     dialog.title = "修改标注";
-    Object.assign(formData, casePageVO.labels[0]);
+    Object.assign(formData, casePageVO.labels[category][0]);
   } else {
     dialog.title = "新增标注";
     formData.caseId = casePageVO.id;
   }
-  updateLabelOptions();
+  reloadLabelOptions(category);
   dialog.visible = true;
 }
 
@@ -502,7 +511,6 @@ function resetForm() {
   reloadLabelOptions();
 }
 
-/** 角色保存提交 */
 function handleSubmit() {
   labelFormRef.value.validate((valid: any) => {
     if (valid) {
@@ -529,22 +537,31 @@ function handleSubmit() {
 }
 
 function handleDeleteLabel(record: any) {
-  ElMessageBox.confirm("确认删除不予立案原因?", "警告", {
+  ElMessageBox.confirm("确认删除标签?", "警告", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
   }).then(() => {
-    const id = record.labels[0].id;
+    const id = record.id;
     deleteLabel(id).then(() => {
       ElMessage.success("删除成功");
-      handleQuery();
-      resetForm();
+      closeDialog();
+      handleQuery(false);
     });
   });
 }
 
-function reloadLabelOptions() {
-  queryLabelTypes().then(({ data }) => {
+function reloadLabelOptions(category?: string) {
+  const llmLabelVO: LlmLabelVO = {};
+  llmLabelVO.category = category;
+
+  listLabelCategory().then(({ data }) => {
+    existingLabelCategories.value = data.map((item) =>
+      item.name ? item.name : ""
+    );
+  });
+
+  queryLabelTypes(llmLabelVO).then(({ data }) => {
     allLabels.value = data;
     updateLabelOptions();
   });
@@ -560,7 +577,8 @@ function updateLabelOptions() {
       new Set(
         allLabels.value
           .filter(
-            (obj) => obj.labelKey && obj.labelValue == formData.labelValue
+            (obj) =>
+              obj && obj.labelKey && obj.labelValue == formData.labelValue
           )
           .map((obj) => obj.labelKey)
       )
@@ -568,7 +586,9 @@ function updateLabelOptions() {
   } else {
     labelKeyList.value = Array.from<any>(
       new Set(
-        allLabels.value.filter((obj) => obj.labelKey).map((obj) => obj.labelKey)
+        allLabels.value
+          .filter((obj) => obj && obj.labelKey)
+          .map((obj) => obj.labelKey)
       )
     );
   }
@@ -577,7 +597,9 @@ function updateLabelOptions() {
     labelValueList.value = Array.from<any>(
       new Set(
         allLabels.value
-          .filter((obj) => obj.labelValue && obj.labelKey == formData.labelKey)
+          .filter(
+            (obj) => obj && obj.labelValue && obj.labelKey == formData.labelKey
+          )
           .map((obj) => obj.labelValue)
       )
     );
@@ -585,7 +607,7 @@ function updateLabelOptions() {
     labelValueList.value = Array.from<any>(
       new Set(
         allLabels.value
-          .filter((obj) => obj.labelValue)
+          .filter((obj) => obj && obj.labelValue)
           .map((obj) => obj.labelValue)
       )
     );
@@ -632,7 +654,6 @@ function openAddEffectiveActionDialog(
   dialogEffectiveAction.visible = true;
 }
 
-/** 打开路由项表单弹窗 */
 function openEditEffectiveActionDialog(
   effectiveActionVO?: LlmEffectiveActionVO
 ) {
@@ -686,12 +707,44 @@ function reloadEffectiveActionRemarks() {
   });
 }
 
+//打标签的对话框
+const addCategoryFormRef = ref(ElForm);
+const formAddCategoryData = reactive<LlmLabelVO>({
+  category: "",
+});
+const dialogAddCategory = reactive({
+  title: "添加标签类别",
+  visible: false,
+});
+const rulesAddCategory = reactive({
+  category: [{ required: true, message: "请输入标签类别", trigger: "blur" }],
+});
+
+function openAddCategoryDialog() {
+  dialogAddCategory.visible = true;
+}
+
+function closeAddCategoryDialog() {
+  dialogAddCategory.visible = false;
+}
+
+function handleAddCategory() {
+  addCategoryFormRef.value.validate((valid: any) => {
+    if (valid) {
+      addLabelCategory(formAddCategoryData).then(({ data }) => {
+        ElMessage.success("添加标签成功");
+        closeAddCategoryDialog();
+        handleQuery();
+      });
+    }
+  });
+}
+
 //面板选择对象
 const viewPanel = ref(["默认"]);
 
 onMounted(() => {
   handleQuery();
-  reloadLabelOptions();
 });
 </script>
 
@@ -1206,7 +1259,7 @@ onMounted(() => {
           v-if="viewPanel.includes('标注')"
           label="有效跟进"
           align="center"
-          width="200"
+          min-width="150"
         >
           <template #default="scope">
             <div
@@ -1251,65 +1304,88 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column
-          v-if="viewPanel.includes('标注')"
-          label="不予立案"
+          label="案件标签"
           align="center"
-          prop=""
-          min-width="200"
+          v-if="viewPanel.includes('标注')"
         >
-          <template #default="scope">
-            <div
-              v-if="scope.row.labels"
-              style="max-height: 200px; overflow: auto"
-              align="left"
-            >
-              <div>
-                <span
-                  style="margin-left: 10px; font-size: 16px; font-weight: bold"
-                  >{{ scope.row.labels[0].labelKey }}</span
-                >
-                <el-icon
-                  @click="handleDeleteLabel(scope.row)"
-                  style="margin-left: 10px"
-                  v-hasPerm="['case:admin:label:all']"
-                >
-                  <Close />
-                </el-icon>
-                <el-icon
-                  @click="openDialog(scope.row)"
-                  style="margin-left: 5px"
-                  v-hasPerm="['case:admin:label:all']"
-                >
-                  <Edit />
-                </el-icon>
-              </div>
-              <div>
-                <span style="margin-left: 10px">{{
-                  scope.row.labels[0].labelValue
-                }}</span>
-              </div>
-              <div>
-                <span
-                  style="margin-left: 10px; font-size: 14px; color: #808080"
-                  >{{ scope.row.labels[0].remark }}</span
-                >
-              </div>
-            </div>
-            <div v-else>
+          <template #header>
+            <span>案件标签</span>
+            <el-tooltip content="点击添加标签类别" placement="top">
               <el-icon
-                @click="openDialog(scope.row)"
-                v-hasPerm="['case:admin:label:all']"
+                style=" float: right;margin-left: 10px"
+                @click="openAddCategoryDialog()"
               >
-                <Plus />
-              </el-icon>
-            </div>
+                <Plus
+              /></el-icon>
+            </el-tooltip>
           </template>
+
+          <el-table-column
+            v-for="key in existingLabelCategories"
+            :key="key"
+            :label="key"
+            align="center"
+            min-width="150"
+          >
+            <template #default="scope">
+              <div
+                v-if="scope.row.labels && scope.row.labels.hasOwnProperty(key)"
+                style="max-height: 200px; overflow: auto"
+                align="left"
+              >
+                <div>
+                  <span
+                    style="
+                      margin-left: 10px;
+                      font-size: 16px;
+                      font-weight: bold;
+                    "
+                    >{{ scope.row.labels[key][0].labelKey }}</span
+                  >
+                  <el-icon
+                    @click="handleDeleteLabel(scope.row.labels[key][0])"
+                    style="margin-left: 10px"
+                    v-hasPerm="['case:admin:label:all']"
+                  >
+                    <Close />
+                  </el-icon>
+                  <el-icon
+                    @click="openDialog(scope.row, key)"
+                    style="margin-left: 5px"
+                    v-hasPerm="['case:admin:label:all']"
+                  >
+                    <Edit />
+                  </el-icon>
+                </div>
+                <div>
+                  <span style="margin-left: 10px">{{
+                    scope.row.labels[key][0].labelValue
+                  }}</span>
+                </div>
+                <div>
+                  <span
+                    style="margin-left: 10px; font-size: 14px; color: #808080"
+                    >{{ scope.row.labels[key][0].remark }}</span
+                  >
+                </div>
+              </div>
+              <div v-else>
+                <el-icon
+                  @click="openDialog(scope.row, key)"
+                  v-hasPerm="['case:admin:label:all']"
+                >
+                  <Plus />
+                </el-icon>
+              </div>
+            </template>
+          </el-table-column>
         </el-table-column>
         <el-table-column
           label="案件状态"
           align="center"
           prop="state"
           min-width="100"
+          v-if="!viewPanel.includes('标注')"
         />
         <el-table-column
           label="提交状态"
@@ -1333,15 +1409,15 @@ onMounted(() => {
           v-if="viewPanel.includes('立案')"
         />
         <el-table-column
-          label="资产数量"
-          align="center"
-          prop="assetCount"
-          min-width="100"
-        />
-        <el-table-column
           label="本息总和"
           align="center"
           prop="sueDebtTotalAmount"
+          min-width="100"
+        />
+        <el-table-column
+          label="资产数量"
+          align="center"
+          prop="assetCount"
           min-width="100"
         />
         <el-table-column
@@ -1349,7 +1425,7 @@ onMounted(() => {
           align="center"
           prop="caseNumbersInfo"
           min-width="100"
-          v-if="!viewPanel.includes('简洁')"
+          v-if="!viewPanel.includes('简洁') && !viewPanel.includes('标注')"
         />
         <el-table-column
           label="最新跟进时间"
@@ -1369,6 +1445,30 @@ onMounted(() => {
         @pagination="handleQuery"
       />
     </el-card>
+    <el-dialog
+      v-model="dialogAddCategory.visible"
+      :title="dialogAddCategory.title"
+      width="500px"
+      @close="closeAddCategoryDialog"
+    >
+      <el-form
+        ref="addCategoryFormRef"
+        :model="formAddCategoryData"
+        :rules="rulesAddCategory"
+        label-width="120px"
+      >
+        <el-form-item label="标签类别" prop="category">
+          <el-input v-model="formAddCategoryData.category"
+        /></el-form-item>
+      </el-form>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="handleAddCategory">确 定</el-button>
+          <el-button @click="closeAddCategoryDialog">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
     <el-dialog
       v-model="dialogEffectiveAction.visible"
       :title="dialogEffectiveAction.title"
@@ -1425,7 +1525,23 @@ onMounted(() => {
         :rules="rulesForm"
         label-width="120px"
       >
-        <el-form-item label="不予立案分类" prop="labelKey">
+        <el-form-item label="标签分类" prop="category">
+          <el-select
+            v-model="formData.category"
+            disabled
+            fit-input-width
+            @change="reloadLabelOptions(formData.category)"
+            placeholder="请选择或输入分类"
+          >
+            <el-option
+              v-for="item in existingLabelCategories"
+              :key="item"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="标签名" prop="labelKey">
           <el-select
             v-model="formData.labelKey"
             filterable
@@ -1444,7 +1560,7 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="原因" prop="labelValue">
+        <el-form-item label="标签值" prop="labelValue">
           <el-select
             v-model="formData.labelValue"
             filterable
