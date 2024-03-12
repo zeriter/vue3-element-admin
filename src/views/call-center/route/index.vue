@@ -127,15 +127,21 @@ function openDialog(phoneRouteId?: number, multiple = true) {
     dialog.title = "修改路由";
     getPhoneRouteForm(phoneRouteId).then(({ data }) => {
       Object.assign(formData, data);
+      formData.projectAlias = undefined;
+      formData.userId = undefined;
     });
   } else {
     dialog.title = "新增路由";
     formData.areaCode = [];
+    formData.project = undefined;
+    formData.projectAlias = undefined;
+    formData.userId = undefined;
+    formData.userName = undefined;
   }
   isMultiple.value = multiple;
 }
 
-/** 角色保存提交 */
+/** 坐席路由提交 */
 function handleSubmit() {
   phoneRouteFormRef.value.validate((valid: any) => {
     if (valid) {
