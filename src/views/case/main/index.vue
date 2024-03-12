@@ -610,7 +610,7 @@ const dialogEffectiveAction = reactive({
   title: "",
   visible: false,
 });
-const effectiveActionRemarkList = ref<string[]>();
+const effectiveActionRemarkList = ref<OptionVO[]>();
 
 let rowOperating: any = undefined;
 
@@ -622,12 +622,12 @@ function openAddEffectiveActionDialog(
 
   rowOperating = row;
 
-  formEffectiveActionData.followRecordId = followRecordVO.id;
-  formEffectiveActionData.caseId = followRecordVO.caseId;
-  formEffectiveActionData.eventType = followRecordVO.eventType;
-  formEffectiveActionData.content = followRecordVO.content;
-  formEffectiveActionData.actionTime = followRecordVO.createTime;
-
+  formEffectiveActionData.followRecordId = followRecordVO?.id;
+  formEffectiveActionData.caseId = followRecordVO?.caseId;
+  formEffectiveActionData.eventType = followRecordVO?.eventType;
+  formEffectiveActionData.content = followRecordVO?.content;
+  formEffectiveActionData.actionTime = followRecordVO?.createTime;
+  formEffectiveActionData.remark = undefined;
   dialogEffectiveAction.title = "添加为有效跟进";
   dialogEffectiveAction.visible = true;
 }
@@ -1396,9 +1396,9 @@ onMounted(() => {
           >
             <el-option
               v-for="item in effectiveActionRemarkList"
-              :key="item"
-              :label="item"
-              :value="item"
+              :key="item.name"
+              :label="item.name"
+              :value="item.name ? item.name : ''"
             />
           </el-select>
         </el-form-item>
