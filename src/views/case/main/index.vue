@@ -424,7 +424,7 @@ function handleQuery(resetPage = false) {
     if (valid) {
       loading.value = true;
 
-      reloadLabelOptions();
+      reloadLabelCategory();
 
       listCases(queryParams)
         .then(({ data }) => {
@@ -551,16 +551,17 @@ function handleDeleteLabel(record: any) {
   });
 }
 
-function reloadLabelOptions(category?: string) {
-  const llmLabelVO: LlmLabelVO = {};
-  llmLabelVO.category = category;
-
+function reloadLabelCategory() {
   listLabelCategory().then(({ data }) => {
     existingLabelCategories.value = data.map((item) =>
       item.name ? item.name : ""
     );
   });
+}
 
+function reloadLabelOptions(category?: string) {
+  const llmLabelVO: LlmLabelVO = {};
+  llmLabelVO.category = category;
   queryLabelTypes(llmLabelVO).then(({ data }) => {
     allLabels.value = data;
     updateLabelOptions();
@@ -1312,7 +1313,7 @@ onMounted(() => {
             <span>案件标签</span>
             <el-tooltip content="点击添加标签类别" placement="top">
               <el-icon
-                style=" float: right;margin-left: 10px"
+                style="float: right; margin-left: 10px"
                 @click="openAddCategoryDialog()"
               >
                 <Plus
