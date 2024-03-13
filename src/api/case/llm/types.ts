@@ -1,3 +1,14 @@
+export interface LlmLabelCategoryVO {
+  id: number;
+  name: string;
+  createTime: Date;
+  multipleKey: number;
+  hasValue: number;
+  hasRemark: number;
+  createdByUserId?: number;
+  createdByUserName?: string;
+}
+
 export interface LlmLabelVO {
   id?: number;
   category?: string;
@@ -8,6 +19,9 @@ export interface LlmLabelVO {
   labelUserName?: string;
   caseId?: number;
   followupRecordId?: number;
+  multipleKey?: number;
+  hasValue?: number;
+  hasRemark?: number;
 }
 
 export interface LlmEffectiveActionVO {

@@ -1,6 +1,6 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
-import { LlmEffectiveActionVO, LlmLabelVO } from "./types";
+import { LlmLabelCategoryVO, LlmLabelVO, LlmEffectiveActionVO } from "./types";
 import { OptionVO } from "../misc/types";
 
 const root_path = "/api/v1/case/llm/";
@@ -57,18 +57,20 @@ export function updateLabel(label: LlmLabelVO): AxiosPromise<Boolean> {
   });
 }
 
-export function listLabelCategory(): AxiosPromise<OptionVO[]> {
+export function listLabelCategory(): AxiosPromise<LlmLabelCategoryVO[]> {
   return request({
     url: root_path + "label/listLabelCategory",
     method: "get",
   });
 }
 
-export function addLabelCategory(label: LlmLabelVO): AxiosPromise<Boolean> {
+export function addLabelCategory(
+  labelCategory: LlmLabelCategoryVO
+): AxiosPromise<Boolean> {
   return request({
     url: root_path + "label/addLabelCategory",
     method: "post",
-    data: label,
+    data: labelCategory,
   });
 }
 

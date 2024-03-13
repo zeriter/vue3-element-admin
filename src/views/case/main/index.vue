@@ -34,7 +34,11 @@ import {
   listPlatformStates,
 } from "@/api/case/misc/index";
 
-import { LlmLabelVO, LlmEffectiveActionVO } from "@/api/case/llm/types";
+import {
+  LlmLabelCategoryVO,
+  LlmLabelVO,
+  LlmEffectiveActionVO,
+} from "@/api/case/llm/types";
 import {
   addEffectiveAction,
   deleteEffectiveAction,
@@ -313,7 +317,7 @@ const labelKeyQueryList = ref<OptionVO[]>();
 const labelValueQueryList = ref<OptionVO[]>();
 const provinceList = ref<OptionVO[]>();
 const areaCodeList = ref<OptionVO[]>();
-const existingLabelCategories = ref<string[]>();
+const existingLabelCategories = ref<LlmLabelCategoryVO[]>();
 
 function validateKeywords(rule: any, keywords: string, callback: any) {
   if (keywords != null && keywords.length == 1) {
@@ -471,11 +475,26 @@ const rulesForm = reactive({
   labelKey: [{ required: true, message: "请输入标签值", trigger: "blur" }],
 });
 
-function openDialog(casePageVO?: CasePageVO, category?: string) {
-  if (!casePageVO) {
-    return;
+function openEditDialog(label: LlmLabelVO) {
+  dialog.title = "修改标注";
+  Object.assign(formData, label);
+
+  formData.hasValue = undefined;
+  formData.hasRemark = undefined;
+  formData.multipleKey = undefined; //编辑模式不支持多输入
+  const cats = existingLabelCategories.value.filter(
+    (item) => item.name === label.category
+  );
+  if (cats && cats.length > 0) {
+    formData.hasValue = cats[0].hasValue;
+    formData.hasRemark = cats[0].hasRemark;
   }
 
+  reloadLabelOptions(label.category);
+  dialog.visible = true;
+}
+
+function openAddDialog(casePageVO: CasePageVO, category: string) {
   formData.id = undefined;
   formData.category = category;
   formData.labelKey = undefined;
@@ -483,20 +502,24 @@ function openDialog(casePageVO?: CasePageVO, category?: string) {
   formData.remark = undefined;
   formData.caseId = undefined;
 
-  if (
-    casePageVO.labels &&
-    category &&
-    casePageVO.labels.hasOwnProperty(category)
-  ) {
-    dialog.title = "修改标注";
-    Object.assign(formData, casePageVO.labels[category][0]);
-  } else {
-    dialog.title = "新增标注";
-    formData.caseId = casePageVO.id;
-    if (casePageVO.followRecords) {
-      formData.followupRecordId = casePageVO.followRecords[0].id;
-    }
+  formData.hasValue = undefined;
+  formData.hasRemark = undefined;
+  formData.multipleKey = undefined;
+  const cats = existingLabelCategories.value.filter(
+    (item) => item.name === category
+  );
+  if (cats && cats.length > 0) {
+    formData.hasValue = cats[0].hasValue;
+    formData.hasRemark = cats[0].hasRemark;
+    formData.multipleKey = cats[0].multipleKey;
   }
+
+  dialog.title = "新增标注";
+  formData.caseId = casePageVO.id;
+  if (casePageVO.followRecords) {
+    formData.followupRecordId = casePageVO.followRecords[0].id;
+  }
+
   reloadLabelOptions(category);
   dialog.visible = true;
 }
@@ -517,6 +540,10 @@ function resetForm() {
 function handleSubmit() {
   labelFormRef.value.validate((valid: any) => {
     if (valid) {
+      if (Array.isArray(formData.labelKey)) {
+        formData.labelKey = formData.labelKey.join(",");
+      }
+
       loading.value = true;
       if (formData.id) {
         updateLabel(formData)
@@ -556,9 +583,7 @@ function handleDeleteLabel(record: any) {
 
 function reloadLabelCategory() {
   listLabelCategory().then(({ data }) => {
-    existingLabelCategories.value = data.map((item) =>
-      item.name ? item.name : ""
-    );
+    existingLabelCategories.value = data;
   });
 }
 
@@ -1325,57 +1350,65 @@ onMounted(() => {
           </template>
 
           <el-table-column
-            v-for="key in existingLabelCategories"
-            :key="key"
-            :label="key"
+            v-for="cat in existingLabelCategories"
+            :key="cat.id"
+            :label="cat.name"
             align="center"
             min-width="150"
           >
             <template #default="scope">
               <div
-                v-if="scope.row.labels && scope.row.labels.hasOwnProperty(key)"
+                v-if="
+                  scope.row.labels && scope.row.labels.hasOwnProperty(cat.name)
+                "
                 style="max-height: 200px; overflow: auto"
-                align="left"
+                align="center"
               >
-                <div>
+                <div
+                  v-for="label in scope.row.labels[cat.name]"
+                  :key="label.id"
+                >
                   <span
                     style="
                       margin-left: 10px;
                       font-size: 16px;
                       font-weight: bold;
                     "
-                    >{{ scope.row.labels[key][0].labelKey }}</span
+                    >{{ label.labelKey }}</span
                   >
                   <el-icon
-                    @click="handleDeleteLabel(scope.row.labels[key][0])"
+                    @click="handleDeleteLabel(label)"
                     style="margin-left: 10px"
                     v-hasPerm="['case:admin:label:all']"
                   >
                     <Close />
                   </el-icon>
+                  <div v-if="label.labelValue">
+                    <span style="margin-left: 10px">{{
+                      label.labelValue
+                    }}</span>
+                  </div>
+                  <div v-if="label.remark">
+                    <span
+                      style="margin-left: 10px; font-size: 14px; color: #808080"
+                      >{{ label.remark }}</span
+                    >
+                  </div>
+                </div>
+                <div>
                   <el-icon
-                    @click="openDialog(scope.row, key)"
-                    style="margin-left: 5px"
+                    v-if="cat.multipleKey"
+                    @click="openAddDialog(scope.row, cat.name)"
+                    style="margin-top: 10px; margin-left: 5px"
                     v-hasPerm="['case:admin:label:all']"
                   >
-                    <Edit />
+                    <Plus />
                   </el-icon>
-                </div>
-                <div>
-                  <span style="margin-left: 10px">{{
-                    scope.row.labels[key][0].labelValue
-                  }}</span>
-                </div>
-                <div>
-                  <span
-                    style="margin-left: 10px; font-size: 14px; color: #808080"
-                    >{{ scope.row.labels[key][0].remark }}</span
-                  >
                 </div>
               </div>
               <div v-else>
                 <el-icon
-                  @click="openDialog(scope.row, key)"
+                  @click="openAddDialog(scope.row, cat.name)"
                   v-hasPerm="['case:admin:label:all']"
                 >
                   <Plus />
@@ -1496,6 +1529,7 @@ onMounted(() => {
             clearable
             allow-create
             fit-input-width
+            default-first-option
             placeholder="请选择有效跟进备注"
           >
             <el-option
@@ -1551,6 +1585,7 @@ onMounted(() => {
             filterable
             clearable
             allow-create
+            :multiple="formData.multipleKey > 0"
             fit-input-width
             default-first-option
             @change="updateLabelOptions()"
@@ -1564,7 +1599,7 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="标签值" prop="labelValue">
+        <el-form-item v-if="formData.hasValue" label="标签值" prop="labelValue">
           <el-select
             v-model="formData.labelValue"
             filterable
@@ -1583,7 +1618,7 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="备注" prop="remark">
+        <el-form-item v-if="formData.hasRemark" label="备注" prop="remark">
           <el-input
             type="textarea"
             v-model="formData.remark"
