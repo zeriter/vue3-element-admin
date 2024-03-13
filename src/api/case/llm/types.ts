@@ -7,6 +7,7 @@ export interface LlmLabelVO {
   labelUserId?: number;
   labelUserName?: string;
   caseId?: number;
+  followupRecordId?: number;
 }
 
 export interface LlmEffectiveActionVO {

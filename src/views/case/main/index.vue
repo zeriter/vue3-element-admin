@@ -493,6 +493,9 @@ function openDialog(casePageVO?: CasePageVO, category?: string) {
   } else {
     dialog.title = "新增标注";
     formData.caseId = casePageVO.id;
+    if (casePageVO.followRecords) {
+      formData.followupRecordId = casePageVO.followRecords[0].id;
+    }
   }
   reloadLabelOptions(category);
   dialog.visible = true;
