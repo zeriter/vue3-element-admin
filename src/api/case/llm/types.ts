@@ -1,10 +1,10 @@
 export interface LlmLabelCategoryVO {
-  id: number;
+  id?: number;
   name: string;
-  createTime: Date;
-  multipleKey: number;
-  hasValue: number;
-  hasRemark: number;
+  createTime?: Date;
+  multipleKey?: number;
+  hasValue?: number;
+  hasRemark?: number;
   createdByUserId?: number;
   createdByUserName?: string;
 }

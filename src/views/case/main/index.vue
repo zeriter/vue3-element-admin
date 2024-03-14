@@ -482,12 +482,14 @@ function openEditDialog(label: LlmLabelVO) {
   formData.hasValue = undefined;
   formData.hasRemark = undefined;
   formData.multipleKey = undefined; //编辑模式不支持多输入
-  const cats = existingLabelCategories.value.filter(
-    (item) => item.name === label.category
-  );
-  if (cats && cats.length > 0) {
-    formData.hasValue = cats[0].hasValue;
-    formData.hasRemark = cats[0].hasRemark;
+  if (existingLabelCategories.value) {
+    const cats = existingLabelCategories.value.filter(
+      (item) => item.name === label.category
+    );
+    if (cats && cats.length > 0) {
+      formData.hasValue = cats[0].hasValue;
+      formData.hasRemark = cats[0].hasRemark;
+    }
   }
 
   reloadLabelOptions(label.category);
@@ -505,13 +507,15 @@ function openAddDialog(casePageVO: CasePageVO, category: string) {
   formData.hasValue = undefined;
   formData.hasRemark = undefined;
   formData.multipleKey = undefined;
-  const cats = existingLabelCategories.value.filter(
-    (item) => item.name === category
-  );
-  if (cats && cats.length > 0) {
-    formData.hasValue = cats[0].hasValue;
-    formData.hasRemark = cats[0].hasRemark;
-    formData.multipleKey = cats[0].multipleKey;
+  if (existingLabelCategories.value) {
+    const cats = existingLabelCategories.value.filter(
+      (item) => item.name === category
+    );
+    if (cats && cats.length > 0) {
+      formData.hasValue = cats[0].hasValue;
+      formData.hasRemark = cats[0].hasRemark;
+      formData.multipleKey = cats[0].multipleKey;
+    }
   }
 
   dialog.title = "新增标注";
@@ -738,8 +742,15 @@ function reloadEffectiveActionRemarks() {
 
 //打标签的对话框
 const addCategoryFormRef = ref(ElForm);
-const formAddCategoryData = reactive<LlmLabelVO>({
-  category: "",
+const formAddCategoryData = reactive<LlmLabelCategoryVO>({
+  id: undefined,
+  name: "",
+  createTime: undefined,
+  multipleKey: undefined,
+  hasValue: undefined,
+  hasRemark: undefined,
+  createdByUserId: undefined,
+  createdByUserName: undefined,
 });
 const dialogAddCategory = reactive({
   title: "添加标签类别",
@@ -1494,8 +1505,8 @@ onMounted(() => {
         :rules="rulesAddCategory"
         label-width="120px"
       >
-        <el-form-item label="标签类别" prop="category">
-          <el-input v-model="formAddCategoryData.category"
+        <el-form-item label="标签类别" prop="name">
+          <el-input v-model="formAddCategoryData.name"
         /></el-form-item>
       </el-form>
 
@@ -1573,9 +1584,9 @@ onMounted(() => {
           >
             <el-option
               v-for="item in existingLabelCategories"
-              :key="item"
-              :label="item"
-              :value="item"
+              :key="item.name"
+              :label="item.name"
+              :value="item.name"
             />
           </el-select>
         </el-form-item>
@@ -1585,7 +1596,7 @@ onMounted(() => {
             filterable
             clearable
             allow-create
-            :multiple="formData.multipleKey > 0"
+            :multiple="formData.multipleKey != null && formData.multipleKey > 0"
             fit-input-width
             default-first-option
             @change="updateLabelOptions()"
@@ -1599,7 +1610,11 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item v-if="formData.hasValue" label="标签值" prop="labelValue">
+        <el-form-item
+          v-if="formData.hasValue && formData.hasValue > 0"
+          label="标签值"
+          prop="labelValue"
+        >
           <el-select
             v-model="formData.labelValue"
             filterable
@@ -1618,7 +1633,11 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item v-if="formData.hasRemark" label="备注" prop="remark">
+        <el-form-item
+          v-if="formData.hasRemark && formData.hasRemark > 0"
+          label="备注"
+          prop="remark"
+        >
           <el-input
             type="textarea"
             v-model="formData.remark"
