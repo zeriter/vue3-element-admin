@@ -22,6 +22,7 @@ import {
 import {
   listClients,
   listCaseLawyers,
+  listFromLawyers,
   listAllCaseLawyers,
   listCaseCourts,
   listCaseStates,
@@ -308,6 +309,7 @@ const shortcuts = [
 const caseList = ref<CasePageVO[]>();
 const clientList = ref<ClientVO[]>();
 const lawyerList = ref<LawyerVO[]>();
+const fromLawyerList = ref<OptionVO[]>();
 const courtList = ref<CourtVO[]>();
 const caseStateList = ref<CaseStateVO[]>();
 const submitStateList = ref<OptionVO[]>();
@@ -365,6 +367,12 @@ function updateStatistics() {
   copiedQueryParams.lawyerIds = undefined;
   listCaseLawyers(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.lawyerIds, lawyerList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.fromLawyerIds = undefined;
+  listFromLawyers(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.fromLawyerIds, fromLawyerList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
@@ -894,6 +902,31 @@ onMounted(() => {
             >
               <el-option
                 v-for="item in lawyerList"
+                :key="item.id"
+                :label="`${item.name ? item.name : '未设置'}（${
+                  item.count
+                }案）`"
+                :value="item.id ? item.id : -1"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item
+            label="交接律师"
+            prop="fromLawyerIds"
+            v-if="viewPanel.includes('分案')"
+          >
+            <el-select
+              v-model="queryParams.fromLawyerIds"
+              filterable
+              clearable
+              multiple
+              fit-input-width
+              placeholder="全部"
+              @change="handleQuery"
+              class="!w-[180px]"
+            >
+              <el-option
+                v-for="item in fromLawyerList"
                 :key="item.id"
                 :label="`${item.name ? item.name : '未设置'}（${
                   item.count

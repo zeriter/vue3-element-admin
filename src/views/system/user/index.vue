@@ -472,15 +472,26 @@ onMounted(() => {
             />
             <el-table-column
               label="部门"
-              width="150"
+              min-width="150"
               align="center"
               prop="deptName"
             />
-            <el-table-column label="状态" align="center" prop="status">
+            <el-table-column
+              label="角色"
+              align="center"
+              prop="roleNames"
+              min-width="120"
+            >
               <template #default="scope">
-                <el-tag :type="scope.row.status == 1 ? 'success' : 'info'">{{
-                  scope.row.status == 1 ? "启用" : "禁用"
-                }}</el-tag>
+                <div v-if="scope.row.roleNames">
+                  <el-tag
+                    type=""
+                    v-for="role in scope.row.roleNames.split(',')"
+                    :key="role"
+                  >
+                    {{ role }}
+                  </el-tag>
+                </div>
               </template>
             </el-table-column>
             <el-table-column

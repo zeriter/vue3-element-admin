@@ -177,3 +177,16 @@ export function listPlatformStates(
     },
   });
 }
+
+export function listFromLawyers(
+  pageQuery?: CasePageQuery
+): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "listFromLawyers",
+    method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
+  });
+}
