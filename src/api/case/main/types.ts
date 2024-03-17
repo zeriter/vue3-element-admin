@@ -67,3 +67,8 @@ export interface CasePageVO {
   sueDebtTotalAmount?: number;
   sueClaimTotalAmount?: number;
 }
+
+export interface CaseBatchVO {
+  cases?: CasePageVO[];
+  statusId?: string;
+}

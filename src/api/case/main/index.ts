@@ -1,6 +1,6 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
-import { CasePageResult, CasePageQuery } from "./types";
+import { CasePageResult, CasePageQuery, CaseBatchVO } from "./types";
 import qs from "qs";
 
 const root_path = "/api/v1/case/main/";
@@ -19,5 +19,15 @@ export function listCases(
     paramsSerializer: function (params) {
       return qs.stringify(params, { arrayFormat: "repeat" });
     },
+  });
+}
+
+export function udpateCaseStatus(
+  caseBatchVO?: CaseBatchVO
+): AxiosPromise<Boolean> {
+  return request({
+    url: root_path + "updateCaseStatus",
+    method: "post",
+    data: caseBatchVO,
   });
 }

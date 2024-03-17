@@ -190,3 +190,10 @@ export function listFromLawyers(
     },
   });
 }
+
+export function listOriginalStates(): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "listOriginalStates",
+    method: "get",
+  });
+}

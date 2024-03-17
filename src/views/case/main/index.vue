@@ -33,6 +33,7 @@ import {
   listAreaCodes,
   listSubmitStates,
   listPlatformStates,
+  listOriginalStates,
 } from "@/api/case/misc/index";
 
 import {
@@ -62,8 +63,9 @@ import {
   CasePageQuery,
   CasePageVO,
   CasePageResult,
+  CaseBatchVO,
 } from "@/api/case/main/types";
-import { listCases } from "@/api/case/main/index";
+import { listCases, udpateCaseStatus } from "@/api/case/main/index";
 
 import { toRefs, reactive } from "vue";
 import { TableColumnCtx } from "element-plus";
@@ -788,6 +790,48 @@ function handleAddCategory() {
   });
 }
 
+//打标签的对话框
+const updateStatusFormRef = ref(ElForm);
+const formUpdateStatusData = reactive<CaseBatchVO>({
+  cases: [],
+  statusId: "",
+});
+const dialogUpdateStatus = reactive({
+  title: "批量修改案件状态",
+  visible: false,
+});
+const originalCaseStatusList = ref<OptionVO[]>();
+
+const rulesUpdateStatus = reactive({
+  statusId: [{ required: true, message: "请输入案件状态", trigger: "blur" }],
+});
+
+function openUpdateStatusDialog() {
+  listOriginalStates().then(({ data }) => {
+    originalCaseStatusList.value = data;
+  });
+  dialogUpdateStatus.visible = true;
+}
+
+function closeUpdateStatusDialog() {
+  dialogUpdateStatus.visible = false;
+}
+
+function handleUpdateStatus() {
+  updateStatusFormRef.value.validate((valid: any) => {
+    if (valid) {
+      formUpdateStatusData.cases = items.value.map((item) => {
+        return { id: item.id, state: item.state };
+      });
+      udpateCaseStatus(formUpdateStatusData).then(({ data }) => {
+        ElMessage.success("修改案件状态成功");
+        closeUpdateStatusDialog();
+        handleQuery();
+      });
+    }
+  });
+}
+
 //面板选择对象
 const viewPanel = ref(["默认"]);
 
@@ -1154,11 +1198,19 @@ onMounted(() => {
     <el-card shadow="never" class="table-container">
       <template #header>
         <el-button
-          v-if="viewPanel.some((item) => ['分案', '立案'].includes(item))"
+          v-if="viewPanel.some((item) => ['分案'].includes(item))"
           type="success"
           :disabled="items.length === 0"
           @click="openDispatchDialog()"
           ><i-ep-switch />分案</el-button
+        >
+
+        <el-button
+          v-if="viewPanel.some((item) => ['分案'].includes(item))"
+          type="success"
+          :disabled="items.length === 0"
+          @click="openUpdateStatusDialog()"
+          ><i-ep-switch />改状态</el-button
         >
 
         <el-text style="margin-left: 10px" v-if="items.length > 0">
@@ -1788,6 +1840,44 @@ onMounted(() => {
             min-width="50"
           />
         </el-table>
+      </el-form>
+    </el-dialog>
+    <el-dialog
+      v-hasPerm="['case:admin:dispatch']"
+      v-model="dialogUpdateStatus.visible"
+      :title="dialogUpdateStatus.title"
+      width="600px"
+      @close="closeUpdateStatusDialog"
+    >
+      <el-form
+        :inline="true"
+        ref="updateStatusFormRef"
+        :model="formUpdateStatusData"
+        :rules="rulesUpdateStatus"
+      >
+        <el-form-item label="案件状态" prop="statusId">
+          <el-select
+            v-model="formUpdateStatusData.statusId"
+            filterable
+            fit-input-width
+            placeholder="请选择案件状态"
+            class="!w-[200px]"
+          >
+            <el-option
+              v-for="item in originalCaseStatusList"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id"
+            />
+          </el-select>
+
+          <div style="margin-left: 10px">
+            <el-button type="primary" @click="handleUpdateStatus"
+              >确 定</el-button
+            >
+            <el-button @click="closeUpdateStatusDialog">取 消</el-button>
+          </div>
+        </el-form-item>
       </el-form>
     </el-dialog>
   </div>
