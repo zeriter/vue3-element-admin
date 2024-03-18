@@ -4,11 +4,10 @@
   <div class="app-container">
     <iframe
       width="100%"
-      height="2000"
+      height="800"
       seamless
       frameBorder="0"
-      scrolling="no"
-      src="http://superset.faxinai.cn/superset/dashboard/p/d6rnzvjnep0/"
+      src="http://superset.faxinai.cn/superset/dashboard/p/3r57qmg70KM/"
     >
     </iframe>
   </div>

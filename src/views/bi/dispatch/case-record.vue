@@ -7,8 +7,7 @@
       height="800"
       seamless
       frameBorder="0"
-      scrolling="no"
-      src="http://superset.faxinai.cn/superset/explore/p/z61PzjvPmQ9/?standalone=1&height=400"
+      src="http://superset.faxinai.cn/superset/dashboard/p/gMAN0yrk2QK/"
     >
     </iframe>
   </div>

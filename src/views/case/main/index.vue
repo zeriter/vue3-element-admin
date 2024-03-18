@@ -70,6 +70,8 @@ import { listCases, udpateCaseStatus } from "@/api/case/main/index";
 import { toRefs, reactive } from "vue";
 import { TableColumnCtx } from "element-plus";
 
+import { useStorage } from "@vueuse/core";
+
 defineOptions({
   name: "Case",
   inheritAttrs: false,
@@ -846,7 +848,7 @@ function handleUpdateStatus() {
 }
 
 //面板选择对象
-const viewPanel = ref(["默认"]);
+const viewPanel = useStorage("viewPanel", ["默认"]);
 
 onMounted(() => {
   handleQuery();

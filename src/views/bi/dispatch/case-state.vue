@@ -1,0 +1,14 @@
+<script></script>
+
+<template>
+  <div class="app-container">
+    <iframe
+      width="100%"
+      height="800"
+      seamless
+      frameBorder="0"
+      src="http://superset.faxinai.cn/superset/dashboard/p/QPv78e0N6jW/"
+    >
+    </iframe>
+  </div>
+</template>
