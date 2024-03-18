@@ -252,7 +252,7 @@ watch(dateTimeRange, (newVal) => {
 
 const shortcuts = [
   {
-    text: "今天跟进",
+    text: "今天",
     value: () => {
       const end = new Date();
       const start = new Date();
@@ -260,49 +260,62 @@ const shortcuts = [
     },
   },
   {
-    text: "一周未跟进",
+    text: "1~3天前",
     value: () => {
-      const start = new Date();
       const end = new Date();
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
-      end.setTime(end.getTime() - 3600 * 1000 * 24 * 7);
+      const start = new Date();
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 3);
+      end.setTime(end.getTime() - 3600 * 1000 * 24 * 1);
       return [start, end];
     },
   },
   {
-    text: "一月未跟进",
-    value: () => {
-      const start = new Date();
-      const end = new Date();
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 60);
-      end.setTime(end.getTime() - 3600 * 1000 * 24 * 30);
-      return [start, end];
-    },
-  },
-  {
-    text: "一周内跟进",
+    text: "4~7天前",
     value: () => {
       const end = new Date();
       const start = new Date();
       start.setTime(start.getTime() - 3600 * 1000 * 24 * 7);
+      end.setTime(end.getTime() - 3600 * 1000 * 24 * 4);
       return [start, end];
     },
   },
   {
-    text: "一月内跟进",
+    text: "8~14天前",
+    value: () => {
+      const end = new Date();
+      const start = new Date();
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 14);
+      end.setTime(end.getTime() - 3600 * 1000 * 24 * 8);
+      return [start, end];
+    },
+  },
+  {
+    text: "15~21天前",
+    value: () => {
+      const end = new Date();
+      const start = new Date();
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 21);
+      end.setTime(end.getTime() - 3600 * 1000 * 24 * 15);
+      return [start, end];
+    },
+  },
+  {
+    text: "22~30天前",
     value: () => {
       const end = new Date();
       const start = new Date();
       start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+      end.setTime(end.getTime() - 3600 * 1000 * 24 * 22);
       return [start, end];
     },
   },
   {
-    text: "三月内跟进",
+    text: "大于30天",
     value: () => {
       const end = new Date();
       const start = new Date();
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 365);
+      end.setTime(end.getTime() - 3600 * 1000 * 24 * 30);
       return [start, end];
     },
   },
