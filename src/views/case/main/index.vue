@@ -86,10 +86,11 @@ const isActionHovering = ref<number | undefined>(0);
 
 const dateTimeRange = ref("");
 
-const queryParams = reactive<CasePageQuery>({
+const queryParamsReactive = useStorage("queryParams", {
   pageNum: 1,
   pageSize: 10,
 });
+const queryParams = queryParamsReactive.value;
 
 const labelFormRef = ref(ElForm);
 const allLabels = ref<LlmLabelVO[]>();
