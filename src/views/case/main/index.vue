@@ -1213,26 +1213,42 @@ onMounted(() => {
 
     <el-card shadow="never" class="table-container">
       <template #header>
-        <el-button
-          v-if="viewPanel.some((item) => ['分案'].includes(item))"
-          type="success"
-          :disabled="items.length === 0"
-          @click="openDispatchDialog()"
-          ><i-ep-switch />分案</el-button
-        >
+        <div style="display: flex; justify-content: space-between">
+          <div style="display: flex; align-items: center; float: left">
+            <el-button
+              v-if="viewPanel.some((item) => ['分案'].includes(item))"
+              type="success"
+              :disabled="items.length === 0"
+              @click="openDispatchDialog()"
+              ><i-ep-switch />分案</el-button
+            >
+            <el-button
+              v-if="viewPanel.some((item) => ['分案'].includes(item))"
+              type="success"
+              :disabled="items.length === 0"
+              @click="openUpdateStatusDialog()"
+              ><i-ep-switch />改状态</el-button
+            >
 
-        <el-button
-          v-if="viewPanel.some((item) => ['分案'].includes(item))"
-          type="success"
-          :disabled="items.length === 0"
-          @click="openUpdateStatusDialog()"
-          ><i-ep-switch />改状态</el-button
-        >
+            <el-text style="margin-left: 10px" v-if="items.length > 0">
+              已选中
+              <span style="color: #409eff">{{ items.length }}</span> 案</el-text
+            >
+          </div>
 
-        <el-text style="margin-left: 10px" v-if="items.length > 0">
-          已选中
-          <span style="color: #409eff">{{ items.length }}</span> 案</el-text
-        >
+          <div style="display: flex; align-items: center; float: left">
+            <pagination
+              v-if="total > 0"
+              layout="total, prev, pager, next, sizes"
+              v-model:total="total"
+              small
+              :page-sizes="[10, 50, 100, 200, 500, 1000]"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="handleQuery"
+            />
+          </div>
+        </div>
       </template>
       <el-table
         ref="dataTableRef"
@@ -1584,10 +1600,11 @@ onMounted(() => {
           v-if="!viewPanel.includes('简洁')"
         />
       </el-table>
-
       <pagination
         v-if="total > 0"
+        layout="total, prev, pager, next, sizes"
         v-model:total="total"
+        small
         :page-sizes="[10, 50, 100, 200, 500, 1000]"
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"

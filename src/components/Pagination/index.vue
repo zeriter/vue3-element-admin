@@ -5,6 +5,7 @@
       v-model:page-size="pageSize"
       :background="background"
       :layout="layout"
+      :small="small"
       :page-sizes="pageSizes"
       :total="total"
       @size-change="handleSizeChange"
@@ -22,6 +23,10 @@ const props = defineProps({
     required: true,
     type: Number as PropType<number>,
     default: 0,
+  },
+  small: {
+    type: Boolean,
+    default: false,
   },
   page: {
     type: Number,
