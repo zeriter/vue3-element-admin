@@ -2,6 +2,7 @@
 import {
   Close,
   Plus,
+  Minus,
   Delete,
   Edit,
   DArrowRight,
@@ -86,10 +87,11 @@ const isActionHovering = ref<number | undefined>(0);
 
 const dateTimeRange = ref("");
 
-const queryParamsReactive = useStorage("queryParams", {
+const queryParamsReactiveOrg = reactive<CasePageQuery>({
   pageNum: 1,
   pageSize: 10,
 });
+const queryParamsReactive = useStorage("queryParams", queryParamsReactiveOrg);
 const queryParams = queryParamsReactive.value;
 
 const labelFormRef = ref(ElForm);
@@ -97,7 +99,6 @@ const allLabels = ref<LlmLabelVO[]>();
 const labelKeyList = ref<string[]>();
 const labelValueList = ref<string[]>();
 
-//打标签的对话框
 const formData = reactive<LlmLabelVO>({});
 const dialog = reactive({
   title: "",
@@ -114,8 +115,6 @@ const rules = reactive({
   ],
 });
 
-//分案对话框
-const items = ref<CasePageVO[]>([]);
 const dispatchCaseFormRef = ref(ElForm);
 const dispatchCaseFormData = reactive<CaseDispatchBatchVO>({});
 const dispatchLawyerList = ref<LawyerVO[]>();
@@ -324,6 +323,11 @@ const shortcuts = [
   },
 ];
 
+const dataTableRef = ref(ElForm);
+const items = ref<CasePageVO[]>([]);
+const oppositeSelectionStr = ref<string>();
+const oppositeSelections = ref<OptionVO[]>([]);
+
 const caseList = ref<CasePageVO[]>();
 const clientList = ref<ClientVO[]>();
 const lawyerList = ref<LawyerVO[]>();
@@ -467,7 +471,7 @@ function handleQuery(resetPage = false) {
           }
           loading.value = false;
         });
-
+      oppositeSelections.value = [];
       updateStatistics();
     } else {
       ElMessage.error("搜索结果太多，请至少输入2个字");
@@ -488,6 +492,39 @@ function resetQuery() {
 /** 行checkbox 选中事件 */
 function handleSelectionChange(selection: any) {
   items.value = selection;
+}
+
+function handleOppositeSelection() {
+  const regex = /[,，；、.;| ]+/;
+  if (oppositeSelectionStr.value) {
+    const selectionMap: Map<string, number> = new Map();
+    const selections = oppositeSelectionStr.value.split(regex);
+    for (const tag of selections) {
+      selectionMap.set(tag, 0);
+    }
+
+    for (const item of items.value) {
+      const tag = item.borrowerName;
+      if (tag) {
+        let count = selectionMap.get(tag);
+        if (count !== undefined && count !== null) {
+          dataTableRef.value!.toggleRowSelection(item, false);
+          count = count + 1;
+          selectionMap.set(tag, count);
+        }
+      }
+    }
+
+    for (const [key, value] of selectionMap) {
+      oppositeSelections.value.push({ name: key, count: value });
+    }
+  }
+
+  oppositeSelectionStr.value = "";
+}
+
+function removeOppositeSelection(index: number) {
+  oppositeSelections.value.splice(index, 1);
 }
 
 function handleAreaCodeSelectionChange(selection: any) {
@@ -1214,28 +1251,48 @@ onMounted(() => {
     <el-card shadow="never" class="table-container">
       <template #header>
         <div style="display: flex; justify-content: space-between">
-          <div style="display: flex; align-items: center; float: left">
+          <div
+            style="display: flex; align-items: center; float: left"
+            v-if="viewPanel.some((item) => ['分案'].includes(item))"
+          >
             <el-button
-              v-if="viewPanel.some((item) => ['分案'].includes(item))"
               type="success"
               :disabled="items.length === 0"
               @click="openDispatchDialog()"
               ><i-ep-switch />分案</el-button
             >
             <el-button
-              v-if="viewPanel.some((item) => ['分案'].includes(item))"
               type="success"
               :disabled="items.length === 0"
               @click="openUpdateStatusDialog()"
               ><i-ep-switch />改状态</el-button
             >
 
-            <el-text style="margin-left: 10px" v-if="items.length > 0">
+            <el-text
+              style="margin-left: 10px; white-space: nowrap"
+              v-if="items.length > 0"
+            >
               已选中
               <span style="color: #409eff">{{ items.length }}</span> 案</el-text
             >
+            <div v-if="items.length > 0" style="padding: 5px; overflow: auto">
+              <el-input
+                type="warning"
+                v-model="oppositeSelectionStr"
+                style=" width: 150px; margin-right: 5px;margin-left: 5px"
+                placeholder="反选"
+                @keyup.enter="handleOppositeSelection"
+              />
+              <el-tag
+                closable
+                v-for="(tag, index) in oppositeSelections"
+                :key="index"
+                @close="removeOppositeSelection(index)"
+              >
+                {{ tag.name }} ({{ tag.count }})
+              </el-tag>
+            </div>
           </div>
-
           <div style="display: flex; align-items: center; float: left">
             <pagination
               v-if="total > 0"
@@ -1915,3 +1972,14 @@ onMounted(() => {
     </el-dialog>
   </div>
 </template>
+
+<style>
+.tag {
+  display: inline-block;
+  padding: 5px;
+  margin-right: 5px;
+  margin-bottom: 5px;
+  cursor: pointer;
+  border: 1px solid #ccc;
+}
+</style>
