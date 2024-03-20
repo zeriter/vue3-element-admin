@@ -78,6 +78,7 @@ import { toRefs, reactive } from "vue";
 import { TableColumnCtx } from "element-plus";
 
 import { useStorage } from "@vueuse/core";
+import { vIntersectionObserver } from "@vueuse/components";
 
 defineOptions({
   name: "Case",
@@ -458,18 +459,34 @@ function updateStatistics() {
   });
 }
 
-function loadDocs(item: CasePageVO) {
-  const casePageVO = {
-    id: item.id,
-    sueTpl: item.sueTpl,
-    idCardNumber: item.idCardNumber,
-  };
-  listCaseAttachments(casePageVO).then(({ data }) => {
-    item.caseAttachments = data;
-  });
-  listCaseMaterials(casePageVO).then(({ data }) => {
-    item.caseMaterials = data;
-  });
+function handleMaterialsIntersection(
+  entries: IntersectionObserverEntry[],
+  observer: IntersectionObserver,
+  scope: any
+) {
+  const isIntersecting = entries[0].isIntersecting;
+  if (!isIntersecting) {
+    return;
+  }
+
+  if (caseList.value) {
+    const item = caseList.value[scope.$index];
+    if (item.caseMaterials) {
+      return;
+    }
+
+    const casePageVO = {
+      id: item.id,
+      sueTpl: item.sueTpl,
+      idCardNumber: item.idCardNumber,
+    };
+    listCaseAttachments(casePageVO).then(({ data }) => {
+      item.caseAttachments = data;
+    });
+    listCaseMaterials(casePageVO).then(({ data }) => {
+      item.caseMaterials = data;
+    });
+  }
 }
 
 /** 查询 */
@@ -731,14 +748,17 @@ function updateLabelOptions() {
 }
 
 const eventTypeNameMap: Record<number, string> = {
+  [110]: "联系法院",
+  [120]: "联系被告",
+  [130]: "法院回联",
+  [140]: "被告回联",
+  [150]: "立案平台",
+  [160]: "法院消息",
+  [170]: "邮寄",
+  [180]: "缴费",
+  [190]: "法律文书",
+  [200]: "其他",
   [1]: "主动联系法院",
-  [2]: "法院回联",
-  [3]: "法院短信通知",
-  [4]: "律师平台反馈",
-  [5]: "执行操作",
-  [6]: "系统录入",
-  [7]: "其他",
-  [8]: "广东诉讼服务网反馈",
 };
 
 //打标签的对话框
@@ -975,13 +995,18 @@ onMounted(() => {
             <el-select
               v-model="queryParams.eventTypes"
               clearable
+              multiple
               fit-input-width
               @change="handleQuery"
               placeholder="全部"
-              class="!w-[200px]"
+              class="!w-[120px]"
             >
-              <el-option :key="`人工录入`" label="人工录入" value="1,2,3,5,7" />
-              <el-option :key="`系统录入`" label="系统录入" value="4,6,8" />
+              <el-option
+                v-for="value in Object.entries(eventTypeNameMap)"
+                :key="value[0]"
+                :label="value[1]"
+                :value="value[0]"
+              />
             </el-select>
           </el-form-item>
         </div>
@@ -1066,8 +1091,10 @@ onMounted(() => {
               <el-option
                 v-for="item in sueTplList"
                 :key="item.id"
-                :label="`${item.name}（${item.count}案）`"
-                :value="item.id"
+                :label="`${item.name ? item.name : '未设置'}（${
+                  item.count
+                }案）`"
+                :value="item.id ? item.id : -1"
               />
             </el-select>
           </el-form-item>
@@ -1303,7 +1330,7 @@ onMounted(() => {
             >
             <div
               v-if="items.length > 0"
-              style=" display: inline;padding: 5px; overflow: auto"
+              style="display: inline; padding: 5px; overflow: auto"
             >
               <el-input
                 type="warning"
@@ -1453,7 +1480,7 @@ onMounted(() => {
               style="max-height: 200px; overflow: auto"
               align="left"
             >
-              <el-timeline>
+              <el-timeline :item-spacing="5">
                 <el-timeline-item
                   v-for="item in scope.row.followRecords"
                   :key="item.id"
@@ -1665,10 +1692,15 @@ onMounted(() => {
           prop="caseMaterials"
           min-width="200"
           align="center"
-          v-if="false"
         >
           <template #default="scope">
-            <div style="max-height: 200px; overflow: scroll" align="left">
+            <div
+              style="max-height: 200px; overflow: scroll"
+              align="left"
+              v-intersection-observer="
+                (item, entry) => handleMaterialsIntersection(item, entry, scope)
+              "
+            >
               <div v-if="scope.row.caseMaterials">
                 <div
                   style="display: block"
@@ -1684,75 +1716,77 @@ onMounted(() => {
                     >{{ material.filename }}</el-link
                   >
                 </div>
-              </div>
-              <div
-                style="margin-top: 10px"
-                v-if="scope.row.caseMaterials && !viewPanel.includes('简洁')"
-              >
                 <div
-                  style="display: block"
-                  v-for="material in scope.row.caseMaterials.identityDocs"
-                  :key="material.id"
+                  style="margin-top: 10px"
+                  v-if="scope.row.caseMaterials && !viewPanel.includes('简洁')"
                 >
-                  <el-link
-                    style="white-space: nowrap"
-                    :icon="Document"
-                    type="primary"
-                    target="_blank"
-                    :href="material.fullpath"
-                    >{{ material.filename }}</el-link
+                  <div
+                    style="display: block"
+                    v-for="material in scope.row.caseMaterials.identityDocs"
+                    :key="material.id"
                   >
+                    <el-link
+                      style="white-space: nowrap"
+                      :icon="Document"
+                      type="primary"
+                      target="_blank"
+                      :href="material.fullpath"
+                      >{{ material.filename }}</el-link
+                    >
+                  </div>
+                </div>
+                <div
+                  style="margin-top: 10px"
+                  v-if="scope.row.caseMaterials && !viewPanel.includes('简洁')"
+                >
+                  <div
+                    style="display: block"
+                    v-for="material in scope.row.caseMaterials.evidenceDocs"
+                    :key="material.id"
+                  >
+                    <el-link
+                      style="white-space: nowrap"
+                      :icon="Document"
+                      type="primary"
+                      target="_blank"
+                      :href="material.fullpath"
+                      >{{ material.filename }}</el-link
+                    >
+                  </div>
+                </div>
+                <div
+                  style="margin-top: 10px"
+                  v-if="scope.row.caseMaterials && !viewPanel.includes('简洁')"
+                >
+                  <div
+                    style="display: block"
+                    v-for="material in scope.row.caseMaterials.otherDocs"
+                    :key="material.id"
+                  >
+                    <el-link
+                      style="white-space: nowrap"
+                      :icon="Document"
+                      type="primary"
+                      target="_blank"
+                      :href="material.fullpath"
+                      >{{ material.filename }}</el-link
+                    >
+                  </div>
                 </div>
               </div>
-              <div
-                style="margin-top: 10px"
-                v-if="scope.row.caseMaterials && !viewPanel.includes('简洁')"
-              >
-                <div
-                  style="display: block"
-                  v-for="material in scope.row.caseMaterials.evidenceDocs"
-                  :key="material.id"
-                >
-                  <el-link
-                    style="white-space: nowrap"
-                    :icon="Document"
-                    type="primary"
-                    target="_blank"
-                    :href="material.fullpath"
-                    >{{ material.filename }}</el-link
-                  >
-                </div>
-              </div>
-              <div
-                style="margin-top: 10px"
-                v-if="scope.row.caseMaterials && !viewPanel.includes('简洁')"
-              >
-                <div
-                  style="display: block"
-                  v-for="material in scope.row.caseMaterials.otherDocs"
-                  :key="material.id"
-                >
-                  <el-link
-                    style="white-space: nowrap"
-                    :icon="Document"
-                    type="primary"
-                    target="_blank"
-                    :href="material.fullpath"
-                    >{{ material.filename }}</el-link
-                  >
-                </div>
-              </div>
+              <div v-else>加载中...</div>
             </div>
           </template>
         </el-table-column>
         <el-table-column
           label="案件附件"
+          align="center"
           prop="caseAttachments"
           min-width="200"
-          v-if="false"
+          v-if="!viewPanel.includes('简洁')"
         >
           <template #default="scope">
-            <div style="max-height: 200px; overflow: scroll">
+            <div style="max-height: 200px; overflow: scroll" align="left">
               <div
                 style="display: block"
                 v-for="material in scope.row.caseAttachments"
