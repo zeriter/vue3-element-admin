@@ -1716,10 +1716,12 @@ onMounted(() => {
                     >{{ material.filename }}</el-link
                   >
                 </div>
+
                 <div
                   style="margin-top: 10px"
                   v-if="scope.row.caseMaterials && !viewPanel.includes('简洁')"
                 >
+                  <el-divider style="margin: 5px" />
                   <div
                     style="display: block"
                     v-for="material in scope.row.caseMaterials.identityDocs"
@@ -1735,10 +1737,12 @@ onMounted(() => {
                     >
                   </div>
                 </div>
+
                 <div
                   style="margin-top: 10px"
                   v-if="scope.row.caseMaterials && !viewPanel.includes('简洁')"
                 >
+                  <el-divider style="margin: 5px" />
                   <div
                     style="display: block"
                     v-for="material in scope.row.caseMaterials.evidenceDocs"
@@ -1754,10 +1758,12 @@ onMounted(() => {
                     >
                   </div>
                 </div>
+
                 <div
                   style="margin-top: 10px"
                   v-if="scope.row.caseMaterials && !viewPanel.includes('简洁')"
                 >
+                  <el-divider style="margin: 5px" />
                   <div
                     style="display: block"
                     v-for="material in scope.row.caseMaterials.otherDocs"
