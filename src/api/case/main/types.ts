@@ -49,6 +49,8 @@ export interface CasePageVO {
   lastFollowTime?: Date | undefined;
   followRecords?: any;
   effectiveActions?: any;
+  caseMaterials?: any;
+  caseAttachments?: any;
   labels?: any;
   todoNotes?: string;
   mailRequirements?: string;
@@ -71,4 +73,18 @@ export interface CasePageVO {
 export interface CaseBatchVO {
   cases?: CasePageVO[];
   statusId?: string;
+}
+
+export interface MaterialVO {
+  id: number;
+  fullpath: string;
+  filename: string;
+  createTime?: string;
+}
+
+export interface CaseMaterialVO {
+  complaintDocs: MaterialVO[];
+  identityDocs: MaterialVO[];
+  evidenceDocs: MaterialVO[];
+  otherDocs: MaterialVO[];
 }

@@ -1,6 +1,13 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
-import { CasePageResult, CasePageQuery, CaseBatchVO } from "./types";
+import {
+  CasePageResult,
+  CasePageQuery,
+  CaseBatchVO,
+  MaterialVO,
+  CaseMaterialVO,
+  CasePageVO,
+} from "./types";
 import qs from "qs";
 
 const root_path = "/api/v1/case/main/";
@@ -29,5 +36,34 @@ export function udpateCaseStatus(
     url: root_path + "updateCaseStatus",
     method: "post",
     data: caseBatchVO,
+  });
+}
+
+/**
+ * 获取所有案件材料
+ *
+ * @param pageQuery
+ */
+export function listCaseMaterials(
+  casePageVO?: CasePageVO
+): AxiosPromise<CaseMaterialVO[]> {
+  return request({
+    url: root_path + "listCaseMaterials",
+    method: "get",
+    params: casePageVO,
+  });
+}
+
+/**
+ * 获取所有上传的附件材料
+ *
+ */
+export function listCaseAttachments(
+  casePageVO?: CasePageVO
+): AxiosPromise<MaterialVO[]> {
+  return request({
+    url: root_path + "listCaseAttachments",
+    method: "get",
+    params: casePageVO,
   });
 }

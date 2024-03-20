@@ -7,6 +7,7 @@ import {
   Edit,
   DArrowRight,
   Warning,
+  Document,
 } from "@element-plus/icons-vue";
 
 import { AreaCode } from "@/api/call-center/route/types";
@@ -66,7 +67,12 @@ import {
   CasePageResult,
   CaseBatchVO,
 } from "@/api/case/main/types";
-import { listCases, udpateCaseStatus } from "@/api/case/main/index";
+import {
+  listCases,
+  udpateCaseStatus,
+  listCaseMaterials,
+  listCaseAttachments,
+} from "@/api/case/main/index";
 
 import { toRefs, reactive } from "vue";
 import { TableColumnCtx } from "element-plus";
@@ -449,6 +455,20 @@ function updateStatistics() {
   copiedQueryParams.platformStates = undefined;
   listPlatformStates(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.platformStates, platformStateList);
+  });
+}
+
+function loadDocs(item: CasePageVO) {
+  const casePageVO = {
+    id: item.id,
+    sueTpl: item.sueTpl,
+    idCardNumber: item.idCardNumber,
+  };
+  listCaseAttachments(casePageVO).then(({ data }) => {
+    item.caseAttachments = data;
+  });
+  listCaseMaterials(casePageVO).then(({ data }) => {
+    item.caseMaterials = data;
   });
 }
 
@@ -1250,9 +1270,15 @@ onMounted(() => {
 
     <el-card shadow="never" class="table-container">
       <template #header>
-        <div style="display: flex; justify-content: space-between">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+          "
+        >
           <div
-            style="display: flex; align-items: center; float: left"
+            style="flex-grow: 1"
             v-if="viewPanel.some((item) => ['分案'].includes(item))"
           >
             <el-button
@@ -1275,11 +1301,14 @@ onMounted(() => {
               已选中
               <span style="color: #409eff">{{ items.length }}</span> 案</el-text
             >
-            <div v-if="items.length > 0" style="padding: 5px; overflow: auto">
+            <div
+              v-if="items.length > 0"
+              style=" display: inline;padding: 5px; overflow: auto"
+            >
               <el-input
                 type="warning"
                 v-model="oppositeSelectionStr"
-                style=" width: 150px; margin-right: 5px;margin-left: 5px"
+                style="width: 150px; margin-right: 5px; margin-left: 5px"
                 placeholder="反选"
                 @keyup.enter="handleOppositeSelection"
               />
@@ -1293,8 +1322,9 @@ onMounted(() => {
               </el-tag>
             </div>
           </div>
-          <div style="display: flex; align-items: center; float: left">
+          <div style="flex-grow: 1">
             <pagination
+              style="float: right"
               v-if="total > 0"
               layout="total, prev, pager, next, sizes"
               v-model:total="total"
@@ -1630,6 +1660,116 @@ onMounted(() => {
           min-width="100"
           v-if="viewPanel.includes('立案')"
         />
+        <el-table-column
+          label="证据材料"
+          prop="caseMaterials"
+          min-width="200"
+          align="center"
+          v-if="false"
+        >
+          <template #default="scope">
+            <div style="max-height: 200px; overflow: scroll" align="left">
+              <div v-if="scope.row.caseMaterials">
+                <div
+                  style="display: block"
+                  v-for="material in scope.row.caseMaterials.complaintDocs"
+                  :key="material.id"
+                >
+                  <el-link
+                    style="white-space: nowrap"
+                    :icon="Document"
+                    type="primary"
+                    target="_blank"
+                    :href="material.fullpath"
+                    >{{ material.filename }}</el-link
+                  >
+                </div>
+              </div>
+              <div
+                style="margin-top: 10px"
+                v-if="scope.row.caseMaterials && !viewPanel.includes('简洁')"
+              >
+                <div
+                  style="display: block"
+                  v-for="material in scope.row.caseMaterials.identityDocs"
+                  :key="material.id"
+                >
+                  <el-link
+                    style="white-space: nowrap"
+                    :icon="Document"
+                    type="primary"
+                    target="_blank"
+                    :href="material.fullpath"
+                    >{{ material.filename }}</el-link
+                  >
+                </div>
+              </div>
+              <div
+                style="margin-top: 10px"
+                v-if="scope.row.caseMaterials && !viewPanel.includes('简洁')"
+              >
+                <div
+                  style="display: block"
+                  v-for="material in scope.row.caseMaterials.evidenceDocs"
+                  :key="material.id"
+                >
+                  <el-link
+                    style="white-space: nowrap"
+                    :icon="Document"
+                    type="primary"
+                    target="_blank"
+                    :href="material.fullpath"
+                    >{{ material.filename }}</el-link
+                  >
+                </div>
+              </div>
+              <div
+                style="margin-top: 10px"
+                v-if="scope.row.caseMaterials && !viewPanel.includes('简洁')"
+              >
+                <div
+                  style="display: block"
+                  v-for="material in scope.row.caseMaterials.otherDocs"
+                  :key="material.id"
+                >
+                  <el-link
+                    style="white-space: nowrap"
+                    :icon="Document"
+                    type="primary"
+                    target="_blank"
+                    :href="material.fullpath"
+                    >{{ material.filename }}</el-link
+                  >
+                </div>
+              </div>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="案件附件"
+          prop="caseAttachments"
+          min-width="200"
+          v-if="false"
+        >
+          <template #default="scope">
+            <div style="max-height: 200px; overflow: scroll">
+              <div
+                style="display: block"
+                v-for="material in scope.row.caseAttachments"
+                :key="material.id"
+              >
+                <el-link
+                  style="white-space: nowrap"
+                  :icon="Document"
+                  type="primary"
+                  target="_blank"
+                  :href="material.fullpath"
+                  >{{ material.filename }}</el-link
+                >
+              </div>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column
           label="本息总和"
           align="center"
