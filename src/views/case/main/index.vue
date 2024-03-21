@@ -78,7 +78,7 @@ import { toRefs, reactive } from "vue";
 import { TableColumnCtx } from "element-plus";
 
 import { useStorage } from "@vueuse/core";
-import { vIntersectionObserver } from "@vueuse/components";
+import { vElementVisibility } from "@vueuse/components";
 
 defineOptions({
   name: "Case",
@@ -459,13 +459,24 @@ function updateStatistics() {
   });
 }
 
-function handleMaterialsIntersection(
-  entries: IntersectionObserverEntry[],
-  observer: IntersectionObserver,
-  scope: any
-) {
-  const isIntersecting = entries[0].isIntersecting;
-  if (!isIntersecting) {
+function loadDocs(item: CasePageVO) {
+  item.caseAttachments = [];
+  item.caseMaterials = [];
+  const casePageVO = {
+    id: item.id,
+    sueTpl: item.sueTpl,
+    idCardNumber: item.idCardNumber,
+  };
+  listCaseMaterials(casePageVO).then(({ data }) => {
+    item.caseMaterials = data;
+  });
+  listCaseAttachments(casePageVO).then(({ data }) => {
+    item.caseAttachments = data;
+  });
+}
+
+function handleMaterialsVisibility(state: boolean, scope: any) {
+  if (!state) {
     return;
   }
 
@@ -474,18 +485,7 @@ function handleMaterialsIntersection(
     if (item.caseMaterials) {
       return;
     }
-
-    const casePageVO = {
-      id: item.id,
-      sueTpl: item.sueTpl,
-      idCardNumber: item.idCardNumber,
-    };
-    listCaseAttachments(casePageVO).then(({ data }) => {
-      item.caseAttachments = data;
-    });
-    listCaseMaterials(casePageVO).then(({ data }) => {
-      item.caseMaterials = data;
-    });
+    loadDocs(item);
   }
 }
 
@@ -501,6 +501,13 @@ function handleQuery(resetPage = false) {
         .then(({ data }) => {
           caseList.value = data.list;
           total.value = data.total;
+
+          for (let i = 0; i < 5; i++) {
+            if (i >= caseList.value.length) {
+              break;
+            }
+            loadDocs(caseList.value[i]);
+          }
         })
         .finally(() => {
           if (typeof resetPage === "boolean" && resetPage === true) {
@@ -776,6 +783,10 @@ function openAddEffectiveActionDialog(
   row: any,
   followRecordVO?: FollowRecordVO
 ) {
+  if (!viewPanel.value.includes("标注")) {
+    return;
+  }
+
   reloadEffectiveActionRemarks();
 
   rowOperating = row;
@@ -1288,9 +1299,11 @@ onMounted(() => {
             @change="handleQuery(true)"
           />
         </el-form-item>
-
         <el-form-item>
-          <el-button @click="resetQuery"><i-ep-refresh />重置</el-button>
+          <el-button @click="handleQuery(false)"
+            ><i-ep-refresh />刷新</el-button
+          >
+          <el-button @click="resetQuery"><i-ep-close />重置</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -1697,8 +1710,8 @@ onMounted(() => {
             <div
               style="max-height: 200px; overflow: scroll"
               align="left"
-              v-intersection-observer="
-                (item, entry) => handleMaterialsIntersection(item, entry, scope)
+              v-element-visibility="
+                (state) => handleMaterialsVisibility(state, scope)
               "
             >
               <div v-if="scope.row.caseMaterials">
