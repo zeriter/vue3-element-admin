@@ -9,6 +9,7 @@ import {
   CasePageVO,
 } from "./types";
 import qs from "qs";
+import { PivotRecord } from "./types";
 
 const root_path = "/api/v1/case/main/";
 /**

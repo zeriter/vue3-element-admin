@@ -88,3 +88,8 @@ export interface CaseMaterialVO {
   evidenceDocs: MaterialVO[];
   otherDocs: MaterialVO[];
 }
+
+export interface PivotRecord {
+  rowData: any;
+  colData: any;
+}
