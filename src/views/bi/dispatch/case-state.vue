@@ -3,8 +3,9 @@ import {
   listAllCasesForStatistics,
   listAllCasesPivotForStatistics,
 } from "@/api/bi/case/index";
+import * as XLSX from "xlsx";
 
-import { PivotRecord } from "@/api/bi/case/types";
+import { PivotResult, PivotConfig } from "@/api/bi/case/types";
 
 defineOptions({
   name: "Role",
@@ -12,60 +13,75 @@ defineOptions({
 });
 
 const loading = ref(false);
-const pivotRecordRowCols = ref<string[]>([]);
-const pivotRecordColCols = ref<string[]>([]);
-const pivotRecordList = ref<PivotRecord[]>();
+const pivotResult = ref<PivotResult>({
+  rows: [],
+  cols: [],
+  data: [],
+});
 
 function updateRowsAndCols() {
-  const keysSet = new Set<string>();
-  pivotRecordList.value?.forEach((element) => {
-    const keys = Object.keys(element.rowData);
-    keys.forEach((key) => {
-      keysSet.add(key);
+  const rows = pivotResult.value?.rows;
+  if (rows) {
+    pivotResult.value?.data?.forEach((element) => {
+      let sum = 0;
+      for (const key in element) {
+        if (!rows.includes(key)) {
+          sum = sum + element[key];
+        }
+      }
+      element["案件量"] = sum;
     });
+  }
+}
+
+function handleSortChange({ prop, order }: { prop: string; order: any }) {
+  if (order == null) {
+    prop = "案件量";
+    order = "descending";
+  }
+
+  pivotResult.value?.data?.sort((a, b) => {
+    let aValue = a.hasOwnProperty(prop) ? a[prop] : 0;
+    let bValue = b.hasOwnProperty(prop) ? b[prop] : 0;
+
+    if (order === "ascending") {
+      return aValue < bValue ? -1 : 1;
+    } else {
+      return aValue > bValue ? -1 : 1;
+    }
   });
-  pivotRecordRowCols.value = Array.from(keysSet);
-  keysSet.clear();
-
-  const colSum: { [key: string]: number } = {};
-  pivotRecordList.value?.forEach((element) => {
-    const keys = Object.keys(element.colData);
-    keys.forEach((key) => {
-      keysSet.add(key);
-    });
-
-    element.colData["案件量"] = Array.from(
-      Object.values(element.colData)
-    ).reduce(
-      (accumulator: any, currentValue: any) => accumulator + currentValue,
-      0
-    );
-
-    Object.keys(element.colData).forEach((key) => {
-      colSum[key] = (colSum[key] || 0) + element.colData[key];
-    });
-  });
-  pivotRecordColCols.value = Array.from(keysSet);
-
-  const firstRow = pivotRecordRowCols.value[0];
-  const pivotRecord: PivotRecord = {};
-  pivotRecord.rowData = { [firstRow]: "总计" };
-  pivotRecord.colData = colSum;
-  pivotRecordList.value?.push(pivotRecord);
 }
 
 /** 查询 */
 function handleQuery() {
   loading.value = true;
-  listAllCasesPivotForStatistics()
+  const pivotConfig: PivotConfig = {
+    rowFields: ["案件状态ID", "案件状态"],
+    columnFields: ["案源方"],
+    aggregateField: "案件ID",
+    funcName: "count",
+  };
+  listAllCasesPivotForStatistics(pivotConfig)
     .then(({ data }) => {
-      pivotRecordList.value = data;
+      pivotResult.value = data;
+      pivotResult.value.data?.forEach((element) => {
+        element.案件状态ID = parseInt(element.案件状态ID);
+      });
       updateRowsAndCols();
     })
     .finally(() => {
       loading.value = false;
     });
 }
+
+const downloadExcel = () => {
+  if (pivotResult.value?.data) {
+    const ws = XLSX.utils.json_to_sheet(pivotResult.value.data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+    XLSX.writeFile(wb, "data.xlsx");
+  }
+};
 
 onMounted(() => {
   handleQuery();
@@ -80,6 +96,9 @@ onMounted(() => {
           <el-button type="primary" @click="handleQuery"
             ><i-ep-search />刷新</el-button
           >
+          <el-button type="primary" @click="downloadExcel"
+            ><i-ep-download />下载</el-button
+          >
         </el-form-item>
       </el-form>
     </div>
@@ -87,44 +106,54 @@ onMounted(() => {
     <el-card shadow="never" class="table-container">
       <el-table
         v-loading="loading"
-        :data="pivotRecordList"
+        :data="pivotResult.data"
         highlight-current-row
         border
         stripe
+        show-summary
         :default-sort="{ prop: '案件量', order: 'descending' }"
+        @sort-change="handleSortChange"
       >
         <el-table-column
           align="center"
-          v-for="key in pivotRecordRowCols"
+          v-for="key in pivotResult.rows?.filter(
+            (item) => item != '案件状态ID'
+          )"
           :key="key"
+          prop="案件状态ID"
           :label="key"
+          sortable
           min-width="150"
         >
           <template #default="scope">
             <span style="font-weight: bold">{{
-              scope.row.rowData[key] == "null" ? "无" : scope.row.rowData[key]
+              scope.row[key] == "null" ? "无" : scope.row[key]
             }}</span>
           </template>
         </el-table-column>
         <el-table-column
           align="center"
-          v-for="key in pivotRecordColCols"
+          v-for="key in pivotResult.cols"
           :key="key"
+          :prop="key"
           :label="key"
+          sortable
           min-width="150"
         >
           <template #default="scope">
-            <span>{{ scope.row.colData[key] }}</span>
+            <span>{{ scope.row[key] }}</span>
           </template>
         </el-table-column>
         <el-table-column
           align="center"
           key="案件量"
+          prop="案件量"
           label="案件量"
+          sortable
           min-width="150"
         >
           <template #default="scope">
-            <span>{{ scope.row.colData["案件量"] }}</span>
+            <span>{{ scope.row["案件量"] }}</span>
           </template>
         </el-table-column>
       </el-table>
