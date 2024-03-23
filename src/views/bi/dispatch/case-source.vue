@@ -43,6 +43,9 @@ function handleSortChange({ prop, order }: { prop: string; order: any }) {
     let aValue = a.hasOwnProperty(prop) ? a[prop] : 0;
     let bValue = b.hasOwnProperty(prop) ? b[prop] : 0;
 
+    if (aValue === bValue) {
+      return 0;
+    }
     if (order === "ascending") {
       return aValue < bValue ? -1 : 1;
     } else {
@@ -116,7 +119,7 @@ onMounted(() => {
           :key="key"
           :prop="key"
           :label="key"
-          sortable
+          sortable="custom"
           min-width="150"
         >
           <template #default="scope">
@@ -131,7 +134,7 @@ onMounted(() => {
           :key="key"
           :prop="key"
           :label="key"
-          sortable
+          sortable="custom"
           min-width="150"
         >
           <template #default="scope">

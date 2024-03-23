@@ -137,7 +137,7 @@ onMounted(() => {
           :key="key"
           :prop="key"
           :label="key"
-          sortable
+          sortable="custom"
           min-width="150"
         >
           <template #default="scope">
@@ -149,7 +149,7 @@ onMounted(() => {
           key="案件量"
           prop="案件量"
           label="案件量"
-          sortable
+          sortable="custom"
           min-width="150"
         >
           <template #default="scope">
