@@ -491,6 +491,13 @@ function handleMaterialsVisibility(state: boolean, scope: any) {
 
 /** 查询 */
 function handleQuery(resetPage = false) {
+  if (!queryParams.sortProp) {
+    if (viewPanel.value.includes("标注")) {
+      queryParams.sortProp = "id";
+    } else {
+      queryParams.sortProp = "lastFollowTime";
+    }
+  }
   queryFormRef.value.validate((valid: any) => {
     if (valid) {
       loading.value = true;
@@ -521,6 +528,12 @@ function handleQuery(resetPage = false) {
       ElMessage.error("搜索结果太多，请至少输入2个字");
     }
   });
+}
+
+function handleSortChangeCustom({ prop, order }: { prop: string; order: any }) {
+  queryParams.sortProp = prop;
+  queryParams.sortOrder = order;
+  handleQuery(false);
 }
 
 /** 重置查询 */
@@ -1385,6 +1398,7 @@ onMounted(() => {
         max-height="800"
         border
         @selection-change="handleSelectionChange"
+        @sort-change="handleSortChangeCustom"
       >
         <el-table-column
           v-if="viewPanel.some((item) => ['分案', '立案'].includes(item))"
@@ -1403,8 +1417,9 @@ onMounted(() => {
           label="案件ID"
           align="center"
           prop="id"
-          min-width="70"
+          min-width="100"
           fixed="left"
+          sortable="custom"
           v-if="!viewPanel.includes('简洁')"
         />
         <el-table-column
@@ -1413,6 +1428,7 @@ onMounted(() => {
           prop="lawyer"
           width="80"
           fixed="left"
+          sortable="custom"
         />
         <el-table-column
           label="案源方"
@@ -1456,6 +1472,8 @@ onMounted(() => {
           align="center"
           min-width="150"
           fixed="left"
+          prop="courtShortName"
+          sortable="custom"
         >
           <template #default="scope">
             <div>
@@ -1847,6 +1865,7 @@ onMounted(() => {
           align="center"
           prop="lastFollowTime"
           min-width="170"
+          sortable="custom"
           v-if="!viewPanel.includes('简洁')"
         />
       </el-table>

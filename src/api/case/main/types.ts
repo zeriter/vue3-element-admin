@@ -18,6 +18,9 @@ export interface CasePageQuery extends PageQuery {
   labelValues?: string[];
   provinces?: string[];
   areaCodes?: string[];
+
+  sortProp?: string;
+  sortOrder?: string;
 }
 
 export type CasePageResult = PageResult<CasePageVO[]>;
@@ -47,6 +50,7 @@ export interface CasePageVO {
   platformState?: string;
   caseNumbersInfo?: string;
   lastFollowTime?: Date | undefined;
+  lastManuallyFollowTime?: Date | undefined;
   followRecords?: any;
   effectiveActions?: any;
   caseMaterials?: any;
