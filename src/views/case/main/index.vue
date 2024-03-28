@@ -2242,4 +2242,14 @@ onMounted(() => {
   cursor: pointer;
   border: 1px solid #ccc;
 }
+
+.el-timeline-item {
+  position: relative;
+  padding-bottom: 0;
+}
+
+.el-timeline-item__timestamp.is-top {
+  padding-top: 2px;
+  margin-bottom: 0;
+}
 </style>
