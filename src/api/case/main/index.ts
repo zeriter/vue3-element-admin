@@ -7,9 +7,9 @@ import {
   MaterialVO,
   CaseMaterialVO,
   CasePageVO,
+  RpaCaseVO,
 } from "./types";
 import qs from "qs";
-import { PivotRecord } from "./types";
 
 const root_path = "/api/v1/case/main/";
 /**
@@ -66,5 +66,13 @@ export function listCaseAttachments(
     url: root_path + "listCaseAttachments",
     method: "get",
     params: casePageVO,
+  });
+}
+
+export function submitCase(rpaCaseVO?: RpaCaseVO): AxiosPromise<number> {
+  return request({
+    url: root_path + "submitCase",
+    method: "post",
+    data: rpaCaseVO,
   });
 }

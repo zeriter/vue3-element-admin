@@ -47,6 +47,7 @@ export interface CasePageVO {
   county?: string;
   state?: string;
   submitState?: string;
+  rpaCaseId?: number;
   platformState?: string;
   caseNumbersInfo?: string;
   lastFollowTime?: Date | undefined;
@@ -93,7 +94,7 @@ export interface CaseMaterialVO {
   otherDocs: MaterialVO[];
 }
 
-export interface PivotRecord {
-  rowData: any;
-  colData: any;
+export interface RpaCaseVO {
+  caseIds?: (number | undefined)[];
+  directly?: boolean;
 }

@@ -66,12 +66,14 @@ import {
   CasePageVO,
   CasePageResult,
   CaseBatchVO,
+  RpaCaseVO,
 } from "@/api/case/main/types";
 import {
   listCases,
   udpateCaseStatus,
   listCaseMaterials,
   listCaseAttachments,
+  submitCase,
 } from "@/api/case/main/index";
 
 import { toRefs, reactive } from "vue";
@@ -949,6 +951,29 @@ function handleUpdateStatus() {
   });
 }
 
+function openSubmitDialog(directly: boolean) {
+  if (items.value?.length == 0) {
+    return;
+  }
+
+  ElMessageBox.confirm("确认提交案件?", "警告", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
+  }).then(() => {
+    const rpaCaseVO: RpaCaseVO = {};
+    rpaCaseVO.caseIds = items.value.map((item) => item.rpaCaseId);
+    rpaCaseVO.directly = directly;
+    const case_count = rpaCaseVO.caseIds.length;
+    submitCase(rpaCaseVO).then(({ data }) => {
+      ElMessage.success(
+        data.toString() + "/" + case_count.toString() + "案提交成功"
+      );
+      handleQuery(false);
+    });
+  });
+}
+
 //面板选择对象
 const viewPanel = useStorage("viewPanel", ["默认"]);
 
@@ -1331,21 +1356,43 @@ onMounted(() => {
           "
         >
           <div
-            style="flex-grow: 1"
-            v-if="viewPanel.some((item) => ['分案'].includes(item))"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+            "
           >
-            <el-button
-              type="success"
-              :disabled="items.length === 0"
-              @click="openDispatchDialog()"
-              ><i-ep-switch />分案</el-button
+            <div
+              v-if="viewPanel.some((item) => ['分案'].includes(item))"
+              style="margin-right: 25px"
             >
-            <el-button
-              type="success"
-              :disabled="items.length === 0"
-              @click="openUpdateStatusDialog()"
-              ><i-ep-switch />改状态</el-button
-            >
+              <el-button
+                type="success"
+                :disabled="items.length === 0"
+                @click="openDispatchDialog()"
+                ><i-ep-switch />分案</el-button
+              >
+              <el-button
+                type="success"
+                :disabled="items.length === 0"
+                @click="openUpdateStatusDialog()"
+                ><i-ep-switch />改状态</el-button
+              >
+            </div>
+            <div v-if="viewPanel.some((item) => ['立案'].includes(item))">
+              <el-button
+                type="warning"
+                :disabled="items.length === 0"
+                @click="openSubmitDialog(true)"
+                ><i-ep-switch />直接提交</el-button
+              >
+              <el-button
+                type="warning"
+                :disabled="items.length === 0"
+                @click="openSubmitDialog(false)"
+                ><i-ep-switch />预览提交</el-button
+              >
+            </div>
 
             <el-text
               style="margin-left: 10px; white-space: nowrap"
@@ -1420,7 +1467,7 @@ onMounted(() => {
           min-width="100"
           fixed="left"
           sortable="custom"
-          v-if="!viewPanel.includes('简洁')"
+          v-if="viewPanel.includes('立案')"
         />
         <el-table-column
           label="律师"
@@ -1429,6 +1476,7 @@ onMounted(() => {
           width="80"
           fixed="left"
           sortable="custom"
+          v-if="viewPanel.includes('标注')"
         />
         <el-table-column
           label="案源方"
@@ -1436,7 +1484,7 @@ onMounted(() => {
           prop="client"
           min-width="80"
           fixed="left"
-          v-if="!viewPanel.includes('标注')"
+          v-if="viewPanel.includes('立案')"
         />
         <el-table-column
           label="被告"
@@ -1493,7 +1541,7 @@ onMounted(() => {
           v-if="!viewPanel.includes('简洁') || viewPanel.includes('标注')"
           label="办案日志"
           align="center"
-          width="400"
+          min-width="600"
         >
           <template #header>
             <span>办案日志</span>

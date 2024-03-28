@@ -34,3 +34,11 @@ export function listAllCasesPivotForStatistics(
     },
   });
 }
+
+export function getQuickBiShareUrl(pageId: string): AxiosPromise<PivotResult> {
+  return request({
+    url: root_path + "getQuickBiShareUrl",
+    method: "get",
+    params: { pageId: pageId },
+  });
+}
