@@ -996,6 +996,11 @@ onMounted(() => {
         >
           <el-checkbox-button :key="`默认`" label="默认" />
           <el-checkbox-button
+            v-hasPerm="['case:admin:submit:*']"
+            :key="`巡案`"
+            label="巡案"
+          />
+          <el-checkbox-button
             v-hasPerm="['case:admin:dispatch:*']"
             :key="`分案`"
             label="分案"
@@ -1494,10 +1499,9 @@ onMounted(() => {
         >
           <template #default="scope">
             <div>
-              <span
-                style="margin-left: 10px; font-size: 16px; font-weight: bold"
-                >{{ scope.row.borrowerName }}</span
-              >
+              <span style="margin-left: 10px; font-weight: bold">{{
+                scope.row.borrowerName
+              }}</span>
               <span v-if="!viewPanel.includes('简洁')">
                 <span style="margin-left: 10px">{{ scope.row.sex }}</span>
                 <span style="margin-left: 10px"
@@ -1525,10 +1529,9 @@ onMounted(() => {
         >
           <template #default="scope">
             <div>
-              <span
-                style="margin-left: 10px; font-size: 16px; font-weight: bold"
-                >{{ scope.row.courtShortName }}</span
-              >
+              <span style="margin-left: 10px; font-weight: bold">{{
+                scope.row.courtShortName
+              }}</span>
             </div>
             <div v-if="!viewPanel.includes('简洁')">
               <span style="margin-left: 10px; font-size: 14px">
@@ -1563,13 +1566,7 @@ onMounted(() => {
                 <el-timeline-item
                   v-for="item in scope.row.followRecords"
                   :key="item.id"
-                  :timestamp="
-                    item.createTime +
-                    ' ' +
-                    eventTypeNameMap[item.eventType] +
-                    ' ' +
-                    (item.createUserName ? item.createUserName : '')
-                  "
+                  :timestamp="item.createTime"
                   placement="top"
                   @mouseenter="isLogHovering = item.id"
                   @mouseleave="isLogHovering = undefined"
@@ -1577,6 +1574,12 @@ onMounted(() => {
                 >
                   <div style="display: flex">
                     <div>
+                      <span style="color: gray"
+                        >[{{ eventTypeNameMap[item.eventType] }}
+                        {{
+                          item.createUserName ? " " + item.createUserName : ""
+                        }}]</span
+                      >
                       {{ item.content }}
                     </div>
                     <div
@@ -2251,5 +2254,6 @@ onMounted(() => {
 .el-timeline-item__timestamp.is-top {
   padding-top: 2px;
   margin-bottom: 0;
+  color: #67c23a;
 }
 </style>
