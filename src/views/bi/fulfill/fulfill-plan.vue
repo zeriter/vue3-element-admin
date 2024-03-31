@@ -4,9 +4,9 @@
   <div class="app-container">
     <iframe
       width="100%"
-      height="800"
+      height="1080"
       seamless
-      src="https://bi.aliyuncs.com/token3rd/dashboard/view/pc.htm?pageId=892a5bf6-be72-40f2-ab93-14111ea3b7b9&accessToken=e8df45c2f55cd3860410785be3464177&dd_orientation=auto"
+      src="http://superset.faxinai.cn/token3rd/dashboard/view/pc.htm?pageId=7e7ea663-abbe-46f7-bb2c-882c6cda37b4&accessToken=d208c704b568623950e5074d55be5993&dd_orientation=auto"
     ></iframe>
   </div>
 </template>
