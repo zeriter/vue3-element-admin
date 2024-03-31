@@ -82,6 +82,8 @@ import { TableColumnCtx } from "element-plus";
 import { useStorage } from "@vueuse/core";
 import { vElementVisibility } from "@vueuse/components";
 
+import EffectiveActionDialog from "./components/effective-action-dialog.vue";
+
 defineOptions({
   name: "Case",
   inheritAttrs: false,
@@ -723,7 +725,7 @@ function reloadLabelOptions(category?: string) {
 }
 
 function updateLabelOptions() {
-  if (!allLabels || !allLabels.value) {
+  if (!allLabels.value || !allLabels.value) {
     return;
   }
 
@@ -784,7 +786,6 @@ const eventTypeNameMap: Record<number, string> = {
 };
 
 //打标签的对话框
-const labelEffectiveActionFormRef = ref(ElForm);
 const formEffectiveActionData = reactive<LlmEffectiveActionVO>({});
 const dialogEffectiveAction = reactive({
   title: "",
@@ -804,43 +805,25 @@ function openAddEffectiveActionDialog(
 
   reloadEffectiveActionRemarks();
 
+  // 赋值为当前的操作行
   rowOperating = row;
-
+  dialogEffectiveAction.visible = true;
   formEffectiveActionData.followRecordId = followRecordVO?.id;
   formEffectiveActionData.caseId = followRecordVO?.caseId;
   formEffectiveActionData.eventType = followRecordVO?.eventType;
   formEffectiveActionData.content = followRecordVO?.content;
   formEffectiveActionData.actionTime = followRecordVO?.createTime;
-  formEffectiveActionData.remark = undefined;
-  dialogEffectiveAction.title = "添加为有效跟进";
-  dialogEffectiveAction.visible = true;
-}
-
-function openEditEffectiveActionDialog(
-  effectiveActionVO?: LlmEffectiveActionVO
-) {
-  formEffectiveActionData.id = undefined;
-  Object.assign(formEffectiveActionData, effectiveActionVO);
-  dialogEffectiveAction.title = "修改有效跟进";
-  dialogEffectiveAction.visible = true;
-}
-
-function handleSubmitEffectiveAction() {
-  if (!rowOperating.effectiveActions) {
-    rowOperating.effectiveActions = [];
+  // 判断当前日志是否有remark
+  const findRecord = rowOperating.effectiveActions.find(
+    (item: any) => item.followRecordId === followRecordVO?.id
+  );
+  if (findRecord) {
+    dialogEffectiveAction.title = "【修改】有效跟进";
+    formEffectiveActionData.remark = findRecord.remark;
+  } else {
+    dialogEffectiveAction.title = "【添加】有效跟进";
+    formEffectiveActionData.remark = undefined;
   }
-
-  const action: LlmEffectiveActionVO = {};
-  Object.assign(action, formEffectiveActionData);
-  addEffectiveAction(formEffectiveActionData).then(({ data }) => {
-    action.id = data;
-    rowOperating.effectiveActions.unshift(action);
-    rowOperating.effectiveActions.sort(
-      (a: any, b: any) =>
-        new Date(b.actionTime).getTime() - new Date(a.actionTime).getTime()
-    );
-    closeEffectiveActionDialog();
-  });
 }
 
 function handleDeleteEffectiveAction(record: any) {
@@ -856,11 +839,6 @@ function handleDeleteEffectiveAction(record: any) {
       });
     });
   }
-}
-
-function closeEffectiveActionDialog() {
-  dialogEffectiveAction.visible = false;
-  labelEffectiveActionFormRef.value.resetFields();
 }
 
 function reloadEffectiveActionRemarks() {
@@ -1955,51 +1933,13 @@ onMounted(() => {
         </div>
       </template>
     </el-dialog>
-    <el-dialog
-      v-model="dialogEffectiveAction.visible"
+    <effective-action-dialog
+      v-model:visible="dialogEffectiveAction.visible"
       :title="dialogEffectiveAction.title"
-      width="500px"
-      @close="closeEffectiveActionDialog"
-    >
-      <el-form
-        ref="labelEffectiveActionFormRef"
-        :model="formEffectiveActionData"
-        label-width="120px"
-      >
-        <el-form-item label="有效行动" prop="content">
-          <el-text class="mx-1" type="primary">{{
-            formEffectiveActionData.content
-          }}</el-text>
-        </el-form-item>
-        <el-form-item label="有效行动备注" prop="labelKey">
-          <el-select
-            v-model="formEffectiveActionData.remark"
-            filterable
-            clearable
-            allow-create
-            fit-input-width
-            default-first-option
-            placeholder="请选择有效跟进备注"
-          >
-            <el-option
-              v-for="item in effectiveActionRemarkList"
-              :key="item.name"
-              :label="item.name"
-              :value="item.name ? item.name : ''"
-            />
-          </el-select>
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="handleSubmitEffectiveAction"
-            >确 定</el-button
-          >
-          <el-button @click="closeEffectiveActionDialog">取 消</el-button>
-        </div>
-      </template>
-    </el-dialog>
+      :record="formEffectiveActionData"
+      :labels="effectiveActionRemarkList"
+      :rowOperating="rowOperating"
+    />
     <el-dialog
       v-model="dialog.visible"
       :title="dialog.title"

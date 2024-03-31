@@ -18,6 +18,16 @@ export function addEffectiveAction(
   });
 }
 
+export function updateEffectiveAction(
+  effectiveAction?: LlmEffectiveActionVO
+): AxiosPromise<number> {
+  return request({
+    url: root_path + "action/update",
+    method: "post",
+    data: effectiveAction,
+  });
+}
+
 export function deleteEffectiveAction(
   effectiveActionId: number
 ): AxiosPromise<Boolean> {
