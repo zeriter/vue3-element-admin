@@ -36,6 +36,7 @@ import {
   listSubmitStates,
   listPlatformStates,
   listOriginalStates,
+  listBatches,
 } from "@/api/case/misc/index";
 
 import {
@@ -352,6 +353,7 @@ const labelKeyQueryList = ref<OptionVO[]>();
 const labelValueQueryList = ref<OptionVO[]>();
 const provinceList = ref<OptionVO[]>();
 const areaCodeList = ref<OptionVO[]>();
+const batchList = ref<OptionVO[]>();
 const existingLabelCategories = ref<LlmLabelCategoryVO[]>();
 
 function validateKeywords(rule: any, keywords: string, callback: any) {
@@ -460,6 +462,12 @@ function updateStatistics() {
   copiedQueryParams.platformStates = undefined;
   listPlatformStates(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.platformStates, platformStateList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.batchIds = undefined;
+  listBatches(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.batchIds, batchList);
   });
 }
 
@@ -780,9 +788,11 @@ const eventTypeNameMap: Record<number, string> = {
   [160]: "法院消息",
   [170]: "邮寄",
   [180]: "缴费",
+  [185]: "开庭",
+  [188]: "履行",
   [190]: "法律文书",
   [200]: "其他",
-  [1]: "主动联系法院",
+  [6]: "系统录入",
 };
 
 //打标签的对话框
@@ -1013,15 +1023,30 @@ onMounted(() => {
               @change="handleQuery(false)"
             />
           </el-form-item>
+        </div>
+        <div>
           <el-form-item prop="keywordsFollowup" label="办案日志">
             <el-input
               v-model="queryParams.keywordsFollowup"
               placeholder="日志内容"
               clearable
               @keyup.enter="handleQuery"
-              class="!w-[250px]"
+              class="!w-[222px]"
               @change="handleQuery(false)"
             />
+          </el-form-item>
+          <el-form-item label="录入方式" prop="eventRecordMethod">
+            <el-select
+              v-model="queryParams.eventRecordMethod"
+              clearable
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[120px]"
+            >
+              <el-option key="`人工录入`" label="人工录入" value="1" />
+              <el-option key="`系统录入`" label="系统录入" value="0" />
+            </el-select>
           </el-form-item>
           <el-form-item label="跟进类型" prop="eventTypes">
             <el-select
@@ -1059,6 +1084,24 @@ onMounted(() => {
                 :label="`${item.name ? item.name : '未设置'}（${
                   item.count
                 }案）`"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="委案批次" prop="batchIds">
+            <el-select
+              v-model="queryParams.batchIds"
+              placeholder="全部"
+              filterable
+              clearable
+              multiple
+              class="!w-[150px]"
+              @change="handleQuery"
+            >
+              <el-option
+                v-for="item in batchList"
+                :key="item.id"
+                :label="`${item.name}（${item.count}案）`"
                 :value="item.id"
               />
             </el-select>

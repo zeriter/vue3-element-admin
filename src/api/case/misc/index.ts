@@ -29,6 +29,23 @@ export function listClients(
   });
 }
 
+/**
+ * 获取案源方
+ *
+ */
+export function listBatches(
+  pageQuery?: CasePageQuery
+): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "listBatches",
+    method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
+  });
+}
+
 export function listCaseLawyers(
   pageQuery?: CasePageQuery
 ): AxiosPromise<LawyerVO[]> {
