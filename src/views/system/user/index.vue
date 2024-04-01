@@ -485,7 +485,7 @@ onMounted(() => {
               <template #default="scope">
                 <div v-if="scope.row.roleNames">
                   <el-tag
-                    type="primary"
+                    type=""
                     v-for="role in scope.row.roleNames.split(',')"
                     :key="role"
                   >
