@@ -1502,7 +1502,7 @@ onMounted(() => {
           width="80"
           fixed="left"
           sortable="custom"
-          v-if="viewPanel.includes('标注')"
+          v-if="!viewPanel.includes('巡案')"
         />
         <el-table-column
           label="案源方"
