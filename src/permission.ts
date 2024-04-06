@@ -1,6 +1,7 @@
 import router from "@/router";
 import { useUserStoreHook } from "@/store/modules/user";
 import { usePermissionStoreHook } from "@/store/modules/permission";
+import defaultSettings from "@/settings";
 
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
@@ -57,6 +58,13 @@ router.beforeEach(async (to, from, next) => {
   }
 });
 
-router.afterEach(() => {
+router.afterEach((route) => {
+  // 设置页面的标题
+  if (/(^\/$)|(^\/dashboard$)|(^\/404$)/gi.test(route.path)) {
+    document.title = defaultSettings.title;
+  } else if (route.meta?.title) {
+    document.title = route.meta?.title; // 将路由的name作为页面标题
+  }
+
   NProgress.done();
 });

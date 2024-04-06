@@ -18,5 +18,7 @@ declare module "vue-router" {
     breadcrumb?: boolean;
     /** 拥有菜单权限的角色编码集合 */
     roles?: string[];
+    /** 内嵌外部链接 */
+    externalUrl?: string;
   }
 }

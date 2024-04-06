@@ -41,6 +41,7 @@ const formData = reactive<MenuForm>({
   type: MenuTypeEnum.MENU,
   alwaysShow: 0,
   keepAlive: 0,
+  externalUrl: "",
 });
 
 const rules = reactive({
@@ -185,6 +186,7 @@ function resetForm() {
   formData.perm = undefined;
   formData.component = undefined;
   formData.path = undefined;
+  formData.externalUrl = undefined;
   formData.redirect = undefined;
   formData.alwaysShow = undefined;
   formData.keepAlive = undefined;
@@ -416,6 +418,19 @@ onMounted(() => {
               >.vue</template
             >
           </el-input>
+        </el-form-item>
+
+        <!-- 内嵌的外部链接地址 -->
+        <el-form-item
+          v-if="formData.type === MenuTypeEnum.MENU"
+          label="内嵌外部链接"
+          prop="externalUrl"
+        >
+          <el-input
+            v-if="formData.type === MenuTypeEnum.MENU"
+            v-model="formData.externalUrl"
+            placeholder="https://"
+          />
         </el-form-item>
 
         <el-form-item

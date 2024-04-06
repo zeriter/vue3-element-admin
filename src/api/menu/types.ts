@@ -99,6 +99,10 @@ export interface MenuForm {
    */
   path?: string;
   /**
+   * 内嵌外部链接
+   */
+  externalUrl?: string;
+  /**
    * 跳转路由路径
    */
   redirect?: string;
