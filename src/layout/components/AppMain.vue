@@ -9,7 +9,7 @@ const tagsViewStore = useTagsViewStore();
     <router-view>
       <template #default="{ Component, route }">
         <transition name="fade-slide" mode="out-in">
-          <keep-alive :include="tagsViewStore.cachedViews">
+          <keep-alive :max="10">
             <component :is="Component" :key="route.fullPath" />
           </keep-alive>
         </transition>

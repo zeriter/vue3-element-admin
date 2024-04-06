@@ -28,7 +28,7 @@ function push() {
 </script>
 
 <template>
-  <a v-if="isExternal(to)" :href="to" target="_blank" rel="noopener">
+  <a v-if="isExternal(to)" :href="`#${to}`" target="_blank" rel="noopener">
     <slot></slot>
   </a>
   <div v-else @click="push">

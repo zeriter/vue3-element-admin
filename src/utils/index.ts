@@ -34,6 +34,6 @@ export function removeClass(ele: HTMLElement, cls: string) {
  * @returns {Boolean}
  */
 export function isExternal(path: string) {
-  const isExternal = /^(https?:|http?:|mailto:|tel:)/.test(path);
+  const isExternal = /^(https?:|http?:|mailto:|tel:)|\/bi\//.test(path);
   return isExternal;
 }
