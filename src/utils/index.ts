@@ -37,3 +37,11 @@ export function isExternal(path: string) {
   const isExternal = /^(https?:|http?:|mailto:|tel:)|\/bi\//.test(path);
   return isExternal;
 }
+
+/**
+ * @param {string} path
+ * @returns {Boolean}
+ */
+export function isOpenNewTab(path: string) {
+  return true;
+}

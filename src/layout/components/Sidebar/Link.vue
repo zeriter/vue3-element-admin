@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { isExternal } from "@/utils/index";
+import { isOpenNewTab } from "@/utils/index";
 import { useRouter } from "vue-router";
 
 import { useAppStore } from "@/store/modules/app";
@@ -28,7 +28,7 @@ function push() {
 </script>
 
 <template>
-  <a v-if="isExternal(to)" :href="`#${to}`" target="_blank" rel="noopener">
+  <a v-if="isOpenNewTab(to)" :href="`#${to}`" target="_blank" rel="noopener">
     <slot></slot>
   </a>
   <div v-else @click="push">
