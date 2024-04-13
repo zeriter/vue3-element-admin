@@ -402,6 +402,20 @@ onMounted(() => {
 
         <!-- 组件页面完整路径 -->
         <el-form-item
+          v-if="formData.type == MenuTypeEnum.CATALOG"
+          label="页面路径"
+          prop="component"
+        >
+          <el-input
+            v-model="formData.component"
+            placeholder="index"
+            style="width: 95%"
+          >
+            <template #prepend>src/layout/</template>
+            <template #append>.vue</template>
+          </el-input>
+        </el-form-item>
+        <el-form-item
           v-if="formData.type == MenuTypeEnum.MENU"
           label="页面路径"
           prop="component"

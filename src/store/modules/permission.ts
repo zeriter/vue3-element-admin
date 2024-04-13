@@ -6,6 +6,18 @@ import { listRoutes } from "@/api/menu";
 
 const modules = import.meta.glob("../../views/**/**.vue");
 const Layout = () => import("@/layout/index.vue");
+const AppMain = () => import("@/layout/components/AppMain.vue");
+
+enum MenuType {
+  // 目录
+  FOLDER = 2,
+  // 菜单
+  MENU = 1,
+  // 菜单
+  BUTTON = 4,
+  // 外链
+  EXTERNAL = 3,
+}
 
 /**
  * Use meta.role to determine if the current user has permission
@@ -46,8 +58,10 @@ const filterAsyncRoutes = (routes: RouteRecordRaw[], roles: string[]) => {
     }
     // 判断用户(角色)是否有该路由的访问权限
     if (hasPermission(roles, tmpRoute)) {
-      if (tmpRoute.component?.toString() == "Layout") {
+      if (tmpRoute.component?.toString() === "Layout") {
         tmpRoute.component = Layout;
+      } else if (tmpRoute.component?.toString() === "components/AppMain") {
+        tmpRoute.component = AppMain;
       } else {
         const component = modules[`../../views/${tmpRoute.component}.vue`];
         if (component) {
@@ -91,6 +105,7 @@ export const usePermissionStore = defineStore("permission", () => {
           // 根据角色获取有访问权限的路由
           const accessedRoutes = filterAsyncRoutes(asyncRoutes, roles);
           setRoutes(accessedRoutes);
+          console.log("----accessedRoutes", accessedRoutes);
           resolve(accessedRoutes);
         })
         .catch((error) => {
