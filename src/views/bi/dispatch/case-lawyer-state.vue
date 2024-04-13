@@ -90,7 +90,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-watermark :font="font" :content="userStore.user.nickname">
+  <el-watermark
+    :font="font"
+    :content="[userStore.user?.nickname || '', userStore.user?.mobile || '']"
+  >
     <div class="app-container">
       <div class="search-container">
         <el-form :inline="true">

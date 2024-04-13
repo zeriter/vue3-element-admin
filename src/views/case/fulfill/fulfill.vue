@@ -4,18 +4,28 @@ defineOptions({
   inheritAttrs: false,
 });
 
+import { debounce } from "lodash-es";
 import {
   listRepayments,
   getRepayment,
   addRepayment,
   updateRepayment,
   deleteRepayments,
+  getCaseInfo,
 } from "@/api/fulfill/real/index";
 import {
   FulfillmentRepaymentPageQuery,
   OpsFulfillmentRepaymentVO,
   OpsFulfillmentRepaymentForm,
+  OpsCaseVO,
 } from "@/api/fulfill/real/types";
+import { Loading } from "@element-plus/icons-vue";
+
+enum LoadingStatus {
+  DEFAULT = "",
+  START = "start",
+  END = "end",
+}
 
 const queryFormRef = ref(ElForm); // 查询表单
 const repaymentFormRef = ref(ElForm);
@@ -46,6 +56,8 @@ const dialog = reactive({
 });
 
 const formData = reactive<OpsFulfillmentRepaymentForm>({});
+// 案件ID信息查询状态
+const caseLoadingStatus = ref<LoadingStatus>(LoadingStatus.DEFAULT);
 
 // 校验规则
 const rules = reactive({
@@ -66,6 +78,31 @@ const rules = reactive({
     },
   ],
 });
+
+// 案件ID输入，debounce 500ms后执行查询
+const handleCaseInput = debounce((value: string | number) => {
+  if (value) {
+    caseLoadingStatus.value = LoadingStatus.START;
+    getCaseInfo(String(value))
+      .then(({ data }) => {
+        if (data) {
+          const detail = data as OpsCaseVO;
+          formData.hasCaseDetail = true;
+          formData.lawyer = detail.lawyer;
+          formData.defendantName = detail.borrowerName;
+          formData.batchName = detail.opsBatchName;
+        } else {
+          formData.hasCaseDetail = false;
+          formData.lawyer = "";
+          formData.defendantName = "";
+          formData.batchName = "";
+        }
+      })
+      .finally(() => {
+        caseLoadingStatus.value = LoadingStatus.END;
+      });
+  }
+}, 500);
 
 /** 查询 */
 function handleQuery() {
@@ -100,6 +137,9 @@ async function openDialog(id?: number) {
     dialog.title = "修改回款";
     getRepayment(id).then(({ data }) => {
       Object.assign(formData, { ...data });
+      if (formData.defendantName) {
+        formData.hasCaseDetail = true;
+      }
     });
   } else {
     dialog.title = "新增回款";
@@ -119,6 +159,8 @@ function closeDialog() {
   repaymentFormRef.value.clearValidate();
 
   formData.id = undefined;
+  formData.hasCaseDetail = false;
+  caseLoadingStatus.value = LoadingStatus.DEFAULT;
 }
 
 /** 表单提交 */
@@ -338,20 +380,56 @@ onMounted(() => {
         <el-form-item label="金额" prop="repayAmount">
           <el-input v-model="formData.repayAmount" placeholder="回款金额" />
         </el-form-item>
-        <el-form-item label="案件ID" prop="caseId">
-          <el-input v-model="formData.caseId" placeholder="输入案件ID" />
-        </el-form-item>
-        <el-form-item label="被告" prop="defendantName">
-          <el-input v-model="formData.defendantName" placeholder="被告" />
-        </el-form-item>
-        <el-form-item label="律师助理" prop="lawyer">
-          <el-input v-model="formData.lawyer" placeholder="输入律师姓名" />
-        </el-form-item>
-        <el-form-item label="委案批次" prop="batchName">
-          <el-input v-model="formData.batchName" placeholder="输入委案批次" />
-        </el-form-item>
         <el-form-item label="备注" prop="remarks">
           <el-input v-model="formData.remarks" placeholder="输入备注（短信）" />
+        </el-form-item>
+        <el-form-item label="案件ID" prop="caseId">
+          <el-input
+            v-model="formData.caseId"
+            placeholder="输入案件ID后，会自动查询被告，律师助理，委案批次等信息"
+            @input="handleCaseInput"
+          >
+            <template #prefix>
+              <div
+                class="el-form-item__info"
+                v-show="
+                  formData.caseId &&
+                  caseLoadingStatus === LoadingStatus.END &&
+                  !formData.hasCaseDetail
+                "
+              >
+                未查询到对应案件ID的信息，请重新输入；或者手动录入被告，律师助理，委案批次等信息
+              </div>
+            </template>
+            <template #suffix>
+              <el-icon
+                :size="16"
+                v-if="caseLoadingStatus === LoadingStatus.START"
+                ><Loading
+              /></el-icon>
+            </template>
+          </el-input>
+        </el-form-item>
+        <el-form-item label="被告" prop="defendantName">
+          <el-input
+            v-model="formData.defendantName"
+            :disabled="formData.hasCaseDetail"
+            laceholder="被告"
+          />
+        </el-form-item>
+        <el-form-item label="律师助理" prop="lawyer">
+          <el-input
+            v-model="formData.lawyer"
+            :disabled="formData.hasCaseDetail"
+            placeholder="输入律师姓名"
+          />
+        </el-form-item>
+        <el-form-item label="委案批次" prop="batchName">
+          <el-input
+            v-model="formData.batchName"
+            :disabled="formData.hasCaseDetail"
+            placeholder="输入委案批次"
+          />
         </el-form-item>
       </el-form>
 
@@ -365,3 +443,16 @@ onMounted(() => {
     </el-dialog>
   </div>
 </template>
+
+<style>
+.el-form-item__info {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 3px;
+  margin-left: 0 !important;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--el-text-color-placeholder);
+}
+</style>

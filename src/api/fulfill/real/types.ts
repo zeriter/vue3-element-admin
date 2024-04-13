@@ -28,4 +28,11 @@ export interface OpsFulfillmentRepaymentForm {
   lawyer?: string;
   batchName?: string;
   defendantName?: string;
+  hasCaseDetail?: boolean;
+}
+
+export interface OpsCaseVO {
+  lawyer?: string;
+  opsBatchName?: string;
+  borrowerName?: string;
 }

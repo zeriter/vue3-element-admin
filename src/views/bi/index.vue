@@ -10,7 +10,10 @@ const font = reactive({
 </script>
 
 <template>
-  <el-watermark :font="font" :content="userStore.user.nickname">
+  <el-watermark
+    :font="font"
+    :content="[userStore.user?.nickname || '', userStore.user?.mobile || '']"
+  >
     <div class="app-container">
       <iframe
         v-if="!!route.meta.externalUrl"
