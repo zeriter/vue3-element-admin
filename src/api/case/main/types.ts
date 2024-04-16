@@ -4,6 +4,7 @@ export interface CasePageQuery extends PageQuery {
   eventRecordMethod?: number;
   eventTypes?: number[];
   lawyerIds?: number[];
+  lawyerAccountIds?: number[];
   fromLawyerIds?: number[];
   batchIds?: number[];
   clientIds?: number[];

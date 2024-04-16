@@ -59,6 +59,19 @@ export function listCaseLawyers(
   });
 }
 
+export function listLawyerAccounts(
+  pageQuery?: CasePageQuery
+): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "listLawyerAccounts",
+    method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
+  });
+}
+
 export function listAllCaseLawyers(): AxiosPromise<LawyerVO[]> {
   return request({
     url: root_path + "listAllCaseLawyers",

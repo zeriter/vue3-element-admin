@@ -24,6 +24,7 @@ import {
 import {
   listClients,
   listCaseLawyers,
+  listLawyerAccounts,
   listFromLawyers,
   listAllCaseLawyers,
   listCaseCourts,
@@ -343,6 +344,7 @@ const oppositeSelections = ref<OptionVO[]>([]);
 const caseList = ref<CasePageVO[]>();
 const clientList = ref<ClientVO[]>();
 const lawyerList = ref<LawyerVO[]>();
+const lawyerAccountList = ref<OptionVO[]>();
 const fromLawyerList = ref<OptionVO[]>();
 const courtList = ref<CourtVO[]>();
 const caseStateList = ref<CaseStateVO[]>();
@@ -402,6 +404,12 @@ function updateStatistics() {
   copiedQueryParams.lawyerIds = undefined;
   listCaseLawyers(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.lawyerIds, lawyerList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.lawyerAccountIds = undefined;
+  listLawyerAccounts(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.lawyerAccountIds, lawyerAccountList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
@@ -1119,6 +1127,27 @@ onMounted(() => {
             >
               <el-option
                 v-for="item in lawyerList"
+                :key="item.id"
+                :label="`${item.name ? item.name : '未设置'}（${
+                  item.count
+                }案）`"
+                :value="item.id ? item.id : -1"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="提交账号" prop="lawyerAccountIds">
+            <el-select
+              v-model="queryParams.lawyerAccountIds"
+              filterable
+              clearable
+              multiple
+              fit-input-width
+              placeholder="全部"
+              @change="handleQuery"
+              class="!w-[180px]"
+            >
+              <el-option
+                v-for="item in lawyerAccountList"
                 :key="item.id"
                 :label="`${item.name ? item.name : '未设置'}（${
                   item.count
