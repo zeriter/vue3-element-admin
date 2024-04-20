@@ -1,0 +1,195 @@
+<template>
+  <div class="app-container">
+    <div class="search-container">
+      <el-form ref="searchFormRef" :model="searchFormData" :inline="true">
+        <el-form-item label="关键字" prop="keywords">
+          <el-input
+            v-model="searchFormData.keywords"
+            placeholder="短信内容"
+            clearable
+            style="width: 250px"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="短信ID范围">
+          <span>从 </span>
+          <el-input
+            v-model="searchFormData.idStart"
+            placeholder="id"
+            clearable
+            style="width: 80px"
+            @keyup.enter="handleQuery"
+          />
+          <span>到 </span>
+          <el-input
+            v-model="searchFormData.idEnd"
+            placeholder="id"
+            clearable
+            style="width: 80px"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="处理状态" prop="state">
+          <el-radio-group v-model="searchFormData.state" :change="handleQuery">
+            <el-radio-button label="不限" value="" />
+            <el-radio-button label="未处理" value="未处理" />
+            <el-radio-button label="已处理" value="已处理" />
+            <el-radio-button label="忽略" value="忽略" />
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item>
+          <el-checkbox
+            label="包含链接"
+            v-model="searchFormData.hasUrl"
+            :change="handleQuery"
+          />
+          <el-checkbox
+            label="包含案号"
+            v-model="searchFormData.hasCaseNumber"
+            :change="handleQuery"
+          />
+        </el-form-item>
+
+        <el-form-item>
+          <el-button type="primary" @click="handleQuery"
+            ><i-ep-search />搜索</el-button
+          >
+        </el-form-item>
+      </el-form>
+    </div>
+
+    <el-card shadow="never" class="table-container">
+      <el-table v-loading="loading" :data="pageData" sticky>
+        <el-table-column
+          key="smsId"
+          label="ID"
+          align="center"
+          prop="smsId"
+          width="100"
+        />
+        <el-table-column
+          label="接收手机"
+          align="center"
+          prop="phoneName"
+          width="180"
+        />
+        <el-table-column
+          label="接收时间"
+          align="center"
+          prop="receiveTime"
+          width="180"
+        />
+        <el-table-column
+          label="发送号码"
+          align="center"
+          prop="sendPhoneNumber"
+          width="180"
+        />
+        <el-table-column label="内容" align="left" prop="content" />
+        <el-table-column
+          label="处理状态"
+          align="center"
+          prop="state"
+          width="150"
+        >
+          <template #default="scope">
+            <span>{{ scope.row.state || "未处理" }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" align="center" width="100">
+          <template #default="scope">
+            <el-button
+              type="primary"
+              link
+              size="small"
+              @click="openDialog(scope.row)"
+              ><i-ep-edit />处理</el-button
+            >
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <pagination
+        v-if="total > 0"
+        v-model:total="total"
+        v-model:page="searchFormData.pageNum"
+        v-model:limit="searchFormData.pageSize"
+        @pagination="handleQuery"
+      />
+    </el-card>
+
+    <!-- 弹窗 -->
+    <edit-dialog
+      v-model:visible="dialog.visible"
+      :title="dialog.title"
+      :record="dialog.record"
+      :handleSuccess="handleDialogSuccess"
+      :handleClose="handleDialogClose"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { reactive, ref, watch, onMounted } from "vue";
+import { IMessageSearch, IMessageInfo } from "@/api/case/message/types";
+import { getList } from "@/api/case/message";
+import EditDialog from "./components/edit-dialog.vue";
+
+// 搜索数据
+const searchFormRef = ref(ElForm);
+const searchFormData = reactive<IMessageSearch>({
+  pageNum: 1,
+  pageSize: 10,
+  state: "",
+});
+// 表单数据
+const pageData = ref<IMessageInfo[]>();
+// 表格加载状态
+const loading = ref(false);
+// 操作删除的记录id
+const removeIds = ref([]);
+// 数据总数
+const total = ref(0);
+// 外层弹窗对象
+const dialog = reactive<{
+  visible: boolean;
+  title: string;
+  record: IMessageInfo | null;
+}>({
+  visible: false,
+  title: "",
+  record: null,
+});
+
+/** 查询 */
+function handleQuery() {
+  console.log("searchFormData", searchFormData);
+  loading.value = true;
+  getList(searchFormData)
+    .then(({ data }) => {
+      pageData.value = data.list;
+      total.value = data.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+}
+
+function openDialog(row?: IMessageInfo) {
+  dialog.visible = true;
+  dialog.title = "短信录入";
+  dialog.record = row;
+}
+
+function handleDialogSuccess(record: IMessageInfo | null) {
+  handleQuery();
+}
+
+function handleDialogClose() {
+  dialog.record = null;
+}
+
+onMounted(() => {
+  handleQuery();
+});
+</script>

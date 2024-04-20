@@ -1,0 +1,54 @@
+export interface IMessageSearch extends PageQuery {
+  keywords?: string;
+  idStart?: number;
+  idEnd?: number;
+  hasUrl?: number;
+  hasCaseNumber?: number;
+  phoneName?: string;
+  state?: string;
+}
+
+export interface IMessageInfo extends IMessageForm, IAutoNoticeInfo {
+  id?: number;
+  smsId?: number;
+  phoneName?: string;
+  phoneNumber?: string;
+  receiveTime?: string;
+  sendPhoneNumber?: string;
+  content?: string;
+  state?: string;
+}
+
+// 录入表单信息
+export interface IMessageForm {
+  caseId: number;
+  opsCourtName: string;
+  opsPlaintiff: string;
+  opsDefendant: string;
+  opsCaseNumber: string;
+  opsExecutor: string;
+  opsIdentity: string;
+  opsPhone: string;
+  opsFeeType: string;
+  opsFeeAmount: number;
+  opsCourtTime: string;
+  attachments: IAttachment[];
+}
+
+// 附件信息
+export interface IAttachment {
+  id?: number;
+  name?: string;
+  type?: string;
+  url?: string;
+  osskey?: string;
+}
+
+// 自动提取的关键信息
+export interface IAutoNoticeInfo {
+  courtNames: string;
+  persons: string;
+  caseNumbers: string;
+  phones: string;
+  links: string;
+}
