@@ -2,6 +2,7 @@
 import Main from "./main.vue";
 import { computed, watchEffect } from "vue";
 import { useWindowSize } from "@vueuse/core";
+import { useUserStore } from "@/store/modules/user";
 import Sidebar from "./components/Sidebar/index.vue";
 import LeftMenu from "./components/Sidebar/LeftMenu.vue";
 
@@ -31,6 +32,10 @@ const mixLeftMenu = computed(() => {
 });
 const layout = computed(() => settingsStore.layout);
 const watermarkEnabled = computed(() => settingsStore.watermark.enabled);
+const userStore = useUserStore();
+const font = reactive({
+  color: "rgba(0, 0, 0, .1)",
+});
 
 watch(
   () => activeTopMenu.value,
@@ -79,32 +84,38 @@ function toggleSideBar() {
 </script>
 
 <template>
-  <div :class="classObj" class="app-wrapper">
-    <!-- 手机设备侧边栏打开遮罩层 -->
-    <div
-      v-if="classObj.mobile && classObj.openSidebar"
-      class="drawer__background"
-      @click="handleOutsideClick"
-    ></div>
+  <el-watermark
+    class="app-wrapper"
+    :font="font"
+    :content="[userStore.user?.nickname || '', userStore.user?.mobile || '']"
+  >
+    <div :class="classObj" class="app-wrapper">
+      <!-- 手机设备侧边栏打开遮罩层 -->
+      <div
+        v-if="classObj.mobile && classObj.openSidebar"
+        class="drawer__background"
+        @click="handleOutsideClick"
+      ></div>
 
-    <Sidebar class="sidebar-container" />
+      <Sidebar class="sidebar-container" />
 
-    <div v-if="layout === 'mix'" class="mix-wrapper">
-      <div class="mix-wrapper__left">
-        <LeftMenu :menu-list="mixLeftMenu" :base-path="activeTopMenu" />
-        <!-- 展开/收缩侧边栏菜单 -->
-        <div class="toggle-sidebar">
-          <hamburger
-            :is-active="appStore.sidebar.opened"
-            @toggle-click="toggleSideBar"
-          />
+      <div v-if="layout === 'mix'" class="mix-wrapper">
+        <div class="mix-wrapper__left">
+          <LeftMenu :menu-list="mixLeftMenu" :base-path="activeTopMenu" />
+          <!-- 展开/收缩侧边栏菜单 -->
+          <div class="toggle-sidebar">
+            <hamburger
+              :is-active="appStore.sidebar.opened"
+              @toggle-click="toggleSideBar"
+            />
+          </div>
         </div>
+        <Main />
       </div>
-      <Main />
-    </div>
 
-    <Main v-else />
-  </div>
+      <Main v-else />
+    </div>
+  </el-watermark>
 </template>
 
 <style lang="scss" scoped>
