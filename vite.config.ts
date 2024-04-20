@@ -52,9 +52,10 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         [env.VITE_APP_BASE_API]: {
           changeOrigin: true,
           // 线上接口地址
-          target: "http://ops.faxinai.cn",
+          // target: "http://weilin.faxinai.cn",
           // 开发接口地址
           //target: "http://localhost:8989",
+          target: "http://192.168.50.145:8989",
           rewrite: (path) =>
             path.replace(new RegExp("^" + env.VITE_APP_BASE_API), ""),
         },
@@ -63,7 +64,11 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     plugins: [
       vue(),
       // MOCK 服务，开启 MOCK 放开注释即可
-      // mockDevServerPlugin(),
+      mockDevServerPlugin({
+        // 只mock特定文件中的url
+        // include: ["**/mock/case.mock.ts", "**/mock/menu.mock.ts"],
+        include: ["**/mock/case.mock.ts"],
+      }),
       vueJsx(),
       UnoCSS({
         hmrTopLevelAwait: false,

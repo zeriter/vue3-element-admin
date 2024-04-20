@@ -256,7 +256,9 @@ let attachments = reactive(props.record?.attachments || []);
 const caseLoadingStatus = ref<LoadingStatus>(LoadingStatus.DEFAULT);
 
 // 监听props的变化
-let model = reactive<IMessageInfo>({ ...(props.record || {}) });
+let model = reactive<IMessageInfo>({
+  ...(props.record || {}),
+});
 watch(
   () => props.record,
   (newVal: IMessageInfo | null) => {
