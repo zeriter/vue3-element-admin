@@ -33,6 +33,7 @@ export interface IMessageForm {
   opsFeeAmount?: number;
   opsCourtTime?: string;
   attachments?: IAttachment[];
+  hasCaseDetail?: boolean;
 }
 
 // 附件信息
