@@ -65,27 +65,58 @@
           label="ID"
           align="center"
           prop="smsId"
-          width="100"
+          min-width="100"
         />
         <el-table-column
           label="接收手机"
           align="center"
           prop="phoneName"
-          width="180"
+          min-width="100"
         />
         <el-table-column
           label="接收时间"
           align="center"
           prop="receiveTime"
-          width="180"
+          min-width="100"
         />
         <el-table-column
           label="发送号码"
           align="center"
           prop="sendPhoneNumber"
-          width="180"
+          min-width="100"
         />
-        <el-table-column label="内容" align="left" prop="content" />
+        <el-table-column
+          label="内容"
+          min-width="200"
+          max-height="200px"
+          align="left"
+          prop="content"
+        />
+        <el-table-column
+          label="文书"
+          align="center"
+          prop="attachments"
+          min-width="100"
+        >
+          <template #default="scope">
+            <div style="max-height: 200px; overflow: scroll" align="left">
+              <div
+                style="display: block"
+                v-for="attachment in scope.row.attachments"
+                :key="attachment.id"
+              >
+                <el-link
+                  style="white-space: nowrap"
+                  :icon="Document"
+                  type="primary"
+                  target="_blank"
+                  :href="attachment.url"
+                  >{{ attachment.type }}</el-link
+                >
+              </div>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column
           label="处理状态"
           align="center"
@@ -96,6 +127,7 @@
             <span>{{ scope.row.state || "未处理" }}</span>
           </template>
         </el-table-column>
+
         <el-table-column label="操作" align="center" width="100">
           <template #default="scope">
             <el-button
@@ -134,6 +166,7 @@ import { reactive, ref, watch, onMounted } from "vue";
 import { IMessageSearch, IMessageInfo } from "@/api/case/message/types";
 import { getList } from "@/api/case/message";
 import EditDialog from "./components/edit-dialog.vue";
+import { Document } from "@element-plus/icons-vue";
 
 // 搜索数据
 const searchFormRef = ref(ElForm);
