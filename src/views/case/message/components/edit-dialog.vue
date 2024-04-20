@@ -261,7 +261,6 @@ watch(
   () => props.record,
   (newVal: IMessageInfo | null) => {
     if (newVal) {
-      log("--new val", newVal);
       model = reactive<IMessageInfo>({ ...newVal });
 
       identityType.value = model.opsIdentity;

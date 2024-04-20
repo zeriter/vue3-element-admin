@@ -92,6 +92,7 @@
           align="left"
           prop="content"
         />
+        <el-table-column label="案件ID" align="center" prop="caseId" />
         <el-table-column
           label="文书"
           align="center"
@@ -99,7 +100,7 @@
           min-width="100"
         >
           <template #default="scope">
-            <div style="max-height: 200px; overflow: scroll" align="left">
+            <div style="max-height: 200px" align="left">
               <div
                 style="display: block"
                 v-for="attachment in scope.row.attachments"
