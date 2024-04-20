@@ -105,7 +105,6 @@ export const usePermissionStore = defineStore("permission", () => {
           // 根据角色获取有访问权限的路由
           const accessedRoutes = filterAsyncRoutes(asyncRoutes, roles);
           setRoutes(accessedRoutes);
-          console.log("----accessedRoutes", accessedRoutes);
           resolve(accessedRoutes);
         })
         .catch((error) => {

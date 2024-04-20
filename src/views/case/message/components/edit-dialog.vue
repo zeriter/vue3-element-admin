@@ -118,50 +118,55 @@
         />
       </el-form-item>
       <el-form-item label="上传文书">
-        <div v-for="(attachment, index) in attachments" :key="attachment.name">
-          <el-upload
-            ref="uploadFileRef"
-            :limit="1"
-            :auto-upload="false"
-            :action="uploadPath"
-            :on-success="(value: any, uploadFile: UploadFile) => {onFileUploadSuccess(value, uploadFile, index)}"
-            :on-error="onFileUploadError"
+        <div class="flex-column">
+          <el-icon class="add-file" :size="20" @click="addFile"
+            ><CirclePlus
+          /></el-icon>
+          <div
+            class="upload-file"
+            v-for="(attachment, index) in attachments"
+            :key="attachment.name"
           >
-            <template #trigger>
-              <el-button type="primary">选择文件</el-button>
-            </template>
-            <el-button type="success" @click="submitUpload">上传</el-button>
-            <template #tip>
-              <div class="el-upload__tip">上传文件后需要再选择文书类型</div>
-            </template>
-            <template #file="{ file }">
-              <div class="flex-row">
-                <el-select
-                  filterable
-                  fit-input-width
-                  placeholder="请选择文书类型"
-                  class="!w-[200px]"
-                  v-model="fileType"
-                  @change="(value: any) => {onFileTypeChange(value, index)}"
-                >
-                  <el-option
-                    v-for="item in FILE_TYPE"
-                    :key="item"
-                    :label="item"
-                    :value="item"
-                  />
-                </el-select>
-                <span>&nbsp;&nbsp;</span>
-                <el-icon :size="16">
-                  <Document />
-                </el-icon>
-                <span class="el-upload-list__item-file-name">{{
-                  file.name
-                }}</span>
-              </div>
-            </template>
-          </el-upload>
-          <el-icon :size="20" @click="addFile"><Plus /></el-icon>
+            <el-upload
+              ref="uploadFileRef"
+              :limit="1"
+              :action="uploadPath"
+              :on-success="(value: any, uploadFile: UploadFile) => {onFileUploadSuccess(value, uploadFile, index)}"
+              :on-error="onFileUploadError"
+            >
+              <el-button type="primary">选择文件并上传</el-button>
+              <!-- <el-button type="success" @click="submitUpload">上传</el-button> -->
+              <template #tip>
+                <div class="el-upload__tip">上传文件后需要再选择文书类型</div>
+              </template>
+              <template #file="{ file }">
+                <div class="flex-row">
+                  <el-select
+                    filterable
+                    fit-input-width
+                    placeholder="请选择文书类型"
+                    class="!w-[200px]"
+                    v-model="attachment.type"
+                    @change="(value: any) => {onFileTypeChange(value, index)}"
+                  >
+                    <el-option
+                      v-for="item in FILE_TYPE"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    />
+                  </el-select>
+                  <span>&nbsp;&nbsp;</span>
+                  <el-icon :size="16">
+                    <Document />
+                  </el-icon>
+                  <span class="el-upload-list__item-file-name">{{
+                    file.name
+                  }}</span>
+                </div>
+              </template>
+            </el-upload>
+          </div>
         </div>
       </el-form-item>
     </el-form>
@@ -189,7 +194,7 @@ import { uploadPath, addRecord, updateRecord } from "@/api/case/message";
 import { getCaseInfo } from "@/api/fulfill/real/index";
 import { OpsCaseVO } from "@/api/fulfill/real/types";
 import { debounce } from "lodash-es";
-import { Loading, Document, Plus } from "@element-plus/icons-vue";
+import { Loading, Document, CirclePlus } from "@element-plus/icons-vue";
 
 interface EditDialogProp {
   visible: boolean;
@@ -198,10 +203,11 @@ interface EditDialogProp {
   handleSuccess?: (record: IMessageInfo | null) => void;
   handleClose?: () => void;
 }
-type TSelect = Pick<IMessageInfo, "userId" | "userName">;
+
 interface RuleForm {
   caseId: number;
 }
+
 enum LoadingStatus {
   DEFAULT = "",
   START = "start",
@@ -245,39 +251,24 @@ const identityType = ref(props.record?.opsIdentity);
 // 承办人身份select
 const feeType = ref(props.record?.opsFeeType);
 // 文书列表
-const attachments = reactive(
-  props.record?.attachments || [
-    {
-      name: "",
-      type: "",
-      osskey: "",
-    },
-  ]
-);
+let attachments = reactive(props.record?.attachments || []);
 // 案件ID信息查询状态
 const caseLoadingStatus = ref<LoadingStatus>(LoadingStatus.DEFAULT);
 
 // 监听props的变化
-const model = reactive<IMessageInfo>({ ...(props.record || {}) });
+let model = reactive<IMessageInfo>({ ...(props.record || {}) });
 watch(
   () => props.record,
   (newVal: IMessageInfo | null) => {
     if (newVal) {
-      model.id = newVal.id;
-      model.opsIdentity = newVal.opsIdentity;
-      model.opsFeeType = newVal.opsFeeType;
-      // 法院，案号信息使用自动计算的信息
-      model.opsCourtName = newVal.courtNames;
-      model.opsCaseNumber = newVal.caseNumbers;
+      log("--new val", newVal);
+      model = reactive<IMessageInfo>({ ...newVal });
+
       identityType.value = model.opsIdentity;
       feeType.value = model.opsFeeType;
     }
   }
 );
-
-const submitUpload = () => {
-  uploadFileRef.value!.submit();
-};
 
 // 案件ID输入，debounce 500ms后执行查询
 const handleCaseInput = debounce((value: string | number) => {
@@ -308,18 +299,21 @@ function addFile() {
   attachments.push({
     name: "",
     type: "",
-    osskey: "",
+    ossKey: "",
   });
-  console.log("attachments", attachments);
 }
 
 function onFileTypeChange(type: string, index: number) {
   fileType.value = type;
-  console.log("onFileTypeChange", type, index);
   // 更新attachments
-  const attachment = attachments[index];
-  attachment.type = type;
-  console.log("attachments", attachments);
+  if (!model.attachments || model.attachments.length <= index) {
+    model.attachments = model.attachments || [];
+    model.attachments.push({
+      type: type,
+    });
+  } else {
+    model.attachments[index].type = type;
+  }
 }
 
 function handleDialogClose() {
@@ -330,6 +324,8 @@ function handleDialogClose() {
   identityType.value = undefined;
   feeType.value = undefined;
   caseLoadingStatus.value = LoadingStatus.DEFAULT;
+  // 重置fileUpload
+  attachments = reactive([]);
   // 关闭弹窗
   visibleState.value = false;
   // 通知父组件
@@ -339,8 +335,6 @@ function handleDialogClose() {
 function handleSubmit() {
   formRef.value?.validate((valid: any) => {
     if (valid && model) {
-      model.attachments = attachments;
-      console.log("submitAction", attachments, attachments.value, model);
       let submitAction = model.id ? updateRecord : addRecord;
       submitAction(model).then(() => {
         ElMessage.success("操作成功");
@@ -359,13 +353,19 @@ function onFileUploadSuccess(
   uploadFile: UploadFile,
   index: number
 ) {
-  console.log("onFileUploadSuccess", response, uploadFile, index);
   if (response && response.data && uploadFile) {
     // 更新attachments
-    const attachment = attachments[index];
-    attachment.name = uploadFile.name;
-    attachment.osskey = response.data.ossKey;
-    console.log("attachments", attachments);
+    if (!model.attachments || model.attachments.length <= index) {
+      model.attachments = model.attachments || [];
+      model.attachments.push({
+        name: uploadFile.name,
+        ossKey: response.data.ossKey,
+      });
+    } else {
+      model.attachments[index] = { ...attachments[index] };
+      model.attachments[index].name = uploadFile.name;
+      model.attachments[index].ossKey = response.data.ossKey;
+    }
   }
 }
 
@@ -374,13 +374,8 @@ function onFileUploadError(
   uploadFile: UploadFile,
   uploadFiles: UploadFiles
 ) {
-  console.log("onFileUploadError", error, uploadFile, uploadFiles);
   ElMessage.error("上传失败，请重试");
 }
-
-onMounted(() => {
-  console.log("dialog mounted");
-});
 </script>
 
 <style>
@@ -399,5 +394,20 @@ onMounted(() => {
   display: flex;
   flex-direction: row;
   align-items: center;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+}
+
+.add-file {
+  margin: 5px 0 10px;
+}
+
+.upload-file {
+  margin-bottom: 10px;
 }
 </style>

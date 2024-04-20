@@ -41,7 +41,7 @@ export interface IAttachment {
   name?: string;
   type?: string;
   url?: string;
-  osskey?: string;
+  ossKey?: string;
 }
 
 // 自动提取的关键信息

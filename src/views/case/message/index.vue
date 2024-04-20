@@ -163,7 +163,6 @@ const dialog = reactive<{
 
 /** 查询 */
 function handleQuery() {
-  console.log("searchFormData", searchFormData);
   loading.value = true;
   getList(searchFormData)
     .then(({ data }) => {
@@ -176,9 +175,11 @@ function handleQuery() {
 }
 
 function openDialog(row?: IMessageInfo) {
-  dialog.visible = true;
-  dialog.title = "短信录入";
-  dialog.record = row;
+  if (row) {
+    dialog.visible = true;
+    dialog.title = "短信录入";
+    dialog.record = row;
+  }
 }
 
 function handleDialogSuccess(record: IMessageInfo | null) {
