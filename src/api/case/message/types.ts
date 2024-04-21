@@ -47,9 +47,10 @@ export interface IAttachment {
 
 // 自动提取的关键信息
 export interface IAutoNoticeInfo {
-  courtNames?: string;
-  persons?: string;
-  caseNumbers?: string;
-  phones?: string;
-  links?: string;
+  courtName?: string;
+  person?: string;
+  caseNumber?: string;
+  phone?: string;
+  link?: string;
+  entities?: string[];
 }

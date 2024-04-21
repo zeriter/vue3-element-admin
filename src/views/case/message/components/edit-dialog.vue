@@ -5,118 +5,148 @@
     width="1000px"
     @close="handleDialogClose"
   >
-    <el-form ref="formRef" :model="model" :rules="rules" label-width="120px">
-      <el-form-item label="案件ID" prop="caseId" required>
-        <el-input
-          v-model="model.caseId"
-          placeholder="请输入关联的案件ID（暂时只支持手动输入，后续可优化为查询后选择）"
-          type="number"
-          @input="handleCaseInput"
-        >
-          <template #prefix>
-            <div
-              class="el-form-item__info"
-              v-show="
-                model.caseId &&
-                caseLoadingStatus === LoadingStatus.END &&
-                !model.hasCaseDetail
-              "
+    <el-form ref="formRef" :model="model" :rules="rules">
+      <el-row :gutter="20">
+        <div style="margin-bottom: 10px">
+          <el-text type="info">{{ model.content }}</el-text>
+        </div>
+        <div>
+          <el-tag
+            v-for="(tag, index) in model.entities"
+            :key="index"
+            @click="copyToClipboard(tag)"
+            style=" margin-top: 10px;margin-right: 10px; cursor: pointer"
+            >{{ tag }}</el-tag
+          >
+        </div>
+      </el-row>
+      <el-divider />
+      <el-row :gutter="20">
+        <el-col :span="6">
+          <el-form-item label="案件ID" prop="caseId" required>
+            <el-input
+              v-model="model.caseId"
+              placeholder="请输入关联的案件ID"
+              type="number"
+              @input="handleCaseInput"
             >
-              未查询到对应案件ID的信息，请手动输入后续表单信息
-            </div>
-          </template>
-          <template #suffix>
-            <el-icon :size="16" v-if="caseLoadingStatus === LoadingStatus.START"
-              ><Loading
-            /></el-icon>
-          </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="法院" prop="opsCourtName">
-        <el-input
-          v-model="model.opsCourtName"
-          placeholder="请输入短信中的法院名称"
-        />
-      </el-form-item>
-      <el-form-item label="原告" prop="opsPlaintiff">
-        <el-input
-          v-model="model.opsPlaintiff"
-          placeholder="请输入短信中的原告"
-        />
-      </el-form-item>
-      <el-form-item label="被告" prop="opsDefendant">
-        <el-input
-          v-model="model.opsDefendant"
-          placeholder="请输入短信中的被告"
-        />
-      </el-form-item>
-      <el-form-item label="案号" prop="opsCaseNumber">
-        <el-input
-          v-model="model.opsCaseNumber"
-          placeholder="请输入短信中的案号"
-        />
-      </el-form-item>
-      <el-form-item label="承办人" prop="opsExecutor">
-        <el-input
-          v-model="model.opsExecutor"
-          placeholder="请输入短信中的承办人"
-        />
-      </el-form-item>
-      <el-form-item label="承办人身份" prop="opsIdentity">
-        <el-select
-          v-model="identityType"
-          filterable
-          fit-input-width
-          placeholder="请选择身份类型"
-          class="!w-[200px]"
-        >
-          <el-option
-            v-for="item in IDENTITY_TYPE"
-            :key="item"
-            :label="item"
-            :value="item"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="承办人电话" prop="opsPhone">
-        <el-input
-          v-model="model.opsPhone"
-          placeholder="请输入短信中的承办人电话"
-        />
-      </el-form-item>
-      <el-form-item label="缴费原因" prop="opsFeeType">
-        <el-select
-          v-model="feeType"
-          filterable
-          fit-input-width
-          placeholder="请选择缴费类型"
-          class="!w-[100px]"
-        >
-          <el-option
-            v-for="item in FEE_TYPE"
-            :key="item"
-            :label="item"
-            :value="item"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="缴费金额" prop="opsFeeAmount">
-        <el-input
-          v-model="model.opsFeeAmount"
-          placeholder="请输入缴费金额"
-          type="number"
-          class="!w-[200px]"
-        />
-      </el-form-item>
-      <el-form-item label="开庭时间" prop="opsCourtTime">
-        <el-date-picker
-          v-model="model.opsCourtTime"
-          type="datetime"
-          placeholder="请选择开庭时间"
-          format="YYYY-MM-DD hh:mm"
-          value-format="YYYY-MM-DD hh:mm"
-        />
-      </el-form-item>
+              <template #prefix>
+                <div
+                  class="el-form-item__info"
+                  v-show="
+                    model.caseId &&
+                    caseLoadingStatus === LoadingStatus.END &&
+                    !model.hasCaseDetail
+                  "
+                >
+                  未查询到对应案件ID的信息，请手动输入后续表单信息
+                </div>
+              </template>
+              <template #suffix>
+                <el-icon
+                  :size="16"
+                  v-if="caseLoadingStatus === LoadingStatus.START"
+                  ><Loading
+                /></el-icon>
+              </template>
+            </el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="法院" prop="opsCourtName">
+            <el-input
+              v-model="model.opsCourtName"
+              placeholder="请输入法院名称"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="原告" prop="opsPlaintiff">
+            <el-input v-model="model.opsPlaintiff" placeholder="请输入原告" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="被告" prop="opsDefendant">
+            <el-input v-model="model.opsDefendant" placeholder="请输入被告" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20" style="margin-bottom: 20px">
+        <el-col :span="6">
+          <el-form-item label="案号" prop="opsCaseNumber">
+            <el-input v-model="model.opsCaseNumber" placeholder="请输入案号" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="承办人" prop="opsExecutor">
+            <el-input v-model="model.opsExecutor" placeholder="请输入承办人" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="承办人身份" prop="opsIdentity">
+            <el-select
+              v-model="identityType"
+              filterable
+              fit-input-width
+              placeholder="请选择身份类型"
+              class="!w-[200px]"
+            >
+              <el-option
+                v-for="item in IDENTITY_TYPE"
+                :key="item"
+                :label="item"
+                :value="item"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="承办人电话" prop="opsPhone">
+            <el-input v-model="model.opsPhone" placeholder="请输入承办人电话" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="8">
+          <el-form-item label="缴费原因" prop="opsFeeType">
+            <el-select
+              v-model="feeType"
+              filterable
+              clearable
+              fit-input-width
+              placeholder="请选择缴费类型"
+            >
+              <el-option
+                v-for="item in FEE_TYPE"
+                :key="item"
+                :label="item"
+                :value="item"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="缴费金额" prop="opsFeeAmount">
+            <el-input
+              v-model="model.opsFeeAmount"
+              placeholder="请输入缴费金额"
+              type="number"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="开庭时间" prop="opsCourtTime">
+            <el-date-picker
+              v-model="model.opsCourtTime"
+              type="datetime"
+              placeholder="请选择开庭时间"
+              format="YYYY-MM-DD hh:mm"
+              value-format="YYYY-MM-DD hh:mm"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-divider />
       <el-form-item label="上传文书">
         <div class="flex-column">
           <el-icon class="add-file" :size="20" @click="addFile"
@@ -256,17 +286,18 @@ let attachments = reactive(props.record?.attachments || []);
 const caseLoadingStatus = ref<LoadingStatus>(LoadingStatus.DEFAULT);
 
 // 监听props的变化
-let model = reactive<IMessageInfo>({
+let model = ref<IMessageInfo>({
   ...(props.record || {}),
 });
 watch(
   () => props.record,
   (newVal: IMessageInfo | null) => {
     if (newVal) {
-      model = reactive<IMessageInfo>({ ...newVal });
+      model.value = reactive<IMessageInfo>({ ...newVal });
+      identityType.value = model.value.opsIdentity;
+      feeType.value = model.value.opsFeeType;
 
-      identityType.value = model.opsIdentity;
-      feeType.value = model.opsFeeType;
+      model.value.opsCaseNumber = model.value.caseNumber;
     }
   }
 );
@@ -279,15 +310,15 @@ const handleCaseInput = debounce((value: string | number) => {
       .then(({ data }) => {
         if (data) {
           const detail = data as OpsCaseVO;
-          model.hasCaseDetail = true;
-          model.opsCourtName = detail.courtShortName;
-          model.opsPlaintiff = detail.spvName;
-          model.opsDefendant = detail.borrowerName;
+          model.value.hasCaseDetail = true;
+          model.value.opsCourtName = detail.courtShortName;
+          model.value.opsPlaintiff = detail.spvName;
+          model.value.opsDefendant = detail.borrowerName;
         } else {
-          model.hasCaseDetail = false;
-          model.opsCourtName = "";
-          model.opsPlaintiff = "";
-          model.opsDefendant = "";
+          model.value.hasCaseDetail = false;
+          model.value.opsCourtName = "";
+          model.value.opsPlaintiff = "";
+          model.value.opsDefendant = "";
         }
       })
       .finally(() => {
@@ -307,21 +338,21 @@ function addFile() {
 function onFileTypeChange(type: string, index: number) {
   fileType.value = type;
   // 更新attachments
-  if (!model.attachments || model.attachments.length <= index) {
-    model.attachments = model.attachments || [];
-    model.attachments.push({
+  if (!model.value.attachments || model.value.attachments.length <= index) {
+    model.value.attachments = model.value.attachments || [];
+    model.value.attachments.push({
       type: type,
     });
   } else {
-    model.attachments[index].type = type;
+    model.value.attachments[index].type = type;
   }
 }
 
 function handleDialogClose() {
   // 重置form
   formRef.value?.resetFields();
-  model.caseId = undefined;
-  model.hasCaseDetail = false;
+  model.value.caseId = undefined;
+  model.value.hasCaseDetail = false;
   identityType.value = undefined;
   feeType.value = undefined;
   caseLoadingStatus.value = LoadingStatus.DEFAULT;
@@ -335,15 +366,15 @@ function handleDialogClose() {
 
 function handleSubmit() {
   formRef.value?.validate((valid: any) => {
-    if (valid && model) {
-      let submitAction = model.id ? updateRecord : addRecord;
-      submitAction(model).then(() => {
+    if (valid && model.value) {
+      let submitAction = model.value.id ? updateRecord : addRecord;
+      submitAction(model.value).then(() => {
         ElMessage.success("操作成功");
 
         // 关闭弹窗
         handleDialogClose();
         // 通知父组件
-        props.handleSuccess && props.handleSuccess(model);
+        props.handleSuccess && props.handleSuccess(model.value);
       });
     }
   });
@@ -356,16 +387,16 @@ function onFileUploadSuccess(
 ) {
   if (response && response.data && uploadFile) {
     // 更新attachments
-    if (!model.attachments || model.attachments.length <= index) {
-      model.attachments = model.attachments || [];
-      model.attachments.push({
+    if (!model.value.attachments || model.value.attachments.length <= index) {
+      model.value.attachments = model.value.attachments || [];
+      model.value.attachments.push({
         name: uploadFile.name,
         ossKey: response.data.ossKey,
       });
     } else {
-      model.attachments[index] = { ...attachments[index] };
-      model.attachments[index].name = uploadFile.name;
-      model.attachments[index].ossKey = response.data.ossKey;
+      model.value.attachments[index] = { ...attachments[index] };
+      model.value.attachments[index].name = uploadFile.name;
+      model.value.attachments[index].ossKey = response.data.ossKey;
     }
   }
 }
@@ -376,6 +407,15 @@ function onFileUploadError(
   uploadFiles: UploadFiles
 ) {
   ElMessage.error("上传失败，请重试");
+}
+
+function copyToClipboard(tag: string) {
+  if (tag.startsWith("http")) {
+    window.open(tag, "_blank");
+  } else {
+    navigator.clipboard.writeText(tag);
+    ElMessage.success("已复制到剪贴板");
+  }
 }
 </script>
 
