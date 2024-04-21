@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useUserStoreHook } from "@/store/modules/user";
 import {
   Close,
   Plus,
@@ -90,6 +91,35 @@ defineOptions({
   name: "Case",
   inheritAttrs: false,
 });
+
+function matchPermPrefix(requiredPerm: string, perm: string): boolean {
+  if (requiredPerm.endsWith("*")) {
+    requiredPerm = requiredPerm.slice(0, -1);
+    return perm.startsWith(requiredPerm);
+  } else {
+    return requiredPerm === perm;
+  }
+}
+
+function anyMatchPermPrefix(requiredPerms: string[], perm: string): boolean {
+  for (const requiredPerm of requiredPerms) {
+    if (matchPermPrefix(requiredPerm, perm)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function hasPerm(requiredPerms: string[]) {
+  const { roles, perms } = useUserStoreHook().user;
+  if (roles.includes("ROOT")) {
+    return true;
+  }
+  const hasPerm = perms?.some((perm) => {
+    return anyMatchPermPrefix(requiredPerms, perm);
+  });
+  return hasPerm;
+}
 
 const queryFormRef = ref(ElForm);
 
@@ -1033,7 +1063,11 @@ onMounted(() => {
           </el-form-item>
         </div>
         <div>
-          <el-form-item prop="keywordsFollowup" label="办案日志">
+          <el-form-item
+            prop="keywordsFollowup"
+            v-hasPerm="['case:query:sensitive']"
+            label="办案日志"
+          >
             <el-input
               v-model="queryParams.keywordsFollowup"
               placeholder="日志内容"
@@ -1043,7 +1077,11 @@ onMounted(() => {
               @change="handleQuery(false)"
             />
           </el-form-item>
-          <el-form-item label="录入方式" prop="eventRecordMethod">
+          <el-form-item
+            label="录入方式"
+            v-hasPerm="['case:query:sensitive']"
+            prop="eventRecordMethod"
+          >
             <el-select
               v-model="queryParams.eventRecordMethod"
               clearable
@@ -1056,7 +1094,11 @@ onMounted(() => {
               <el-option key="`系统录入`" label="系统录入" value="0" />
             </el-select>
           </el-form-item>
-          <el-form-item label="跟进类型" prop="eventTypes">
+          <el-form-item
+            label="跟进类型"
+            v-hasPerm="['case:query:sensitive']"
+            prop="eventTypes"
+          >
             <el-select
               v-model="queryParams.eventTypes"
               clearable
@@ -1076,7 +1118,11 @@ onMounted(() => {
           </el-form-item>
         </div>
         <div>
-          <el-form-item label="案源方" prop="clientIds">
+          <el-form-item
+            label="案源方"
+            v-hasPerm="['case:query:sensitive']"
+            prop="clientIds"
+          >
             <el-select
               v-model="queryParams.clientIds"
               placeholder="全部"
@@ -1096,13 +1142,18 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="委案批次" prop="batchIds">
+          <el-form-item
+            label="委案批次"
+            v-hasPerm="['case:query:sensitive']"
+            prop="batchIds"
+          >
             <el-select
               v-model="queryParams.batchIds"
               placeholder="全部"
               filterable
               clearable
               multiple
+              v-hasPerm="['case:query:sensitive']"
               class="!w-[150px]"
               @change="handleQuery"
             >
@@ -1114,7 +1165,11 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="律师" prop="lawyerIds">
+          <el-form-item
+            label="律师"
+            v-hasPerm="['case:query:sensitive']"
+            prop="lawyerIds"
+          >
             <el-select
               v-model="queryParams.lawyerIds"
               filterable
@@ -1135,7 +1190,11 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="提交账号" prop="lawyerAccountIds">
+          <el-form-item
+            label="提交账号"
+            v-hasPerm="['case:query:sensitive']"
+            prop="lawyerAccountIds"
+          >
             <el-select
               v-model="queryParams.lawyerAccountIds"
               filterable
@@ -1158,6 +1217,7 @@ onMounted(() => {
           </el-form-item>
           <el-form-item
             label="交接律师"
+            v-hasPerm="['case:query:sensitive']"
             prop="fromLawyerIds"
             v-if="viewPanel.includes('分案')"
           >
@@ -1181,12 +1241,17 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="批次模板" prop="sueTplIds">
+          <el-form-item
+            label="批次模板"
+            v-hasPerm="['case:query:sensitive']"
+            prop="sueTplIds"
+          >
             <el-select
               v-model="queryParams.sueTplIds"
               filterable
               clearable
               multiple
+              v-hasPerm="['case:query:sensitive']"
               fit-input-width
               @change="handleQuery"
               placeholder="全部"
@@ -1204,7 +1269,11 @@ onMounted(() => {
           </el-form-item>
         </div>
         <div>
-          <el-form-item label="省份" prop="provinces">
+          <el-form-item
+            label="省份"
+            v-hasPerm="['case:query:sensitive']"
+            prop="provinces"
+          >
             <el-select
               v-model="queryParams.provinces"
               filterable
@@ -1225,7 +1294,11 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="城市(区号)" prop="areaCodes">
+          <el-form-item
+            label="城市(区号)"
+            v-hasPerm="['case:query:sensitive']"
+            prop="areaCodes"
+          >
             <el-select
               v-model="queryParams.areaCodes"
               filterable
@@ -1268,7 +1341,11 @@ onMounted(() => {
           </el-form-item>
         </div>
         <div>
-          <el-form-item label="案件状态" prop="stateIds">
+          <el-form-item
+            label="案件状态"
+            v-hasPerm="['case:query:sensitive']"
+            prop="stateIds"
+          >
             <el-select
               v-model="queryParams.stateIds"
               filterable
@@ -1291,6 +1368,7 @@ onMounted(() => {
             v-if="viewPanel.includes('立案')"
             label="RPA提交状态"
             prop="submitStates"
+            v-hasPerm="['case:query:sensitive']"
           >
             <el-select
               v-model="queryParams.submitStates"
@@ -1312,7 +1390,11 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="立案平台状态" prop="platformStates">
+          <el-form-item
+            label="立案平台状态"
+            v-hasPerm="['case:query:sensitive']"
+            prop="platformStates"
+          >
             <el-select
               v-model="queryParams.platformStates"
               filterable
@@ -1379,7 +1461,7 @@ onMounted(() => {
             </el-select>
           </el-form-item>
         </div>
-        <el-form-item label="跟进时间">
+        <el-form-item label="跟进时间" v-hasPerm="['case:query:sensitive']">
           <el-date-picker
             class="!w-[240px]"
             v-model="dateTimeRange"
@@ -1481,7 +1563,11 @@ onMounted(() => {
             <pagination
               style="float: right"
               v-if="total > 0"
-              layout="total, prev, pager, next, sizes"
+              :layout="
+                hasPerm(['case:query:sensitive'])
+                  ? 'total, prev, pager, next, sizes'
+                  : 'total, prev, pager, next'
+              "
               v-model:total="total"
               small
               :page-sizes="[10, 50, 100, 200, 500, 1000]"
@@ -1522,7 +1608,7 @@ onMounted(() => {
           min-width="100"
           fixed="left"
           sortable="custom"
-          v-if="viewPanel.includes('立案')"
+          v-if="!viewPanel.includes('巡案')"
         />
         <el-table-column
           label="律师"
@@ -1533,13 +1619,14 @@ onMounted(() => {
           sortable="custom"
           v-if="!viewPanel.includes('巡案')"
         />
+
         <el-table-column
           label="案源方"
           align="center"
           prop="client"
           min-width="80"
           fixed="left"
-          v-if="viewPanel.includes('立案')"
+          v-if="viewPanel.includes('立案') || viewPanel.includes('分案')"
         />
         <el-table-column
           label="被告"
@@ -1943,6 +2030,12 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column
+          label="原告"
+          align="center"
+          prop="spvName"
+          min-width="150"
+        />
+        <el-table-column
           label="本息总和"
           align="center"
           prop="sueDebtTotalAmount"
@@ -1972,7 +2065,11 @@ onMounted(() => {
       </el-table>
       <pagination
         v-if="total > 0"
-        layout="total, prev, pager, next, sizes"
+        :layout="
+          hasPerm(['case:query:sensitive'])
+            ? 'total, prev, pager, next, sizes'
+            : 'total, prev, pager, next'
+        "
         v-model:total="total"
         small
         :page-sizes="[10, 50, 100, 200, 500, 1000]"

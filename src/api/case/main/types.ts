@@ -33,7 +33,7 @@ export interface CasePageVO {
   lawyerId?: number;
   lawyer?: string;
   client?: string;
-  plaintiff?: string;
+  spvName?: string;
   sueTpl?: string;
   courtShortName?: string;
   ccProjectAlias?: string;
