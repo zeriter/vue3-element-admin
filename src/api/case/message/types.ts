@@ -32,6 +32,7 @@ export interface IMessageForm {
   opsFeeType?: string;
   opsFeeAmount?: number;
   opsCourtTime?: string;
+  opsRemark?: string;
   attachments?: IAttachment[];
   hasCaseDetail?: boolean;
 }

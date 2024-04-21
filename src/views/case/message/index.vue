@@ -12,20 +12,20 @@
           />
         </el-form-item>
         <el-form-item label="短信ID范围">
-          <span>从 </span>
+          <span>从</span>
           <el-input
             v-model="searchFormData.idStart"
             placeholder="id"
             clearable
-            style="width: 80px"
+            style="width: 80px; margin-right: 5px; margin-left: 5px"
             @keyup.enter="handleQuery"
           />
-          <span>到 </span>
+          <span>到</span>
           <el-input
             v-model="searchFormData.idEnd"
             placeholder="id"
             clearable
-            style="width: 80px"
+            style="width: 80px; margin-right: 5px; margin-left: 5px"
             @keyup.enter="handleQuery"
           />
         </el-form-item>
@@ -37,17 +37,29 @@
             <el-radio-button label="忽略" value="忽略" />
           </el-radio-group>
         </el-form-item>
-        <el-form-item>
-          <el-checkbox
-            label="包含链接"
+        <el-form-item label="包含链接">
+          <el-select
             v-model="searchFormData.hasUrl"
-            :change="handleQuery"
-          />
-          <el-checkbox
-            label="包含案号"
+            clearable
+            fit-input-width
+            placeholder="全部"
+            class="!w-[120px]"
+          >
+            <el-option key="`是`" label="是" value="是" />
+            <el-option key="`否`" label="否" value="否" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="包含案号">
+          <el-select
             v-model="searchFormData.hasCaseNumber"
-            :change="handleQuery"
-          />
+            clearable
+            fit-input-width
+            placeholder="全部"
+            class="!w-[120px]"
+          >
+            <el-option key="`是`" label="是" value="是" />
+            <el-option key="`否`" label="否" value="否" />
+          </el-select>
         </el-form-item>
 
         <el-form-item>
@@ -171,11 +183,15 @@ import { Document } from "@element-plus/icons-vue";
 
 // 搜索数据
 const searchFormRef = ref(ElForm);
-const searchFormData = reactive<IMessageSearch>({
+
+const searchFormDataOrg = reactive<IMessageSearch>({
   pageNum: 1,
   pageSize: 10,
   state: "",
 });
+const searchFormDataReactive = useStorage("searchFormData", searchFormDataOrg);
+const searchFormData = searchFormDataReactive.value;
+
 // 表单数据
 const pageData = ref<IMessageInfo[]>();
 // 表格加载状态

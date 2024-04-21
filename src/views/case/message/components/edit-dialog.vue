@@ -15,7 +15,7 @@
             v-for="(tag, index) in model.entities"
             :key="index"
             @click="copyToClipboard(tag)"
-            style=" margin-top: 10px;margin-right: 10px; cursor: pointer"
+            style="margin-top: 10px; margin-right: 10px; cursor: pointer"
             >{{ tag }}</el-tag
           >
         </div>
@@ -23,7 +23,7 @@
       <el-divider />
       <el-row :gutter="20">
         <el-col :span="6">
-          <el-form-item label="案件ID" prop="caseId" required>
+          <el-form-item label="案件ID" prop="caseId">
             <el-input
               v-model="model.caseId"
               placeholder="请输入关联的案件ID"
@@ -85,7 +85,7 @@
         <el-col :span="6">
           <el-form-item label="承办人身份" prop="opsIdentity">
             <el-select
-              v-model="identityType"
+              v-model="model.opsIdentity"
               filterable
               fit-input-width
               placeholder="请选择身份类型"
@@ -110,7 +110,7 @@
         <el-col :span="8">
           <el-form-item label="缴费原因" prop="opsFeeType">
             <el-select
-              v-model="feeType"
+              v-model="model.opsFeeType"
               filterable
               clearable
               fit-input-width
@@ -140,8 +140,19 @@
               v-model="model.opsCourtTime"
               type="datetime"
               placeholder="请选择开庭时间"
-              format="YYYY-MM-DD hh:mm"
-              value-format="YYYY-MM-DD hh:mm"
+              format="YYYY-MM-DD HH:mm"
+              value-format="YYYY-MM-DD HH:mm"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="24">
+          <el-form-item label="备注" prop="opsRemark">
+            <el-input
+              type="textarea"
+              v-model="model.opsRemark"
+              placeholder="请输入备注"
             />
           </el-form-item>
         </el-col>
@@ -167,7 +178,11 @@
               <el-button type="primary">选择文件并上传</el-button>
               <!-- <el-button type="success" @click="submitUpload">上传</el-button> -->
               <template #tip>
-                <div class="el-upload__tip">上传文件后需要再选择文书类型</div>
+                <div class="el-upload__tip">
+                  上传文件后需要再选择文书类型，<el-text type="warning"
+                    >单个文件大小不超过10MB</el-text
+                  >
+                </div>
               </template>
               <template #file="{ file }">
                 <div class="flex-row">
@@ -261,9 +276,7 @@ const FILE_TYPE = [
   "查控结果",
 ];
 
-const rules = reactive<FormRules<RuleForm>>({
-  caseId: [{ required: true, message: "请输入案件ID", trigger: "blur" }],
-});
+const rules = reactive<FormRules<RuleForm>>({});
 const uploadFileRef = ref<UploadInstance>();
 const fileType = ref("");
 
@@ -276,10 +289,6 @@ let visibleState = computed({
   },
 });
 
-// 承办人身份select
-const identityType = ref(props.record?.opsIdentity);
-// 承办人身份select
-const feeType = ref(props.record?.opsFeeType);
 // 文书列表
 let attachments = reactive(props.record?.attachments || []);
 // 案件ID信息查询状态
@@ -294,10 +303,9 @@ watch(
   (newVal: IMessageInfo | null) => {
     if (newVal) {
       model.value = reactive<IMessageInfo>({ ...newVal });
-      identityType.value = model.value.opsIdentity;
-      feeType.value = model.value.opsFeeType;
-
-      model.value.opsCaseNumber = model.value.caseNumber;
+      if (!model.value.opsCaseNumber) {
+        model.value.opsCaseNumber = model.value.caseNumber;
+      }
     }
   }
 );
@@ -351,10 +359,7 @@ function onFileTypeChange(type: string, index: number) {
 function handleDialogClose() {
   // 重置form
   formRef.value?.resetFields();
-  model.value.caseId = undefined;
   model.value.hasCaseDetail = false;
-  identityType.value = undefined;
-  feeType.value = undefined;
   caseLoadingStatus.value = LoadingStatus.DEFAULT;
   // 重置fileUpload
   attachments = reactive([]);
