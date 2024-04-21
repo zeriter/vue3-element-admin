@@ -80,21 +80,38 @@
           min-width="100"
         />
         <el-table-column
-          label="接收手机"
+          label="接收号码"
           align="center"
-          prop="phoneName"
-          min-width="100"
-        />
+          prop="phoneNumber"
+          width="80"
+        >
+          <template #default="scope">
+            {{
+              scope.row.phoneNumber.substring(
+                0,
+                scope.row.phoneNumber.length - 4
+              )
+            }}<el-text
+              style="cursor: pointer; border-bottom: 1px dashed #000"
+              @click="
+                copyToClipboard(
+                  scope.row.phoneNumber.substring(
+                    scope.row.phoneNumber.length - 4
+                  )
+                )
+              "
+              >{{
+                scope.row.phoneNumber.substring(
+                  scope.row.phoneNumber.length - 4
+                )
+              }}</el-text
+            >
+          </template>
+        </el-table-column>
         <el-table-column
           label="接收时间"
           align="center"
           prop="receiveTime"
-          min-width="100"
-        />
-        <el-table-column
-          label="发送号码"
-          align="center"
-          prop="sendPhoneNumber"
           min-width="100"
         />
         <el-table-column
@@ -130,6 +147,18 @@
             </div>
           </template>
         </el-table-column>
+        <el-table-column
+          label="接收手机"
+          align="center"
+          prop="phoneName"
+          min-width="100"
+        />
+        <el-table-column
+          label="发送号码"
+          align="center"
+          prop="sendPhoneNumber"
+          min-width="100"
+        />
         <el-table-column
           label="处理状态"
           align="center"
@@ -238,6 +267,11 @@ function handleDialogSuccess(record: IMessageInfo | null) {
 
 function handleDialogClose() {
   dialog.record = null;
+}
+
+function copyToClipboard(tag: string) {
+  navigator.clipboard.writeText(tag);
+  ElMessage.success("手机号后四位已复制到剪贴板");
 }
 
 onMounted(() => {
