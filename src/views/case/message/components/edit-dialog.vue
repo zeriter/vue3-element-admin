@@ -372,6 +372,7 @@ function handleDialogClose() {
 function handleSubmit() {
   formRef.value?.validate((valid: any) => {
     if (valid && model.value) {
+      model.value.state = "已处理";
       let submitAction = model.value.id ? updateRecord : addRecord;
       submitAction(model.value).then(() => {
         ElMessage.success("操作成功");

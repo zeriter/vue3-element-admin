@@ -38,9 +38,9 @@ export function updateRecord(data: IMessageInfo) {
   });
 }
 
-export function deleteRecords(ids: string) {
+export function deleteRecord(id: number) {
   return request({
-    url: root_path + ids,
+    url: root_path + id,
     method: "delete",
   });
 }

@@ -34,7 +34,7 @@
             <el-radio-button label="不限" value="" />
             <el-radio-button label="未处理" value="未处理" />
             <el-radio-button label="已处理" value="已处理" />
-            <el-radio-button label="忽略" value="忽略" />
+            <el-radio-button label="已忽略" value="已忽略" />
           </el-radio-group>
         </el-form-item>
         <el-form-item label="包含链接">
@@ -170,7 +170,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" align="center" fixed="right" width="100">
+        <el-table-column label="操作" align="center" fixed="right" width="200">
           <template #default="scope">
             <el-button
               type="primary"
@@ -178,6 +178,20 @@
               size="small"
               @click="openDialog(scope.row)"
               ><i-ep-edit />处理</el-button
+            >
+            <el-button
+              type="primary"
+              link
+              size="small"
+              @click="handleIgnore(scope.row)"
+              ><i-ep-remove />忽略</el-button
+            >
+            <el-button
+              type="primary"
+              link
+              size="small"
+              @click="handleDelete(scope.row)"
+              ><i-ep-delete />删除</el-button
             >
           </template>
         </el-table-column>
@@ -209,6 +223,7 @@ import { IMessageSearch, IMessageInfo } from "@/api/case/message/types";
 import { getList } from "@/api/case/message";
 import EditDialog from "./components/edit-dialog.vue";
 import { Document } from "@element-plus/icons-vue";
+import { updateRecord, addRecord, deleteRecord } from "@/api/case/message";
 
 // 搜索数据
 const searchFormRef = ref(ElForm);
@@ -251,6 +266,41 @@ function handleQuery() {
     .finally(() => {
       loading.value = false;
     });
+}
+
+function handleIgnore(smsEntranceVO: IMessageInfo) {
+  smsEntranceVO.state = "已忽略";
+  ElMessageBox.confirm("确认忽略短信?", "警告", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
+  }).then(() => {
+    let submitAction = smsEntranceVO.id ? updateRecord : addRecord;
+    submitAction(smsEntranceVO).then(() => {
+      ElMessage.success("忽略成功");
+      handleQuery();
+    });
+  });
+}
+
+function handleDelete(smsEntranceVO: IMessageInfo) {
+  if (!smsEntranceVO.id) {
+    ElMessage.warning("没有处理记录，无需删除。");
+    return;
+  }
+
+  ElMessageBox.confirm("确认删除处理记录?", "警告", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
+  }).then(() => {
+    if (smsEntranceVO.id) {
+      deleteRecord(smsEntranceVO.id).then(() => {
+        ElMessage.success("删除成功");
+        handleQuery();
+      });
+    }
+  });
 }
 
 function openDialog(row?: IMessageInfo) {
