@@ -37,7 +37,7 @@
             <el-radio-button label="已忽略" value="已忽略" />
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="包含链接">
+        <el-form-item label="包含链接" prop="hasUrl">
           <el-select
             v-model="searchFormData.hasUrl"
             clearable
@@ -49,7 +49,7 @@
             <el-option key="`否`" label="否" value="否" />
           </el-select>
         </el-form-item>
-        <el-form-item label="包含案号">
+        <el-form-item label="包含案号" prop="hasCaseNumber">
           <el-select
             v-model="searchFormData.hasCaseNumber"
             clearable
@@ -66,6 +66,7 @@
           <el-button type="primary" @click="handleQuery"
             ><i-ep-search />搜索</el-button
           >
+          <el-button @click="resetQuery"><i-ep-close />重置</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -266,6 +267,17 @@ function handleQuery() {
     .finally(() => {
       loading.value = false;
     });
+}
+
+function resetQuery() {
+  searchFormData.pageNum = 1;
+  searchFormData.keywords = undefined;
+  searchFormData.idStart = undefined;
+  searchFormData.idEnd = undefined;
+  searchFormData.hasUrl = undefined;
+  searchFormData.state = undefined;
+  searchFormData.hasCaseNumber = undefined;
+  handleQuery();
 }
 
 function handleIgnore(smsEntranceVO: IMessageInfo) {

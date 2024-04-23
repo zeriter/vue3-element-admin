@@ -1709,7 +1709,7 @@ onMounted(() => {
                   @mouseleave="isLogHovering = undefined"
                   @dblclick="openAddEffectiveActionDialog(scope.row, item)"
                 >
-                  <div style="display: flex">
+                  <div style="display: flex; white-space: pre-line">
                     <div>
                       <span style="color: gray"
                         >[{{ eventTypeNameMap[item.eventType] }}

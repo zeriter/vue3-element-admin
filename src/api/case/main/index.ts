@@ -3,6 +3,7 @@ import { AxiosPromise } from "axios";
 import {
   CasePageResult,
   CasePageQuery,
+  CaseQuery,
   CaseBatchVO,
   MaterialVO,
   CaseMaterialVO,
@@ -24,6 +25,19 @@ export function listCases(
     url: root_path + "listCases",
     method: "get",
     params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
+  });
+}
+
+export function queryCaseByDefendant(
+  caseQuery?: CaseQuery
+): AxiosPromise<CasePageVO> {
+  return request({
+    url: root_path + "queryCaseByDefendant",
+    method: "get",
+    params: caseQuery,
     paramsSerializer: function (params) {
       return qs.stringify(params, { arrayFormat: "repeat" });
     },

@@ -26,6 +26,11 @@ export interface CasePageQuery extends PageQuery {
   sortOrder?: string;
 }
 
+export interface CaseQuery {
+  defendants?: string[];
+  courts?: string[];
+}
+
 export type CasePageResult = PageResult<CasePageVO[]>;
 
 export interface CasePageVO {
