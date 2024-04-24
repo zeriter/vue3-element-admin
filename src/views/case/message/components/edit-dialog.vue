@@ -178,7 +178,7 @@
             ref="uploadFileRef"
             v-model:file-list="model.attachments"
             :limit="20"
-            accept="application/pdf, image/*"
+            accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx"
             :action="uploadPath"
             :before-upload="beforeUpload"
             :on-success="onFileUploadSuccess"
