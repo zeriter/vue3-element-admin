@@ -112,7 +112,6 @@
             <el-select
               v-model="model.opsFeeType"
               filterable
-              clearable
               fit-input-width
               placeholder="请选择缴费类型"
             >
@@ -160,58 +159,34 @@
       <el-divider />
       <el-form-item label="上传文书">
         <div class="flex-column">
-          <el-icon class="add-file" :size="20" @click="addFile"
-            ><CirclePlus
-          /></el-icon>
-          <div
-            class="upload-file"
-            v-for="(attachment, index) in attachments"
-            :key="attachment.name"
+          <el-select
+            filterable
+            fit-input-width
+            placeholder="请选择文书类型"
+            class="!w-[200px]"
+            v-model="fileType"
+            style="margin-bottom: 5px"
           >
-            <el-upload
-              ref="uploadFileRef"
-              :limit="1"
-              :action="uploadPath"
-              :on-success="(value: any, uploadFile: UploadFile) => {onFileUploadSuccess(value, uploadFile, index)}"
-              :on-error="onFileUploadError"
-            >
-              <el-button type="primary">选择文件并上传</el-button>
-              <!-- <el-button type="success" @click="submitUpload">上传</el-button> -->
-              <template #tip>
-                <div class="el-upload__tip">
-                  上传文件后需要再选择文书类型，<el-text type="warning"
-                    >单个文件大小不超过10MB</el-text
-                  >
-                </div>
-              </template>
-              <template #file="{ file }">
-                <div class="flex-row">
-                  <el-select
-                    filterable
-                    fit-input-width
-                    placeholder="请选择文书类型"
-                    class="!w-[200px]"
-                    v-model="attachment.type"
-                    @change="(value: any) => {onFileTypeChange(value, index)}"
-                  >
-                    <el-option
-                      v-for="item in FILE_TYPE"
-                      :key="item"
-                      :label="item"
-                      :value="item"
-                    />
-                  </el-select>
-                  <span>&nbsp;&nbsp;</span>
-                  <el-icon :size="16">
-                    <Document />
-                  </el-icon>
-                  <span class="el-upload-list__item-file-name">{{
-                    file.name
-                  }}</span>
-                </div>
-              </template>
-            </el-upload>
-          </div>
+            <el-option
+              v-for="item in FILE_TYPE"
+              :key="item"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
+          <el-upload
+            ref="uploadFileRef"
+            v-model:file-list="model.attachments"
+            :limit="20"
+            accept="application/pdf, image/*"
+            :action="uploadPath"
+            :before-upload="beforeUpload"
+            :on-success="onFileUploadSuccess"
+            :on-remove="onFileRemove"
+            :on-error="onFileUploadError"
+          >
+            <el-button type="primary">选择文件并上传</el-button>
+          </el-upload>
         </div>
       </el-form-item>
     </el-form>
@@ -235,11 +210,17 @@ import type {
   UploadFiles,
 } from "element-plus";
 import { IMessageInfo } from "@/api/case/message/types";
-import { uploadPath, addRecord, updateRecord } from "@/api/case/message";
+import {
+  uploadPath,
+  addRecord,
+  updateRecord,
+  addAttachment,
+  deleteAttachment,
+} from "@/api/case/message";
 import { getCaseInfo } from "@/api/fulfill/real/index";
 import { OpsCaseVO } from "@/api/fulfill/real/types";
 import { debounce } from "lodash-es";
-import { Loading, Document, CirclePlus } from "@element-plus/icons-vue";
+import { Loading, Document, CirclePlus, Delete } from "@element-plus/icons-vue";
 
 interface EditDialogProp {
   visible: boolean;
@@ -289,8 +270,6 @@ let visibleState = computed({
   },
 });
 
-// 文书列表
-let attachments = reactive(props.record?.attachments || []);
 // 案件ID信息查询状态
 const caseLoadingStatus = ref<LoadingStatus>(LoadingStatus.DEFAULT);
 
@@ -306,6 +285,16 @@ watch(
       if (!model.value.opsCaseNumber) {
         model.value.opsCaseNumber = model.value.caseNumber;
       }
+
+      if (!model.value.attachments) {
+        model.value.attachments = [];
+      } else {
+        model.value.attachments.forEach((attachment: any) => {
+          attachment.name = attachment.type;
+        });
+      }
+
+      fileType.value = "";
     }
   }
 );
@@ -335,34 +324,11 @@ const handleCaseInput = debounce((value: string | number) => {
   }
 }, 500);
 
-function addFile() {
-  attachments.push({
-    name: "",
-    type: "",
-    ossKey: "",
-  });
-}
-
-function onFileTypeChange(type: string, index: number) {
-  fileType.value = type;
-  // 更新attachments
-  if (!model.value.attachments || model.value.attachments.length <= index) {
-    model.value.attachments = model.value.attachments || [];
-    model.value.attachments.push({
-      type: type,
-    });
-  } else {
-    model.value.attachments[index].type = type;
-  }
-}
-
 function handleDialogClose() {
   // 重置form
   formRef.value?.resetFields();
   model.value.hasCaseDetail = false;
   caseLoadingStatus.value = LoadingStatus.DEFAULT;
-  // 重置fileUpload
-  attachments = reactive([]);
   // 关闭弹窗
   visibleState.value = false;
   // 通知父组件
@@ -386,25 +352,45 @@ function handleSubmit() {
   });
 }
 
+function beforeUpload(rawFile: any) {
+  if (fileType.value && fileType.value.trim() !== "") {
+  } else {
+    ElMessage.error("上传文书之前请选择文书类型。");
+    return false;
+  }
+  if (rawFile.size / 1024 / 1024 > 10) {
+    ElMessage.error("文件大小不能超过10MB");
+    return false;
+  }
+  return true;
+}
+
 function onFileUploadSuccess(
   response: any,
   uploadFile: UploadFile,
-  index: number
+  fileList: any[]
 ) {
   if (response && response.data && uploadFile) {
-    // 更新attachments
-    if (!model.value.attachments || model.value.attachments.length <= index) {
-      model.value.attachments = model.value.attachments || [];
-      model.value.attachments.push({
-        name: uploadFile.name,
-        ossKey: response.data.ossKey,
-      });
-    } else {
-      model.value.attachments[index] = { ...attachments[index] };
-      model.value.attachments[index].name = uploadFile.name;
-      model.value.attachments[index].ossKey = response.data.ossKey;
-    }
+    let attachment = fileList[fileList.length - 1];
+    attachment.smsId = model.value.smsId;
+    attachment.smsEntranceId = model.value.id;
+    attachment.type = fileType.value;
+    attachment.ossKey = response.data.ossKey;
+    attachment.url = response.data.url;
+    attachment.response = undefined;
+
+    addAttachment(attachment).then(({ data }) => {
+      attachment.id = data.id;
+      attachment.name = data.type;
+      ElMessage.success("文书上传成功。");
+    });
   }
+}
+
+function onFileRemove(file: any, uploadFiles: any) {
+  deleteAttachment(file.id).then(({ data }) => {
+    ElMessage.success("文书删除成功。");
+  });
 }
 
 function onFileUploadError(

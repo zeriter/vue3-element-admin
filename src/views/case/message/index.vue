@@ -329,6 +329,7 @@ function handleDialogSuccess(record: IMessageInfo | null) {
 
 function handleDialogClose() {
   dialog.record = null;
+  handleQuery();
 }
 
 function copyToClipboard(tag: string) {

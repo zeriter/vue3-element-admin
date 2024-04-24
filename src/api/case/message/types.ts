@@ -1,3 +1,5 @@
+import { UploadUserFile } from "element-plus";
+
 export interface IMessageSearch extends PageQuery {
   keywords?: string;
   idStart?: number;
@@ -38,11 +40,9 @@ export interface IMessageForm {
 }
 
 // 附件信息
-export interface IAttachment {
+export interface IAttachment extends UploadUserFile {
   id?: number;
-  name?: string;
   type?: string;
-  url?: string;
   ossKey?: string;
 }
 

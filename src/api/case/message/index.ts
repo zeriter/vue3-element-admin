@@ -1,6 +1,6 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
-import { IMessageSearch, IMessageInfo } from "./types";
+import { IMessageSearch, IMessageInfo, IAttachment } from "./types";
 
 const root_path = "/api/v1/case/sms/entrance/";
 export const uploadPath = "/prod-api/api/v1/files";
@@ -41,6 +41,21 @@ export function updateRecord(data: IMessageInfo) {
 export function deleteRecord(id: number) {
   return request({
     url: root_path + id,
+    method: "delete",
+  });
+}
+
+export function addAttachment(attachment: IAttachment) {
+  return request({
+    url: root_path + "attachment/add",
+    method: "post",
+    data: attachment,
+  });
+}
+
+export function deleteAttachment(id: number) {
+  return request({
+    url: root_path + "attachment/" + id,
     method: "delete",
   });
 }
