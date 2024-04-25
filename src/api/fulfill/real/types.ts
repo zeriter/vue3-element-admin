@@ -24,6 +24,7 @@ export interface OpsFulfillmentRepaymentForm {
   caseId?: number;
   repayDate?: string;
   repayAmount?: number;
+  sourceRepay?: boolean;
   remarks?: string;
   lawyer?: string;
   batchName?: string;

@@ -55,7 +55,9 @@ const dialog = reactive({
   title: "",
 });
 
-const formData = reactive<OpsFulfillmentRepaymentForm>({});
+const formData = reactive<OpsFulfillmentRepaymentForm>({
+  sourceRepay: false,
+});
 // 案件ID信息查询状态
 const caseLoadingStatus = ref<LoadingStatus>(LoadingStatus.DEFAULT);
 
@@ -379,6 +381,14 @@ onMounted(() => {
         </el-form-item>
         <el-form-item label="金额" prop="repayAmount">
           <el-input v-model="formData.repayAmount" placeholder="回款金额" />
+        </el-form-item>
+        <el-form-item label="平台还款" prop="sourceRepay">
+          <el-switch
+            v-model="formData.sourceRepay"
+            inline-prompt
+            active-text="是"
+            inactive-text="否"
+          />
         </el-form-item>
         <el-form-item label="备注" prop="remarks">
           <el-input v-model="formData.remarks" placeholder="输入备注（短信）" />

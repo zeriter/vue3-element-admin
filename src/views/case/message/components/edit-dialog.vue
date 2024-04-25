@@ -185,7 +185,9 @@
             :on-remove="onFileRemove"
             :on-error="onFileUploadError"
           >
-            <el-button type="primary">选择文件并上传</el-button>
+            <el-button type="primary" :disabled="fileType.length == 0"
+              >选择文件并上传</el-button
+            >
           </el-upload>
         </div>
       </el-form-item>
@@ -382,6 +384,7 @@ function onFileUploadSuccess(
     addAttachment(attachment).then(({ data }) => {
       attachment.id = data.id;
       attachment.name = data.type;
+      fileType.value = "";
       ElMessage.success("文书上传成功。");
     });
   }
