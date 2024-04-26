@@ -195,7 +195,9 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" @click="handleSubmit">确 定</el-button>
+        <el-button type="primary" @click="handleSubmit" :disabled="submiting"
+          >确 定</el-button
+        >
         <el-button @click="handleDialogClose">取 消</el-button>
       </div>
     </template>
@@ -262,6 +264,7 @@ const FILE_TYPE = [
 const rules = reactive<FormRules<RuleForm>>({});
 const uploadFileRef = ref<UploadInstance>();
 const fileType = ref("");
+const submiting = ref(false);
 
 // 跟父组件的props.visible进行双向绑定
 const emit = defineEmits(["update:visible"]);
@@ -297,6 +300,7 @@ watch(
       }
 
       fileType.value = "";
+      submiting.value = false;
     }
   }
 );
@@ -340,16 +344,21 @@ function handleDialogClose() {
 function handleSubmit() {
   formRef.value?.validate((valid: any) => {
     if (valid && model.value) {
+      submiting.value = true;
       model.value.state = "已处理";
       let submitAction = model.value.id ? updateRecord : addRecord;
-      submitAction(model.value).then(() => {
-        ElMessage.success("操作成功");
+      submitAction(model.value)
+        .then(() => {
+          ElMessage.success("操作成功");
 
-        // 关闭弹窗
-        handleDialogClose();
-        // 通知父组件
-        props.handleSuccess && props.handleSuccess(model.value);
-      });
+          // 关闭弹窗
+          handleDialogClose();
+          // 通知父组件
+          props.handleSuccess && props.handleSuccess(model.value);
+        })
+        .finally(() => {
+          submiting.value = false;
+        });
     }
   });
 }
