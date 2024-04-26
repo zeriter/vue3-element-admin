@@ -192,6 +192,29 @@ function openAudioDialog(sessionId: string) {
   });
 }
 
+function downloadMp3(mp3Url: string) {
+  const link = document.createElement("a");
+  link.href = mp3Url;
+
+  link.download = "audio.mp3";
+  document.body.appendChild(link);
+  link.click();
+
+  document.body.removeChild(link);
+  ElMessage.success("MP3 文件下载成功！");
+}
+
+function onDownloadMp3(sessionId: string) {
+  listCdrRecords(sessionId).then(({ data }) => {
+    for (const record of data) {
+      if (record.endpointUser.includes("@")) {
+        downloadMp3(record.recordUrl);
+        return;
+      }
+    }
+  });
+}
+
 onMounted(() => {
   window.addEventListener("click", updateButtonRect);
 
@@ -411,7 +434,12 @@ onMounted(() => {
           prop="endedTimestamp"
           min-width="200"
         />
-        <el-table-column align="center" fixed="right" label="操作" width="100">
+        <el-table-column
+          align="center"
+          fixed="right"
+          label="操作"
+          min-width="150"
+        >
           <template #default="scope">
             <el-button
               type="primary"
@@ -419,6 +447,14 @@ onMounted(() => {
               link
               @click="openAudioDialog(scope.row.sessionId)"
               >播放录音
+            </el-button>
+            <el-button
+              type="primary"
+              size="small"
+              link
+              @click="onDownloadMp3(scope.row.sessionId)"
+              v-hasPerm="['cc:cdr:downloadRecord']"
+              >下载
             </el-button>
           </template>
         </el-table-column>

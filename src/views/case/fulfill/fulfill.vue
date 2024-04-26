@@ -382,14 +382,6 @@ onMounted(() => {
         <el-form-item label="金额" prop="repayAmount">
           <el-input v-model="formData.repayAmount" placeholder="回款金额" />
         </el-form-item>
-        <el-form-item label="平台还款" prop="sourceRepay">
-          <el-switch
-            v-model="formData.sourceRepay"
-            inline-prompt
-            active-text="是"
-            inactive-text="否"
-          />
-        </el-form-item>
         <el-form-item label="备注" prop="remarks">
           <el-input v-model="formData.remarks" placeholder="输入备注（短信）" />
         </el-form-item>
@@ -439,6 +431,14 @@ onMounted(() => {
             v-model="formData.batchName"
             :disabled="formData.hasCaseDetail"
             placeholder="输入委案批次"
+          />
+        </el-form-item>
+        <el-form-item label="平台还款" prop="sourceRepay">
+          <el-switch
+            v-model="formData.sourceRepay"
+            inline-prompt
+            active-text="是"
+            inactive-text="否"
           />
         </el-form-item>
       </el-form>
