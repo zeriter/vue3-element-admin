@@ -29,13 +29,36 @@
             @keyup.enter="handleQuery"
           />
         </el-form-item>
+        <el-form-item label="认领状态" prop="processType">
+          <el-radio-group
+            v-model="searchFormData.processType"
+            @change="handleQuery"
+          >
+            <el-radio-button label="不限" value="不限" />
+            <el-radio-button label="未认领" value="未认领" />
+            <el-radio-button label="已认领" value="已认领" />
+            <el-radio-button label="已忽略" value="已忽略" />
+          </el-radio-group>
+        </el-form-item>
         <el-form-item label="处理状态" prop="state">
-          <el-radio-group v-model="searchFormData.state" :change="handleQuery">
+          <el-radio-group v-model="searchFormData.state" @change="handleQuery">
             <el-radio-button label="不限" value="" />
             <el-radio-button label="未处理" value="未处理" />
             <el-radio-button label="已处理" value="已处理" />
             <el-radio-button label="已忽略" value="已忽略" />
           </el-radio-group>
+        </el-form-item>
+        <el-form-item label="接收时间">
+          <el-date-picker
+            class="!w-[240px]"
+            v-model="dateTimeRange"
+            type="daterange"
+            range-separator="~"
+            start-placeholder="开始时间"
+            end-placeholder="截止时间"
+            value-format="YYYY-MM-DD"
+            @change="handleQuery()"
+          />
         </el-form-item>
         <el-form-item label="包含链接" prop="hasUrl">
           <el-select
@@ -44,6 +67,7 @@
             fit-input-width
             placeholder="全部"
             class="!w-[120px]"
+            @change="handleQuery"
           >
             <el-option key="`是`" label="是" value="是" />
             <el-option key="`否`" label="否" value="否" />
@@ -56,6 +80,7 @@
             fit-input-width
             placeholder="全部"
             class="!w-[120px]"
+            @change="handleQuery"
           >
             <el-option key="`是`" label="是" value="是" />
             <el-option key="`否`" label="否" value="否" />
@@ -79,12 +104,22 @@
           align="center"
           prop="smsId"
           min-width="100"
+          fixed="left"
+        />
+        <el-table-column
+          key="processType"
+          label="认领状态"
+          align="center"
+          prop="processType"
+          min-width="100"
+          fixed="left"
         />
         <el-table-column
           label="接收号码"
           align="center"
           prop="phoneNumber"
           width="80"
+          fixed="left"
         >
           <template #default="scope">
             {{
@@ -237,6 +272,8 @@ const searchFormDataOrg = reactive<IMessageSearch>({
 const searchFormDataReactive = useStorage("searchFormData", searchFormDataOrg);
 const searchFormData = searchFormDataReactive.value;
 
+const dateTimeRange = ref("");
+
 // 表单数据
 const pageData = ref<IMessageInfo[]>();
 // 表格加载状态
@@ -254,6 +291,16 @@ const dialog = reactive<{
   visible: false,
   title: "",
   record: null,
+});
+
+watch(dateTimeRange, (newVal) => {
+  if (newVal) {
+    searchFormData.startTime = newVal[0];
+    searchFormData.endTime = newVal[1] + " 23:59:59";
+  } else {
+    searchFormData.startTime = undefined;
+    searchFormData.endTime = undefined;
+  }
 });
 
 /** 查询 */
@@ -277,6 +324,10 @@ function resetQuery() {
   searchFormData.hasUrl = undefined;
   searchFormData.state = undefined;
   searchFormData.hasCaseNumber = undefined;
+  searchFormData.processType = undefined;
+  dateTimeRange.value = undefined;
+  searchFormData.startTime = undefined;
+  searchFormData.endTime = undefined;
   handleQuery();
 }
 
