@@ -39,6 +39,7 @@ export interface IMessageForm {
   opsCourtTime?: string;
   opsRemark?: string;
   attachments?: IAttachment[];
+  isFeePayed?: string;
   hasCaseDetail?: boolean;
 }
 

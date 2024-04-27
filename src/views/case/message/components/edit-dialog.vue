@@ -5,6 +5,23 @@
     width="1000px"
     @close="handleDialogClose"
   >
+    <template #header>
+      <div class="flex-row">
+        <span>{{ title }}</span>
+        <el-tooltip
+          v-for="(tag, index) in preEntities"
+          :key="index"
+          :content="tag.tooltip"
+        >
+          <el-tag
+            type="success"
+            @click="copyToClipboard(tag.content)"
+            style="margin-left: 10px; cursor: pointer"
+            >{{ tag.content }}</el-tag
+          >
+        </el-tooltip>
+      </div>
+    </template>
     <el-form ref="formRef" :model="model" :rules="rules">
       <el-row :gutter="20">
         <div style="margin-bottom: 10px">
@@ -107,7 +124,15 @@
         </el-col>
       </el-row>
       <el-row :gutter="20">
-        <el-col :span="8">
+        <el-col :span="6">
+          <el-form-item label="缴费状态" prop="isFeePayed">
+            <el-radio-group v-model="model.isFeePayed">
+              <el-radio-button label="未缴费" value="false" />
+              <el-radio-button label="已缴费" value="true" />
+            </el-radio-group>
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
           <el-form-item label="缴费原因" prop="opsFeeType">
             <el-select
               v-model="model.opsFeeType"
@@ -124,7 +149,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="8">
+        <el-col :span="6">
           <el-form-item label="缴费金额" prop="opsFeeAmount">
             <el-input
               v-model="model.opsFeeAmount"
@@ -133,7 +158,7 @@
             />
           </el-form-item>
         </el-col>
-        <el-col :span="8">
+        <el-col :span="6">
           <el-form-item label="开庭时间" prop="opsCourtTime">
             <el-date-picker
               v-model="model.opsCourtTime"
@@ -238,6 +263,11 @@ interface RuleForm {
   caseId: number;
 }
 
+interface TagWithTooltip {
+  tooltip?: string;
+  content: string;
+}
+
 enum LoadingStatus {
   DEFAULT = "",
   START = "start",
@@ -265,6 +295,8 @@ const rules = reactive<FormRules<RuleForm>>({});
 const uploadFileRef = ref<UploadInstance>();
 const fileType = ref("");
 const submiting = ref(false);
+// 预处理的一些tag，如短信id，手机号后四位
+let preEntities = reactive<TagWithTooltip[]>([]);
 
 // 跟父组件的props.visible进行双向绑定
 const emit = defineEmits(["update:visible"]);
@@ -299,8 +331,30 @@ watch(
         });
       }
 
+      if (!model.value.isFeePayed) {
+        model.value.isFeePayed = "false";
+      }
+
       fileType.value = "";
       submiting.value = false;
+
+      // 预处理部分快捷复制的tag
+      preEntities = reactive<TagWithTooltip[]>([]);
+      newVal.smsId &&
+        preEntities.push({
+          tooltip: "短信ID",
+          content: String(newVal.smsId),
+        });
+      if (newVal.phoneNumber) {
+        // 后四位
+        const numberSuffix = newVal.phoneNumber.match(/(\d{4})$/);
+        if (numberSuffix && numberSuffix.length > 1) {
+          preEntities.push({
+            tooltip: "接收手机号码后4位",
+            content: numberSuffix[0],
+          });
+        }
+      }
     }
   }
 );
