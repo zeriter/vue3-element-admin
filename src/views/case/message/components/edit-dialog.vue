@@ -127,8 +127,8 @@
         <el-col :span="6">
           <el-form-item label="缴费状态" prop="isFeePayed">
             <el-radio-group v-model="model.isFeePayed">
-              <el-radio-button label="未缴费" value="false" />
-              <el-radio-button label="已缴费" value="true" />
+              <el-radio-button label="未缴费" value="未缴费" />
+              <el-radio-button label="已缴费" value="已缴费" />
             </el-radio-group>
           </el-form-item>
         </el-col>
@@ -327,7 +327,7 @@ watch(
       }
 
       if (!model.value.isFeePayed) {
-        model.value.isFeePayed = "false";
+        model.value.isFeePayed = "未缴费";
       }
 
       fileType.value = "";
