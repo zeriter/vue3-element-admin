@@ -8,6 +8,9 @@ export interface IMessageSearch extends PageQuery {
   hasCaseNumber?: number;
   phoneName?: string;
   state?: string;
+  processType?: string;
+  startTime?: string;
+  endTime?: string;
 }
 
 export interface IMessageInfo extends IMessageForm, IAutoNoticeInfo {
