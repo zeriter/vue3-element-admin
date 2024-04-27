@@ -227,7 +227,7 @@
               link
               size="small"
               @click="handleDelete(scope.row)"
-              ><i-ep-delete />删除</el-button
+              ><i-ep-delete />重置</el-button
             >
           </template>
         </el-table-column>
@@ -348,11 +348,11 @@ function handleIgnore(smsEntranceVO: IMessageInfo) {
 
 function handleDelete(smsEntranceVO: IMessageInfo) {
   if (!smsEntranceVO.id) {
-    ElMessage.warning("没有处理记录，无需删除。");
+    ElMessage.warning("没有处理记录，无需重置状态。");
     return;
   }
 
-  ElMessageBox.confirm("确认删除处理记录?", "警告", {
+  ElMessageBox.confirm("确认重置处理状态，清空短信处理记录?", "警告", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
