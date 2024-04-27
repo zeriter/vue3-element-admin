@@ -238,7 +238,7 @@ import type {
   UploadFile,
   UploadFiles,
 } from "element-plus";
-import { IMessageInfo } from "@/api/case/message/types";
+import { IMessageInfo, TagWithTooltip } from "@/api/case/message/types";
 import {
   uploadPath,
   addRecord,
@@ -261,11 +261,6 @@ interface EditDialogProp {
 
 interface RuleForm {
   caseId: number;
-}
-
-interface TagWithTooltip {
-  tooltip?: string;
-  content: string;
 }
 
 enum LoadingStatus {
@@ -339,22 +334,22 @@ watch(
       submiting.value = false;
 
       // 预处理部分快捷复制的tag
-      preEntities = reactive<TagWithTooltip[]>([]);
-      newVal.smsId &&
-        preEntities.push({
-          tooltip: "短信ID",
-          content: String(newVal.smsId),
-        });
+      preEntities = reactive<TagWithTooltip[]>(newVal.tagWithTooltips || []);
       if (newVal.phoneNumber) {
         // 后四位
         const numberSuffix = newVal.phoneNumber.match(/(\d{4})$/);
         if (numberSuffix && numberSuffix.length > 1) {
-          preEntities.push({
+          preEntities.unshift({
             tooltip: "接收手机号码后4位",
             content: numberSuffix[0],
           });
         }
       }
+      newVal.smsId &&
+        preEntities.unshift({
+          tooltip: "短信ID",
+          content: String(newVal.smsId),
+        });
     }
   }
 );

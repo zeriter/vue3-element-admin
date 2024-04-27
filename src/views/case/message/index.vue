@@ -34,7 +34,7 @@
             v-model="searchFormData.processType"
             @change="handleQuery"
           >
-            <el-radio-button label="不限" value="不限" />
+            <el-radio-button label="不限" value="" />
             <el-radio-button label="未认领" value="未认领" />
             <el-radio-button label="已认领" value="已认领" />
             <el-radio-button label="已忽略" value="已忽略" />
@@ -291,6 +291,7 @@ const searchFormDataOrg = reactive<IMessageSearch>({
   pageNum: 1,
   pageSize: 10,
   state: "",
+  processType: "",
 });
 const searchFormDataReactive = useStorage("searchFormData", searchFormDataOrg);
 const searchFormData = searchFormDataReactive.value;
@@ -347,8 +348,8 @@ function resetQuery() {
   searchFormData.hasUrl = undefined;
   searchFormData.state = undefined;
   searchFormData.hasCaseNumber = undefined;
-  searchFormData.processType = undefined;
-  dateTimeRange.value = undefined;
+  searchFormData.processType = "";
+  dateTimeRange.value = "";
   searchFormData.startTime = undefined;
   searchFormData.endTime = undefined;
   handleQuery();

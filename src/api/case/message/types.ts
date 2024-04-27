@@ -22,6 +22,7 @@ export interface IMessageInfo extends IMessageForm, IAutoNoticeInfo {
   sendPhoneNumber?: string;
   content?: string;
   state?: string;
+  tagWithTooltips?: TagWithTooltip[];
 }
 
 // 录入表单信息
@@ -58,4 +59,9 @@ export interface IAutoNoticeInfo {
   phone?: string;
   link?: string;
   entities?: string[];
+}
+
+export interface TagWithTooltip {
+  tooltip?: string;
+  content: string;
 }
