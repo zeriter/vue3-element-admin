@@ -59,3 +59,13 @@ export function deleteAttachment(id: number) {
     method: "delete",
   });
 }
+
+export function batchIgoreRecords(ids: number[]) {
+  return request({
+    url: root_path + "ignore",
+    method: "post",
+    data: {
+      ids,
+    },
+  });
+}

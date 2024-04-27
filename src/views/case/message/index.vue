@@ -72,7 +72,25 @@
     </div>
 
     <el-card shadow="never" class="table-container">
-      <el-table v-loading="loading" :data="pageData" sticky>
+      <template #header>
+        <div class="flex justify-between">
+          <div>
+            <el-button
+              type="warning"
+              :disabled="removeIds.length === 0"
+              @click="handleBatchIgnore()"
+              ><i-ep-remove />批量忽略</el-button
+            >
+          </div>
+        </div>
+      </template>
+      <el-table
+        v-loading="loading"
+        :data="pageData"
+        sticky
+        @selection-change="handleSelectionChange"
+      >
+        <el-table-column type="selection" width="30" align="center" />
         <el-table-column
           key="smsId"
           label="ID"
@@ -224,7 +242,12 @@ import { IMessageSearch, IMessageInfo } from "@/api/case/message/types";
 import { getList } from "@/api/case/message";
 import EditDialog from "./components/edit-dialog.vue";
 import { Document } from "@element-plus/icons-vue";
-import { updateRecord, addRecord, deleteRecord } from "@/api/case/message";
+import {
+  updateRecord,
+  addRecord,
+  deleteRecord,
+  batchIgoreRecords,
+} from "@/api/case/message";
 
 // 搜索数据
 const searchFormRef = ref(ElForm);
@@ -280,16 +303,35 @@ function resetQuery() {
   handleQuery();
 }
 
+// 选中行
+function handleSelectionChange(selection: any) {
+  removeIds.value = selection.map((item: any) => item.smsId);
+}
+
 function handleIgnore(smsEntranceVO: IMessageInfo) {
   smsEntranceVO.state = "已忽略";
-  ElMessageBox.confirm("确认忽略短信?", "警告", {
+  let submitAction = smsEntranceVO.id ? updateRecord : addRecord;
+  submitAction(smsEntranceVO).then(() => {
+    ElMessage.success("忽略成功");
+    handleQuery();
+  });
+}
+
+// 批量忽略
+function handleBatchIgnore() {
+  const ids = removeIds.value as number[];
+  if (!ids) {
+    ElMessage.warning("请勾选忽略项");
+    return;
+  }
+
+  ElMessageBox.confirm("确认忽略选中的记录?", "警告", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
-  }).then(() => {
-    let submitAction = smsEntranceVO.id ? updateRecord : addRecord;
-    submitAction(smsEntranceVO).then(() => {
-      ElMessage.success("忽略成功");
+  }).then(function () {
+    batchIgoreRecords(ids).then(() => {
+      ElMessage.success("处理成功");
       handleQuery();
     });
   });
