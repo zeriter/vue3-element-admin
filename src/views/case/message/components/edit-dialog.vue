@@ -24,7 +24,7 @@
     </template>
     <el-form ref="formRef" :model="model" :rules="rules">
       <el-row :gutter="20">
-        <div style="margin-bottom: 10px">
+        <div style=" width: 100%;margin-bottom: 10px">
           <el-text type="info">{{ model.content }}</el-text>
         </div>
         <div>
