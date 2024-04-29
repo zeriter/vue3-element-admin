@@ -48,6 +48,23 @@
             <el-radio-button label="已忽略" value="已忽略" />
           </el-radio-group>
         </el-form-item>
+        <el-form-item label="接收手机" prop="phoneName">
+          <el-select
+            v-model="searchFormData.phoneName"
+            filterable
+            clearable
+            placeholder="全部"
+            @change="handleQuery"
+            class="!w-[200px]"
+          >
+            <el-option
+              v-for="item in phoneNameOptions"
+              :key="item.name"
+              :label="`${item.name}（${item.count}案）`"
+              :value="item.name ? item.name : ''"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="接收时间">
           <el-date-picker
             class="!w-[240px]"
@@ -86,7 +103,49 @@
             <el-option key="`否`" label="否" value="否" />
           </el-select>
         </el-form-item>
+        <el-form-item label="已关联案件" prop="hasCaseId">
+          <el-select
+            v-model="searchFormData.hasCaseId"
+            clearable
+            fit-input-width
+            placeholder="全部"
+            class="!w-[120px]"
+            @change="handleQuery"
+          >
+            <el-option key="`是`" label="是" value="是" />
+            <el-option key="`否`" label="否" value="否" />
+          </el-select>
+        </el-form-item>
 
+        <el-form-item label="缴费原因" prop="opsFeeType">
+          <el-select
+            v-model="searchFormData.opsFeeType"
+            clearable
+            fit-input-width
+            placeholder="全部"
+            class="!w-[120px]"
+            @change="handleQuery"
+          >
+            <el-option key="`未设置`" label="未设置" value="未设置" />
+            <el-option key="`受理费`" label="受理费" value="受理费" />
+            <el-option key="`保全费`" label="保全费" value="保全费" />
+            <el-option key="`公告费`" label="公告费" value="公告费" />
+            <el-option key="`其他`" label="其他" value="其他" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="是否缴费" prop="isFeePayed">
+          <el-select
+            v-model="searchFormData.isFeePayed"
+            clearable
+            fit-input-width
+            placeholder="全部"
+            class="!w-[120px]"
+            @change="handleQuery"
+          >
+            <el-option key="`已缴费`" label="已缴费" value="已缴费" />
+            <el-option key="`未缴费`" label="未缴费" value="未缴费" />
+          </el-select>
+        </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleQuery"
             ><i-ep-search />搜索</el-button
@@ -102,9 +161,15 @@
           <div>
             <el-button
               type="warning"
-              :disabled="removeIds.length === 0"
+              :disabled="items.length === 0"
               @click="handleBatchIgnore()"
               ><i-ep-remove />批量忽略</el-button
+            >
+            <el-button
+              type="warning"
+              :disabled="items.length === 0"
+              @click="handleBatchConfirm()"
+              ><i-ep-remove />批量确认</el-button
             >
           </div>
         </div>
@@ -133,33 +198,42 @@
           fixed="left"
         />
         <el-table-column
-          label="接收号码"
+          label="接收手机"
           align="center"
           prop="phoneNumber"
-          width="80"
+          width="150"
           fixed="left"
         >
           <template #default="scope">
             {{
-              scope.row.phoneNumber.substring(
-                0,
-                scope.row.phoneNumber.length - 4
-              )
-            }}<el-text
-              style="cursor: pointer; border-bottom: 1px dashed #000"
-              @click="
-                copyToClipboard(
-                  scope.row.phoneNumber.substring(
-                    scope.row.phoneNumber.length - 4
-                  )
-                )
-              "
-              >{{
-                scope.row.phoneNumber.substring(
-                  scope.row.phoneNumber.length - 4
-                )
-              }}</el-text
+              scope.row.phoneName.substring(0, scope.row.phoneName.length - 4)
+            }}
+            <br />
+            <el-popover
+              placement="top-start"
+              title="完整手机号"
+              :width="200"
+              trigger="hover"
+              :content="scope.row.phoneNumber"
             >
+              <template #reference>
+                <el-text
+                  style="cursor: pointer; border-bottom: 1px dashed #000"
+                  @click="
+                    copyToClipboard(
+                      scope.row.phoneName.substring(
+                        scope.row.phoneName.length - 4
+                      )
+                    )
+                  "
+                  >{{
+                    scope.row.phoneName.substring(
+                      scope.row.phoneName.length - 4
+                    )
+                  }}</el-text
+                >
+              </template>
+            </el-popover>
           </template>
         </el-table-column>
         <el-table-column
@@ -201,12 +275,6 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column
-          label="接收手机"
-          align="center"
-          prop="phoneName"
-          min-width="100"
-        />
         <el-table-column
           label="发送号码"
           align="center"
@@ -277,11 +345,14 @@ import { IMessageSearch, IMessageInfo } from "@/api/case/message/types";
 import { getList } from "@/api/case/message";
 import EditDialog from "./components/edit-dialog.vue";
 import { Document } from "@element-plus/icons-vue";
+import { OptionVO } from "@/api/case/misc/types";
 import {
   updateRecord,
   addRecord,
   deleteRecord,
   batchIgoreRecords,
+  batchConfirmRecords,
+  phoneNameDistribution,
 } from "@/api/case/message";
 
 // 搜索数据
@@ -302,8 +373,10 @@ const dateTimeRange = ref("");
 const pageData = ref<IMessageInfo[]>();
 // 表格加载状态
 const loading = ref(false);
-// 操作删除的记录id
-const removeIds = ref([]);
+const phoneNameOptions = ref<OptionVO[]>();
+
+//选中的短信
+const items = ref<IMessageInfo[]>([]);
 // 数据总数
 const total = ref(0);
 // 外层弹窗对象
@@ -338,6 +411,10 @@ function handleQuery() {
     .finally(() => {
       loading.value = false;
     });
+
+  phoneNameDistribution().then(({ data }) => {
+    phoneNameOptions.value = data;
+  });
 }
 
 function resetQuery() {
@@ -357,7 +434,7 @@ function resetQuery() {
 
 // 选中行
 function handleSelectionChange(selection: any) {
-  removeIds.value = selection.map((item: any) => item.smsId);
+  items.value = selection;
 }
 
 function handleIgnore(smsEntranceVO: IMessageInfo) {
@@ -371,11 +448,12 @@ function handleIgnore(smsEntranceVO: IMessageInfo) {
 
 // 批量忽略
 function handleBatchIgnore() {
-  const ids = removeIds.value as number[];
-  if (!ids) {
-    ElMessage.warning("请勾选忽略项");
+  if (!items.value) {
+    ElMessage.warning("请勾选");
     return;
   }
+
+  const ids: number[] = items.value.map((item: any) => item.smsId);
 
   ElMessageBox.confirm("确认忽略选中的记录?", "警告", {
     confirmButtonText: "确定",
@@ -383,6 +461,25 @@ function handleBatchIgnore() {
     type: "warning",
   }).then(function () {
     batchIgoreRecords(ids).then(() => {
+      ElMessage.success("处理成功");
+      handleQuery();
+    });
+  });
+}
+
+// 批量确认
+function handleBatchConfirm() {
+  if (!items.value) {
+    ElMessage.warning("请勾选");
+    return;
+  }
+
+  ElMessageBox.confirm("确认处理选中的记录?", "警告", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
+  }).then(function () {
+    batchConfirmRecords(items.value).then(() => {
       ElMessage.success("处理成功");
       handleQuery();
     });

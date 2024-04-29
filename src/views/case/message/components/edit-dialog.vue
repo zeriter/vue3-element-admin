@@ -38,6 +38,11 @@
         </div>
       </el-row>
       <el-divider />
+      <div style="margin-bottom: 5px">
+        <el-text v-if="model.caseLawyer" type="primary" size="small"
+          >办案律师：{{ model.caseLawyer }}</el-text
+        >
+      </div>
       <el-row :gutter="20">
         <el-col :span="6">
           <el-form-item label="案件ID" prop="caseId">
@@ -340,7 +345,8 @@ watch(
         const numberSuffix = newVal.phoneNumber.match(/(\d{4})$/);
         if (numberSuffix && numberSuffix.length > 1) {
           preEntities.unshift({
-            tooltip: "接收手机号码后4位",
+            tooltip:
+              "接收手机号码: " + newVal.phoneName + ", " + newVal.phoneNumber,
             content: numberSuffix[0],
           });
         }
@@ -366,11 +372,13 @@ const handleCaseInput = debounce((value: string | number) => {
           model.value.opsCourtName = detail.courtShortName;
           model.value.opsPlaintiff = detail.spvName;
           model.value.opsDefendant = detail.borrowerName;
+          model.value.caseLawyer = detail.lawyer;
         } else {
           model.value.hasCaseDetail = false;
           model.value.opsCourtName = "";
           model.value.opsPlaintiff = "";
           model.value.opsDefendant = "";
+          model.value.caseLawyer = "";
         }
       })
       .finally(() => {

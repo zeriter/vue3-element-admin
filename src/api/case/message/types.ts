@@ -4,8 +4,11 @@ export interface IMessageSearch extends PageQuery {
   keywords?: string;
   idStart?: number;
   idEnd?: number;
-  hasUrl?: number;
-  hasCaseNumber?: number;
+  hasUrl?: string;
+  hasCaseNumber?: string;
+  hasCaseId?: string;
+  opsFeeType?: string;
+  isFeePayed?: string;
   phoneName?: string;
   state?: string;
   processType?: string;
@@ -39,6 +42,7 @@ export interface IMessageForm {
   opsFeeAmount?: number;
   opsCourtTime?: string;
   opsRemark?: string;
+  caseLawyer?: string;
   attachments?: IAttachment[];
   isFeePayed?: string;
   hasCaseDetail?: boolean;

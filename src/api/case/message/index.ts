@@ -1,6 +1,7 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
 import { IMessageSearch, IMessageInfo, IAttachment } from "./types";
+import { OptionVO } from "@/api/case/misc/types";
 
 const root_path = "/api/v1/case/sms/entrance/";
 export const uploadPath = "/prod-api/api/v1/files";
@@ -12,6 +13,13 @@ export function getList(
     url: root_path + "list",
     method: "get",
     params: queryParams,
+  });
+}
+
+export function phoneNameDistribution(): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "phoneNameDistribution",
+    method: "get",
   });
 }
 
@@ -67,5 +75,13 @@ export function batchIgoreRecords(ids: number[]) {
     data: {
       ids,
     },
+  });
+}
+
+export function batchConfirmRecords(records: IMessageInfo[]) {
+  return request({
+    url: root_path + "confirm",
+    method: "post",
+    data: records,
   });
 }
