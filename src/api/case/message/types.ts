@@ -63,6 +63,14 @@ export interface IAutoNoticeInfo {
   phone?: string;
   link?: string;
   entities?: string[];
+
+  predictedCaseId?: number;
+  predictedCaseLawyerName?: string;
+  predictedCasePlaintiffName?: string;
+  predictedCaseDefendantName?: string;
+  predictedCaseCourtName?: string;
+  predictedCaseCourtProvince?: string;
+  predictedCaseCourtCity?: string;
 }
 
 export interface TagWithTooltip {

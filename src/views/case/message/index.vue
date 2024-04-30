@@ -157,19 +157,19 @@
 
     <el-card shadow="never" class="table-container">
       <template #header>
-        <div class="flex justify-between">
+        <div v-hasPerm="['case:message:handle']" class="flex justify-between">
           <div>
             <el-button
               type="warning"
               :disabled="items.length === 0"
               @click="handleBatchIgnore()"
-              ><i-ep-remove />批量忽略</el-button
+              ><i-ep-remove />忽略</el-button
             >
             <el-button
               type="warning"
               :disabled="items.length === 0"
               @click="handleBatchConfirm()"
-              ><i-ep-remove />批量确认</el-button
+              ><i-ep-remove />确认</el-button
             >
           </div>
         </div>
@@ -249,7 +249,60 @@
           align="left"
           prop="content"
         />
-        <el-table-column label="案件ID" align="center" prop="caseId" />
+        <el-table-column
+          label="自动匹配案件"
+          min-width="150"
+          align="center"
+          prop="predictedCaseId"
+        >
+          <template #default="scope">
+            <div v-if="scope.row.predictedCaseId">
+              <div>
+                <span style="font-weight: bold">{{
+                  scope.row.predictedCaseDefendantName
+                }}</span>
+                <span
+                  style="
+                    margin-right: 5px;
+                    margin-left: 5px;
+                    font-weight: lighter;
+                  "
+                  >|</span
+                >{{ scope.row.predictedCaseId }}
+              </div>
+              <div>
+                <span>{{ scope.row.predictedCaseCourtName }}</span>
+              </div>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="已关联案件"
+          min-width="150"
+          align="center"
+          prop="caseId"
+        >
+          <template #default="scope">
+            <div v-if="scope.row.caseId">
+              <div>
+                <span style="font-weight: bold">{{
+                  scope.row.opsDefendant
+                }}</span>
+                <span
+                  style="
+                    margin-right: 5px;
+                    margin-left: 5px;
+                    font-weight: lighter;
+                  "
+                  >|</span
+                >{{ scope.row.caseId }}
+              </div>
+              <div>
+                <span>{{ scope.row.opsCourtName }}</span>
+              </div>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column
           label="文书"
           align="center"
@@ -292,7 +345,13 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" align="center" fixed="right" width="200">
+        <el-table-column
+          v-hasPerm="['case:message:handle']"
+          label="操作"
+          align="center"
+          fixed="right"
+          width="200"
+        >
           <template #default="scope">
             <el-button
               type="primary"
@@ -526,6 +585,14 @@ function handleDialogClose() {
 function copyToClipboard(tag: string) {
   navigator.clipboard.writeText(tag);
   ElMessage.success("手机号后四位已复制到剪贴板");
+}
+
+function highlightKeywords(text: string, keyword: string) {
+  // 使用正则表达式替换关键字为带有样式的高亮文本
+  return text.replace(
+    new RegExp(keyword, "gi"),
+    '<span style="color: red;">$&</span>'
+  );
 }
 
 onMounted(() => {

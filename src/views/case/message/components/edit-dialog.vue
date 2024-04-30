@@ -37,6 +37,43 @@
           >
         </div>
       </el-row>
+      <el-divider v-if="model.predictedCaseId" content-position="left"
+        >自动匹配案件</el-divider
+      >
+      <el-row :gutter="20" v-if="model.predictedCaseId">
+        <el-col :span="24">
+          <el-button @click="caseSelected">关联案件</el-button>
+          <el-text style="margin-left: 10px">
+            {{ model.predictedCaseId }}
+            <span
+              style=" margin-right: 5px; margin-left: 5px;font-weight: lighter"
+              >|
+            </span>
+            {{ model.predictedCaseDefendantName }}
+            <span
+              style=" margin-right: 5px; margin-left: 5px;font-weight: lighter"
+              >|
+            </span>
+            {{ model.predictedCaseCourtName }}
+            <span
+              style=" margin-right: 5px; margin-left: 5px;font-weight: lighter"
+              >|
+            </span>
+            {{ model.predictedCaseCourtProvince }}
+            {{ model.predictedCaseCourtCity }}
+            <span
+              style=" margin-right: 5px; margin-left: 5px;font-weight: lighter"
+              >|
+            </span>
+            {{ model.caseNumber }}
+            <span
+              style=" margin-right: 5px; margin-left: 5px;font-weight: lighter"
+              >|
+            </span>
+            {{ model.predictedCaseLawyerName }}
+          </el-text>
+        </el-col>
+      </el-row>
       <el-divider />
       <div style="margin-bottom: 5px">
         <el-text v-if="model.caseLawyer" type="primary" size="small"
@@ -319,9 +356,6 @@ watch(
   (newVal: IMessageInfo | null) => {
     if (newVal) {
       model.value = reactive<IMessageInfo>({ ...newVal });
-      if (!model.value.opsCaseNumber) {
-        model.value.opsCaseNumber = model.value.caseNumber;
-      }
 
       if (!model.value.attachments) {
         model.value.attachments = [];
@@ -384,6 +418,11 @@ const handleCaseInput = debounce((value: string | number) => {
       .finally(() => {
         caseLoadingStatus.value = LoadingStatus.END;
       });
+  } else {
+    model.value.opsCourtName = "";
+    model.value.opsPlaintiff = "";
+    model.value.opsDefendant = "";
+    model.value.caseLawyer = "";
   }
 }, 500);
 
@@ -476,6 +515,14 @@ function copyToClipboard(tag: string) {
   } else {
     navigator.clipboard.writeText(tag);
     ElMessage.success("已复制到剪贴板");
+  }
+}
+
+function caseSelected() {
+  model.value.opsCaseNumber = model.value.caseNumber;
+  model.value.caseId = model.value.predictedCaseId;
+  if (model.value.caseId) {
+    handleCaseInput(model.value.caseId);
   }
 }
 </script>
