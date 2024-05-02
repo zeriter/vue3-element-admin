@@ -46,28 +46,28 @@
           <el-text style="margin-left: 10px">
             {{ model.predictedCaseId }}
             <span
-              style=" margin-right: 5px; margin-left: 5px;font-weight: lighter"
+              style="margin-right: 5px; margin-left: 5px; font-weight: lighter"
               >|
             </span>
             {{ model.predictedCaseDefendantName }}
             <span
-              style=" margin-right: 5px; margin-left: 5px;font-weight: lighter"
+              style="margin-right: 5px; margin-left: 5px; font-weight: lighter"
               >|
             </span>
             {{ model.predictedCaseCourtName }}
             <span
-              style=" margin-right: 5px; margin-left: 5px;font-weight: lighter"
+              style="margin-right: 5px; margin-left: 5px; font-weight: lighter"
               >|
             </span>
             {{ model.predictedCaseCourtProvince }}
             {{ model.predictedCaseCourtCity }}
             <span
-              style=" margin-right: 5px; margin-left: 5px;font-weight: lighter"
+              style="margin-right: 5px; margin-left: 5px; font-weight: lighter"
               >|
             </span>
             {{ model.caseNumber }}
             <span
-              style=" margin-right: 5px; margin-left: 5px;font-weight: lighter"
+              style="margin-right: 5px; margin-left: 5px; font-weight: lighter"
               >|
             </span>
             {{ model.predictedCaseLawyerName }}
