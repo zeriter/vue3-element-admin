@@ -497,12 +497,9 @@ function handleSelectionChange(selection: any) {
 }
 
 function handleIgnore(smsEntranceVO: IMessageInfo) {
-  smsEntranceVO.state = "已忽略";
-  let submitAction = smsEntranceVO.id ? updateRecord : addRecord;
-  submitAction(smsEntranceVO).then(() => {
-    ElMessage.success("忽略成功");
-    handleQuery();
-  });
+  if (smsEntranceVO.smsId) {
+    batchIgnore([smsEntranceVO.smsId]);
+  }
 }
 
 // 批量忽略
@@ -513,7 +510,11 @@ function handleBatchIgnore() {
   }
 
   const ids: number[] = items.value.map((item: any) => item.smsId);
+  batchIgnore(ids);
+}
 
+// 批量忽略
+function batchIgnore(ids: number[]) {
   ElMessageBox.confirm("确认忽略选中的记录?", "警告", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",

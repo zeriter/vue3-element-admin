@@ -1703,7 +1703,7 @@ onMounted(() => {
                 <el-timeline-item
                   v-for="item in scope.row.followRecords"
                   :key="item.id"
-                  :timestamp="item.createTime"
+                  :timestamp="item.followTime"
                   placement="top"
                   @mouseenter="isLogHovering = item.id"
                   @mouseleave="isLogHovering = undefined"
