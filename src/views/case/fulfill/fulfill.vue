@@ -5,19 +5,18 @@ defineOptions({
 });
 
 import { debounce } from "lodash-es";
+import { getCaseInfo } from "@/api/case/main/index";
 import {
   listRepayments,
   getRepayment,
   addRepayment,
   updateRepayment,
   deleteRepayments,
-  getCaseInfo,
 } from "@/api/fulfill/real/index";
 import {
   FulfillmentRepaymentPageQuery,
   OpsFulfillmentRepaymentVO,
   OpsFulfillmentRepaymentForm,
-  OpsCaseVO,
 } from "@/api/fulfill/real/types";
 import { Loading } from "@element-plus/icons-vue";
 
@@ -88,7 +87,7 @@ const handleCaseInput = debounce((value: string | number) => {
     getCaseInfo(String(value))
       .then(({ data }) => {
         if (data) {
-          const detail = data as OpsCaseVO;
+          const detail = data;
           formData.hasCaseDetail = true;
           formData.lawyer = detail.lawyer;
           formData.defendantName = detail.borrowerName;
@@ -223,7 +222,7 @@ onMounted(() => {
         <el-form-item label="关键字" prop="keywords">
           <el-input
             v-model="queryParams.keywords"
-            placeholder="被告/律师/案件ID/委案批次/案源方"
+            placeholder="被告/律师/案件ID/委案批次"
             clearable
             style="width: 250px"
             @keyup.enter="handleQuery"
@@ -261,7 +260,6 @@ onMounted(() => {
               ><i-ep-plus />新增</el-button
             >
             <el-button
-              v-hasPerm="['sys:user:delete']"
               type="danger"
               :disabled="removeIds.length === 0"
               @click="handleDelete()"
@@ -314,12 +312,6 @@ onMounted(() => {
           min-width="150"
           align="center"
           prop="batchName"
-        />
-        <el-table-column
-          label="案源方"
-          min-width="150"
-          align="center"
-          prop="clientName"
         />
         <el-table-column
           label="备注"

@@ -7,7 +7,6 @@ import {
 } from "./types";
 
 const root_path = "/api/v1/repayment/real/";
-const caseApi = "/api/v1/case/main/";
 
 export function listRepayments(
   queryParams: FulfillmentRepaymentPageQuery
@@ -48,12 +47,5 @@ export function deleteRepayments(ids: string) {
   return request({
     url: root_path + ids,
     method: "delete",
-  });
-}
-
-export function getCaseInfo(id: string) {
-  return request({
-    url: `${caseApi}${id}`,
-    method: "get",
   });
 }

@@ -288,8 +288,7 @@ import {
   addAttachment,
   deleteAttachment,
 } from "@/api/case/message";
-import { getCaseInfo } from "@/api/fulfill/real/index";
-import { OpsCaseVO } from "@/api/fulfill/real/types";
+import { getCaseInfo } from "@/api/case/main/index";
 import { debounce } from "lodash-es";
 import { Loading, Document, CirclePlus, Delete } from "@element-plus/icons-vue";
 
@@ -401,7 +400,7 @@ const handleCaseInput = debounce((value: string | number) => {
     getCaseInfo(String(value))
       .then(({ data }) => {
         if (data) {
-          const detail = data as OpsCaseVO;
+          const detail = data;
           model.value.hasCaseDetail = true;
           model.value.opsCourtName = detail.courtShortName;
           model.value.opsPlaintiff = detail.spvName;

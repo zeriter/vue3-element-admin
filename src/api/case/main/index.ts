@@ -90,3 +90,10 @@ export function submitCase(rpaCaseVO?: RpaCaseVO): AxiosPromise<number> {
     data: rpaCaseVO,
   });
 }
+
+export function getCaseInfo(id: string) {
+  return request({
+    url: root_path + id,
+    method: "get",
+  });
+}
