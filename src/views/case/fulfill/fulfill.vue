@@ -228,7 +228,14 @@ onMounted(() => {
             @keyup.enter="handleQuery"
           />
         </el-form-item>
-
+        <el-form-item label="回款状态" prop="state">
+          <el-radio-group v-model="queryParams.state" @change="handleQuery">
+            <el-radio-button label="不限" value="不限" />
+            <el-radio-button label="未归属" value="未归属" />
+            <el-radio-button label="已确认归属" value="已确认归属" />
+            <el-radio-button label="已预测归属" value="已预测归属" />
+          </el-radio-group>
+        </el-form-item>
         <el-form-item label="回款时间">
           <el-date-picker
             class="!w-[240px]"
@@ -312,6 +319,12 @@ onMounted(() => {
           min-width="150"
           align="center"
           prop="batchName"
+        />
+        <el-table-column
+          label="状态"
+          min-width="150"
+          align="center"
+          prop="state"
         />
         <el-table-column
           label="备注"

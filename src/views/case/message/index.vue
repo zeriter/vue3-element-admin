@@ -36,7 +36,8 @@
           >
             <el-radio-button label="不限" value="" />
             <el-radio-button label="未认领" value="未认领" />
-            <el-radio-button label="已认领" value="已认领" />
+            <el-radio-button label="已系统认领" value="已系统认领" />
+            <el-radio-button label="已人工认领" value="已人工认领" />
             <el-radio-button label="已忽略" value="已忽略" />
           </el-radio-group>
         </el-form-item>
