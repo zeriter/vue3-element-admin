@@ -17,6 +17,8 @@ export interface FeePaymentVO {
   lawyerName?: string;
   batchId?: number;
   batchName?: string;
+  createUserId?: number;
+  createUserName?: number;
 }
 
 export interface FeePaymentForm {

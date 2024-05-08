@@ -177,8 +177,9 @@
       <el-table
         v-loading="loading"
         :data="pageData"
-        sticky
+        max-height="800"
         @selection-change="handleSelectionChange"
+        fixed
       >
         <el-table-column type="selection" width="30" align="center" />
         <el-table-column

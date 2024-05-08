@@ -54,6 +54,9 @@ export interface CasePageVO {
   city?: string;
   county?: string;
   state?: string;
+  submitLawyerName?: string;
+  submitSpvTel?: string;
+  submitLawyerTel?: string;
   submitState?: string;
   rpaCaseId?: number;
   platformState?: string;

@@ -327,22 +327,28 @@ onMounted(() => {
           prop="batchName"
         />
         <el-table-column
+          label="创建时间"
+          align="center"
+          prop="createTime"
+          min-width="180"
+        />
+        <el-table-column
+          label="创建人"
+          align="center"
+          prop="createUserName"
+          min-width="180"
+        />
+        <el-table-column
           label="备注"
           min-width="150"
           align="center"
           prop="remarks"
         />
         <el-table-column
-          label="创建时间"
-          align="center"
-          prop="createTime"
-          width="180"
-        />
-        <el-table-column
           label="操作"
           align="center"
           fixed="right"
-          min-width="120"
+          min-width="150"
         >
           <template #default="scope">
             <el-button
