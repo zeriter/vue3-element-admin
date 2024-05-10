@@ -42,7 +42,7 @@ const total = ref(0); // 数据总数
 watch(dateTimeRange, (newVal) => {
   if (newVal) {
     queryParams.repayDateStart = newVal[0];
-    queryParams.repayDateEnd = newVal[1];
+    queryParams.repayDateEnd = newVal[1] + " 23:59:59";
   }
 });
 
@@ -231,9 +231,8 @@ onMounted(() => {
         <el-form-item label="回款状态" prop="state">
           <el-radio-group v-model="queryParams.state" @change="handleQuery">
             <el-radio-button label="不限" value="不限" />
-            <el-radio-button label="未归属" value="未归属" />
-            <el-radio-button label="已确认归属" value="已确认归属" />
-            <el-radio-button label="已预测归属" value="已预测归属" />
+            <el-radio-button label="已生效" value="已生效" />
+            <el-radio-button label="未生效" value="未生效" />
           </el-radio-group>
         </el-form-item>
         <el-form-item label="回款时间">
@@ -292,7 +291,7 @@ onMounted(() => {
         />
         <el-table-column
           label="回款日期"
-          width="150"
+          width="120"
           align="center"
           prop="repayDate"
         />
@@ -306,7 +305,7 @@ onMounted(() => {
           label="案件ID"
           align="center"
           prop="caseId"
-          min-width="120"
+          min-width="80"
         />
         <el-table-column
           label="律师助理"
@@ -316,29 +315,29 @@ onMounted(() => {
         />
         <el-table-column
           label="委案批次"
-          min-width="150"
+          min-width="100"
           align="center"
           prop="batchName"
         />
         <el-table-column
           label="状态"
-          min-width="150"
+          min-width="100"
           align="center"
           prop="state"
-        />
-        <el-table-column
-          label="备注"
-          min-width="150"
-          align="center"
-          prop="remarks"
         />
         <el-table-column
           label="创建时间"
           align="center"
           prop="createTime"
-          width="180"
+          width="120"
         />
-        <el-table-column label="操作" fixed="right" width="220">
+        <el-table-column
+          label="备注"
+          min-width="500"
+          align="center"
+          prop="remarks"
+        />
+        <el-table-column label="操作" fixed="right" width="130">
           <template #default="scope">
             <el-button
               type="primary"
@@ -388,7 +387,12 @@ onMounted(() => {
           <el-input v-model="formData.repayAmount" placeholder="回款金额" />
         </el-form-item>
         <el-form-item label="备注" prop="remarks">
-          <el-input v-model="formData.remarks" placeholder="输入备注（短信）" />
+          <el-input
+            type="textarea"
+            :autosize="{ minRows: 1, maxRows: 5 }"
+            v-model="formData.remarks"
+            placeholder="输入备注（短信）"
+          />
         </el-form-item>
         <el-form-item label="案件ID" prop="caseId">
           <el-input
