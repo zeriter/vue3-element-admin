@@ -4,30 +4,15 @@ defineOptions({
   inheritAttrs: false,
 });
 
-import { debounce } from "lodash-es";
-import { getCaseInfo } from "@/api/case/main/index";
-import {
-  listFeePayments,
-  getFeePayment,
-  addFeePayment,
-  updateFeePayment,
-  deleteFeePayments,
-} from "@/api/fee/index";
+import { listFeePayments, deleteFeePayments } from "@/api/fee/index";
 import {
   FeePaymentPageQuery,
   FeePaymentVO,
   FeePaymentForm,
 } from "@/api/fee/types";
-import { Loading } from "@element-plus/icons-vue";
-
-enum LoadingStatus {
-  DEFAULT = "",
-  START = "start",
-  END = "end",
-}
+import FeeDialog from "./components/fee-dialog.vue";
 
 const queryFormRef = ref(ElForm); // 查询表单
-const feePaymentFormRef = ref(ElForm);
 const pageData = ref<FeePaymentVO[]>();
 
 const loading = ref(false); //  加载状态
@@ -39,8 +24,6 @@ const queryParams = reactive<FeePaymentPageQuery>({
 const dateTimeRange = ref("");
 const total = ref(0); // 数据总数
 
-const FEE_TYPE = ["受理费", "保全费", "公告费", "其他"];
-
 watch(dateTimeRange, (newVal) => {
   if (newVal) {
     queryParams.feePaymentDateStart = newVal[0];
@@ -49,68 +32,15 @@ watch(dateTimeRange, (newVal) => {
 });
 
 // 弹窗对象
-const dialog = reactive({
+const feeDialog = reactive<{
+  visible: boolean;
+  title: string;
+  record: FeePaymentForm | null;
+}>({
   visible: false,
-  type: "user-form",
-  width: 800,
   title: "",
+  record: null,
 });
-
-const formData = reactive<FeePaymentForm>({});
-// 案件ID信息查询状态
-const caseLoadingStatus = ref<LoadingStatus>(LoadingStatus.DEFAULT);
-
-// 校验规则
-const rules = reactive({
-  feePaymentDate: [
-    {
-      required: true,
-      pattern: /\d{4}\-\d{2}-\d{2}/,
-      message: "请输入正确的日期格式",
-      trigger: "blur",
-    },
-  ],
-  feeAmount: [
-    {
-      required: true,
-      pattern: /\d+(\.\d+)?/,
-      message: "请输入正确的金额",
-      trigger: "blur",
-    },
-  ],
-  feeType: [
-    {
-      required: true,
-      message: "请选择缴费类型",
-      trigger: "blur",
-    },
-  ],
-});
-
-// 案件ID输入，debounce 500ms后执行查询
-const handleCaseInput = debounce((value: string | number) => {
-  if (value) {
-    caseLoadingStatus.value = LoadingStatus.START;
-    getCaseInfo(String(value))
-      .then(({ data }) => {
-        if (data) {
-          const detail = data;
-          formData.hasCaseDetail = true;
-          formData.lawyerName = detail.lawyer;
-          formData.defendantName = detail.borrowerName;
-          formData.batchName = detail.opsBatchName;
-        } else {
-          formData.hasCaseDetail = false;
-          formData.lawyerName = "";
-          formData.defendantName = "";
-          formData.batchName = "";
-        }
-      })
-      .finally(() => {
-        caseLoadingStatus.value = LoadingStatus.END;
-      });
-  }
-}, 500);
 
 /** 查询 */
 function handleQuery() {
@@ -138,64 +68,24 @@ function handleSelectionChange(selection: any) {
   removeIds.value = selection.map((item: any) => item.id);
 }
 
-async function openDialog(id?: number) {
-  dialog.visible = true;
+// 打开弹窗
+function openFeeDialog(fee?: FeePaymentVO) {
+  feeDialog.visible = true;
 
-  if (id) {
-    dialog.title = "修改缴费";
-    getFeePayment(id).then(({ data }) => {
-      Object.assign(formData, { ...data });
-      if (formData.defendantName) {
-        formData.hasCaseDetail = true;
-      }
-    });
+  if (fee) {
+    feeDialog.title = "修改缴费录入";
+    feeDialog.record = Object.assign({}, feeDialog.record, fee);
   } else {
-    dialog.title = "新增缴费";
-    const currentDate = new Date();
-    const year: number = currentDate.getFullYear();
-    const month: number = currentDate.getMonth() + 1;
-    const day: number = currentDate.getDate();
-    formData.feePaymentDate = `${year}-${month
-      .toString()
-      .padStart(2, "0")}-${day.toString().padStart(2, "0")}`;
+    feeDialog.title = "新增缴费录入";
   }
 }
 
-function closeDialog() {
-  dialog.visible = false;
-  feePaymentFormRef.value.resetFields();
-  feePaymentFormRef.value.clearValidate();
-
-  formData.id = undefined;
-  formData.hasCaseDetail = false;
-  caseLoadingStatus.value = LoadingStatus.DEFAULT;
+function handleFeeDialogSuccess() {
+  handleQuery();
 }
 
-/** 表单提交 */
-function handleSubmit() {
-  feePaymentFormRef.value.validate((valid: any) => {
-    if (valid) {
-      const repayId = formData.id;
-      loading.value = true;
-      if (repayId) {
-        updateFeePayment(formData)
-          .then(() => {
-            ElMessage.success("修改缴费成功");
-            closeDialog();
-            handleQuery();
-          })
-          .finally(() => (loading.value = false));
-      } else {
-        addFeePayment(formData)
-          .then(() => {
-            ElMessage.success("新增缴费成功");
-            closeDialog();
-            handleQuery();
-          })
-          .finally(() => (loading.value = false));
-      }
-    }
-  });
+function handleFeeDialogClose() {
+  feeDialog.record = null;
 }
 
 function handleDelete(id?: number) {
@@ -263,7 +153,7 @@ onMounted(() => {
       <template #header>
         <div class="flex justify-between">
           <div>
-            <el-button type="success" @click="openDialog()"
+            <el-button type="success" @click="openFeeDialog()"
               ><i-ep-plus />新增</el-button
             >
             <el-button
@@ -355,7 +245,7 @@ onMounted(() => {
               type="primary"
               link
               size="small"
-              @click="openDialog(scope.row.id)"
+              @click="openFeeDialog(scope.row)"
               ><i-ep-edit />编辑</el-button
             >
             <el-button
@@ -378,102 +268,14 @@ onMounted(() => {
       />
     </el-card>
 
-    <!-- 弹窗 -->
-    <el-dialog
-      v-model="dialog.visible"
-      :title="dialog.title"
-      :width="dialog.width"
-      append-to-body
-      @close="closeDialog"
-    >
-      <el-form
-        ref="feePaymentFormRef"
-        :model="formData"
-        :rules="rules"
-        label-width="80px"
-      >
-        <el-form-item label="缴费日期" prop="feePaymentDate">
-          <el-input v-model="formData.feePaymentDate" placeholder="缴费日期" />
-        </el-form-item>
-        <el-form-item label="金额" prop="feeAmount">
-          <el-input v-model="formData.feeAmount" placeholder="缴费金额" />
-        </el-form-item>
-        <el-form-item label="缴费类型" prop="feeType">
-          <el-select
-            v-model="formData.feeType"
-            filterable
-            fit-input-width
-            placeholder="请选择缴费类型"
-          >
-            <el-option
-              v-for="item in FEE_TYPE"
-              :key="item"
-              :label="item"
-              :value="item"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="备注" prop="remarks">
-          <el-input v-model="formData.remarks" placeholder="输入备注（短信）" />
-        </el-form-item>
-        <el-form-item label="案件ID" prop="caseId">
-          <el-input
-            v-model="formData.caseId"
-            placeholder="输入案件ID后，会自动查询被告，律师助理，委案批次等信息"
-            @input="handleCaseInput"
-          >
-            <template #prefix>
-              <div
-                class="el-form-item__info"
-                v-show="
-                  formData.caseId &&
-                  caseLoadingStatus === LoadingStatus.END &&
-                  !formData.hasCaseDetail
-                "
-              >
-                未查询到对应案件ID的信息，请重新输入；或者手动录入被告，律师助理，委案批次等信息
-              </div>
-            </template>
-            <template #suffix>
-              <el-icon
-                :size="16"
-                v-if="caseLoadingStatus === LoadingStatus.START"
-                ><Loading
-              /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="被告" prop="defendantName">
-          <el-input
-            v-model="formData.defendantName"
-            :disabled="formData.hasCaseDetail"
-            laceholder="被告"
-          />
-        </el-form-item>
-        <el-form-item label="律师助理" prop="lawyer">
-          <el-input
-            v-model="formData.lawyerName"
-            :disabled="formData.hasCaseDetail"
-            placeholder="输入律师姓名"
-          />
-        </el-form-item>
-        <el-form-item label="委案批次" prop="batchName">
-          <el-input
-            v-model="formData.batchName"
-            :disabled="formData.hasCaseDetail"
-            placeholder="输入委案批次"
-          />
-        </el-form-item>
-      </el-form>
-
-      <!-- 弹窗底部操作按钮 -->
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="handleSubmit">确 定</el-button>
-          <el-button @click="closeDialog">取 消</el-button>
-        </div>
-      </template>
-    </el-dialog>
+    <!-- 缴费记录弹窗 -->
+    <fee-dialog
+      v-model:visible="feeDialog.visible"
+      :title="feeDialog.title"
+      :record="feeDialog.record"
+      :handleSuccess="handleFeeDialogSuccess"
+      :handleClose="handleFeeDialogClose"
+    />
   </div>
 </template>
 

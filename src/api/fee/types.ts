@@ -7,7 +7,7 @@ export interface FeePaymentPageQuery extends PageQuery {
 export interface FeePaymentVO {
   id?: number;
   caseId?: number;
-  feePaymentDate: Date;
+  feePaymentDate: string;
   feeAmount: number;
   feeType?: string;
   defendantName?: string;

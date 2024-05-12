@@ -1,3 +1,5 @@
+import { FeePaymentVO } from "../../fee/types";
+
 export interface CasePageQuery extends PageQuery {
   keywords?: string;
   keywordsFollowup?: string;
@@ -65,8 +67,9 @@ export interface CasePageVO {
   lastManuallyFollowTime?: Date | undefined;
   followRecords?: any;
   effectiveActions?: any;
-  caseMaterials?: any;
-  caseAttachments?: any;
+  caseMaterials?: CaseMaterialVO[];
+  caseAttachments?: CaseMaterialVO[];
+  fees?: FeePaymentVO[];
   labels?: any;
   todoNotes?: string;
   mailRequirements?: string;
@@ -108,4 +111,10 @@ export interface CaseMaterialVO {
 export interface RpaCaseVO {
   caseIds?: (number | undefined)[];
   directly?: boolean;
+}
+
+export interface AsyncLoadedData {
+  caseMaterials: CaseMaterialVO[];
+  caseAttachments: CaseMaterialVO[];
+  fees: FeePaymentVO[];
 }

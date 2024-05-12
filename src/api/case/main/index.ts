@@ -9,6 +9,7 @@ import {
   CaseMaterialVO,
   CasePageVO,
   RpaCaseVO,
+  AsyncLoadedData,
 } from "./types";
 import qs from "qs";
 
@@ -94,6 +95,13 @@ export function submitCase(rpaCaseVO?: RpaCaseVO): AxiosPromise<number> {
 export function getCaseInfo(id: string) {
   return request({
     url: root_path + id,
+    method: "get",
+  });
+}
+
+export function getAsyncData(id: number): AxiosPromise<AsyncLoadedData> {
+  return request({
+    url: root_path + "listAsyncLoadedData/" + id,
     method: "get",
   });
 }

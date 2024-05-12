@@ -9,6 +9,7 @@ import {
   DArrowRight,
   Warning,
   Document,
+  CirclePlus,
 } from "@element-plus/icons-vue";
 
 import { AreaCode } from "@/api/call-center/route/types";
@@ -77,7 +78,10 @@ import {
   listCaseMaterials,
   listCaseAttachments,
   submitCase,
+  getAsyncData,
 } from "@/api/case/main/index";
+import { FeePaymentForm, FeePaymentVO } from "@/api/fee/types";
+import { deleteFeePayments } from "@/api/fee/index";
 
 import { toRefs, reactive } from "vue";
 import { TableColumnCtx } from "element-plus";
@@ -86,6 +90,7 @@ import { useStorage } from "@vueuse/core";
 import { vElementVisibility } from "@vueuse/components";
 
 import EffectiveActionDialog from "./components/effective-action-dialog.vue";
+import FeeDialog from "../fee/components/fee-dialog.vue";
 
 defineOptions({
   name: "Case",
@@ -510,19 +515,21 @@ function updateStatistics() {
 }
 
 function loadDocs(item: CasePageVO) {
-  item.caseAttachments = [];
-  item.caseMaterials = [];
-  const casePageVO = {
-    id: item.id,
-    sueTpl: item.sueTpl,
-    idCardNumber: item.idCardNumber,
-  };
-  listCaseMaterials(casePageVO).then(({ data }) => {
-    item.caseMaterials = data;
-  });
-  listCaseAttachments(casePageVO).then(({ data }) => {
-    item.caseAttachments = data;
-  });
+  if (item && item.id) {
+    item.caseAttachments = [];
+    item.caseMaterials = [];
+    const casePageVO = {
+      id: item.id,
+      sueTpl: item.sueTpl,
+      idCardNumber: item.idCardNumber,
+    };
+
+    getAsyncData(item.id).then(({ data }) => {
+      item.caseMaterials = data.caseMaterials;
+      item.caseAttachments = data.caseAttachments;
+      item.fees = data.fees;
+    });
+  }
 }
 
 function handleMaterialsVisibility(state: boolean, scope: any) {
@@ -532,7 +539,7 @@ function handleMaterialsVisibility(state: boolean, scope: any) {
 
   if (caseList.value) {
     const item = caseList.value[scope.$index];
-    if (item.caseMaterials) {
+    if (item.caseMaterials || item.caseAttachments || item.fees) {
       return;
     }
     loadDocs(item);
@@ -1002,6 +1009,67 @@ function openSubmitDialog(directly: boolean) {
 
 //面板选择对象
 const viewPanel = useStorage("viewPanel", ["默认"]);
+
+/**************** 缴费录入 ****************/
+// 外层弹窗对象
+const feeDialog = reactive<{
+  visible: boolean;
+  title: string;
+  record: FeePaymentForm | null;
+}>({
+  visible: false,
+  title: "",
+  record: null,
+});
+
+// 打开弹窗
+function openFeeDialog(row: CasePageVO, fee?: FeePaymentVO) {
+  feeDialog.visible = true;
+
+  if (row) {
+    feeDialog.record = {
+      caseId: row.id,
+      defendantName: row.borrowerName,
+      lawyerName: row.lawyer,
+      batchName: (row as any).opsBatchName,
+    };
+    if (fee) {
+      feeDialog.title = "修改缴费录入";
+      feeDialog.record = Object.assign({}, feeDialog.record, fee);
+    } else {
+      feeDialog.title = "新增缴费录入";
+    }
+  }
+}
+
+function handleFeeDialogSuccess() {
+  handleQuery();
+}
+
+function handleFeeDialogClose() {
+  feeDialog.record = null;
+}
+
+function handleDeleteFee(fee: FeePaymentVO) {
+  if (!fee) return;
+  const feeIds = [fee.id].join(",");
+  if (!feeIds) {
+    ElMessage.warning("请勾选删除项");
+    return;
+  }
+
+  ElMessageBox.confirm("确认删除这条缴费记录?", "警告", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
+  }).then(function () {
+    deleteFeePayments(feeIds).then(() => {
+      ElMessage.success("删除成功");
+      handleQuery();
+    });
+  });
+}
+/**************** 缴费录入 ****************/
 
 onMounted(() => {
   handleQuery();
@@ -2030,6 +2098,50 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column
+          label="缴费录入"
+          align="center"
+          prop="caseAttachments"
+          min-width="300"
+          v-if="!viewPanel.includes('简洁')"
+        >
+          <template #default="scope">
+            <div>
+              <div v-if="scope.row.fees" class="fee-list-wrapper">
+                <div class="list" v-for="fee in scope.row.fees" :key="fee.id">
+                  <div class="bullet">
+                    <div class="bullet-dot-style">•</div>
+                  </div>
+                  <div class="list-content">
+                    <el-text
+                      class="case-fee-item"
+                      type="primary"
+                      @click="openFeeDialog(scope.row, fee)"
+                    >
+                      {{
+                        `[${fee.feeType}]-[${fee.feePaymentDate}]-[${fee.feeAmount}元]`
+                      }}
+                    </el-text>
+                    <el-button
+                      type="danger"
+                      :icon="Delete"
+                      link
+                      @click="handleDeleteFee(fee)"
+                    />
+                  </div>
+                </div>
+              </div>
+              <el-button
+                type="primary"
+                :icon="CirclePlus"
+                size="small"
+                class="fee-add-btn"
+                @click="openFeeDialog(scope.row)"
+                >新增</el-button
+              >
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column
           label="原告"
           align="center"
           prop="spvName"
@@ -2342,6 +2454,16 @@ onMounted(() => {
         </el-form-item>
       </el-form>
     </el-dialog>
+
+    <!-- 缴费记录弹窗 -->
+    <fee-dialog
+      v-model:visible="feeDialog.visible"
+      :title="feeDialog.title"
+      :record="feeDialog.record"
+      :disableCaseInput="true"
+      :handleSuccess="handleFeeDialogSuccess"
+      :handleClose="handleFeeDialogClose"
+    />
   </div>
 </template>
 
@@ -2364,5 +2486,49 @@ onMounted(() => {
   padding-top: 2px;
   margin-bottom: 0;
   color: #67c23a;
+}
+
+.fee-list-wrapper {
+  max-height: 200px;
+  overflow: hidden auto;
+}
+
+.list {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  padding: 0 2px;
+  margin: 0 -2px;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.bullet {
+  height: 20px;
+  padding-left: 4px;
+  font-size: 16px;
+  line-height: 26px;
+  color: #4c88ff;
+}
+
+.list-content {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: row;
+  min-width: 1px;
+}
+
+.case-fee-item {
+  flex: 1;
+  padding-left: 12px;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fee-add-btn {
+  margin-top: 8px;
 }
 </style>
