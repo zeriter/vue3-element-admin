@@ -43,6 +43,9 @@ watch(dateTimeRange, (newVal) => {
   if (newVal) {
     queryParams.repayDateStart = newVal[0];
     queryParams.repayDateEnd = newVal[1] + " 23:59:59";
+  } else {
+    queryParams.repayDateStart = undefined;
+    queryParams.repayDateEnd = undefined;
   }
 });
 
