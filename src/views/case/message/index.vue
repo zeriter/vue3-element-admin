@@ -66,6 +66,40 @@
             />
           </el-select>
         </el-form-item>
+        <el-form-item label="处理人" prop="createUserName">
+          <el-select
+            v-model="searchFormData.createUserName"
+            filterable
+            clearable
+            placeholder="全部"
+            @change="handleQuery"
+            class="!w-[200px]"
+          >
+            <el-option
+              v-for="item in createUserNameOptions"
+              :key="item.name"
+              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
+              :value="item.name ? item.name : '未设置'"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="审核人" prop="lastEditUserName">
+          <el-select
+            v-model="searchFormData.lastEditUserName"
+            filterable
+            clearable
+            placeholder="全部"
+            @change="handleQuery"
+            class="!w-[200px]"
+          >
+            <el-option
+              v-for="item in lastEditUserNameOptions"
+              :key="item.name"
+              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
+              :value="item.name ? item.name : '未设置'"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="接收时间">
           <el-date-picker
             class="!w-[240px]"
@@ -346,7 +380,24 @@
             <span>{{ scope.row.state || "未处理" }}</span>
           </template>
         </el-table-column>
-
+        <el-table-column
+          label="处理人"
+          align="center"
+          prop="createUserName"
+          min-width="100"
+        />
+        <el-table-column
+          label="审核人"
+          align="center"
+          prop="lastEditUserName"
+          min-width="100"
+        />
+        <el-table-column
+          label="处理时间"
+          align="center"
+          prop="createTime"
+          min-width="100"
+        />
         <el-table-column
           v-hasPerm="['case:message:handle']"
           label="操作"
@@ -414,6 +465,8 @@ import {
   batchIgoreRecords,
   batchConfirmRecords,
   phoneNameDistribution,
+  createUserNameDistribution,
+  lastEditUserNameDistribution,
 } from "@/api/case/message";
 
 // 搜索数据
@@ -435,6 +488,8 @@ const pageData = ref<IMessageInfo[]>();
 // 表格加载状态
 const loading = ref(false);
 const phoneNameOptions = ref<OptionVO[]>();
+const createUserNameOptions = ref<OptionVO[]>();
+const lastEditUserNameOptions = ref<OptionVO[]>();
 
 //选中的短信
 const items = ref<IMessageInfo[]>([]);
@@ -473,8 +528,24 @@ function handleQuery() {
       loading.value = false;
     });
 
-  phoneNameDistribution().then(({ data }) => {
+  const json_query_params = JSON.stringify(searchFormData);
+
+  let copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.phoneName = undefined;
+  phoneNameDistribution(copiedQueryParams).then(({ data }) => {
     phoneNameOptions.value = data;
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.createUserName = undefined;
+  createUserNameDistribution(copiedQueryParams).then(({ data }) => {
+    createUserNameOptions.value = data;
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.lastEditUserName = undefined;
+  lastEditUserNameDistribution(copiedQueryParams).then(({ data }) => {
+    lastEditUserNameOptions.value = data;
   });
 }
 

@@ -12,6 +12,8 @@ export interface IMessageSearch extends PageQuery {
   phoneName?: string;
   state?: string;
   processType?: string;
+  createUserName?: string;
+  lastEditUserName?: string;
   startTime?: string;
   endTime?: string;
 }
@@ -25,6 +27,9 @@ export interface IMessageInfo extends IMessageForm, IAutoNoticeInfo {
   sendPhoneNumber?: string;
   content?: string;
   state?: string;
+  createTime?: string;
+  createUserName?: string;
+  lastEditUserName?: string;
   tagWithTooltips?: TagWithTooltip[];
 }
 

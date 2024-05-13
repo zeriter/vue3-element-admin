@@ -16,10 +16,33 @@ export function getList(
   });
 }
 
-export function phoneNameDistribution(): AxiosPromise<OptionVO[]> {
+export function phoneNameDistribution(
+  queryParams: IMessageSearch
+): AxiosPromise<OptionVO[]> {
   return request({
     url: root_path + "phoneNameDistribution",
     method: "get",
+    params: queryParams,
+  });
+}
+
+export function createUserNameDistribution(
+  queryParams: IMessageSearch
+): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "createUserNameDistribution",
+    method: "get",
+    params: queryParams,
+  });
+}
+
+export function lastEditUserNameDistribution(
+  queryParams: IMessageSearch
+): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "lastEditUserNameDistribution",
+    method: "get",
+    params: queryParams,
   });
 }
 
