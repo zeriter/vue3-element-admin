@@ -1566,7 +1566,7 @@ onMounted(() => {
           </el-icon>
           <el-icon
             v-else
-            title="点击展开更多搜索方式"
+            title="点击收缩更多搜索方式"
             @click="collapseSearchForm()"
           >
             <ArrowUp />
