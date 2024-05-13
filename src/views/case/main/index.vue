@@ -7,6 +7,8 @@ import {
   Delete,
   Edit,
   DArrowRight,
+  ArrowDown,
+  ArrowUp,
   Warning,
   Document,
   CirclePlus,
@@ -375,6 +377,7 @@ const dataTableRef = ref(ElForm);
 const items = ref<CasePageVO[]>([]);
 const oppositeSelectionStr = ref<string>();
 const oppositeSelections = ref<OptionVO[]>([]);
+const collapsedSearchForm = ref(true);
 
 const caseList = ref<CasePageVO[]>();
 const clientList = ref<ClientVO[]>();
@@ -512,6 +515,10 @@ function updateStatistics() {
   listBatches(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.batchIds, batchList);
   });
+}
+
+function collapseSearchForm() {
+  collapsedSearchForm.value = !collapsedSearchForm.value;
 }
 
 function loadDocs(item: CasePageVO) {
@@ -1129,87 +1136,6 @@ onMounted(() => {
               @change="handleQuery(false)"
             />
           </el-form-item>
-        </div>
-        <div>
-          <el-form-item
-            prop="keywordsFollowup"
-            v-hasPerm="['case:query:sensitive']"
-            label="办案日志"
-          >
-            <el-input
-              v-model="queryParams.keywordsFollowup"
-              placeholder="日志内容"
-              clearable
-              @keyup.enter="handleQuery"
-              class="!w-[222px]"
-              @change="handleQuery(false)"
-            />
-          </el-form-item>
-          <el-form-item
-            label="录入方式"
-            v-hasPerm="['case:query:sensitive']"
-            prop="eventRecordMethod"
-          >
-            <el-select
-              v-model="queryParams.eventRecordMethod"
-              clearable
-              fit-input-width
-              @change="handleQuery"
-              placeholder="全部"
-              class="!w-[120px]"
-            >
-              <el-option key="`人工录入`" label="人工录入" value="1" />
-              <el-option key="`系统录入`" label="系统录入" value="0" />
-            </el-select>
-          </el-form-item>
-          <el-form-item
-            label="跟进类型"
-            v-hasPerm="['case:query:sensitive']"
-            prop="eventTypes"
-          >
-            <el-select
-              v-model="queryParams.eventTypes"
-              clearable
-              multiple
-              fit-input-width
-              @change="handleQuery"
-              placeholder="全部"
-              class="!w-[120px]"
-            >
-              <el-option
-                v-for="value in Object.entries(eventTypeNameMap)"
-                :key="value[0]"
-                :label="value[1]"
-                :value="value[0]"
-              />
-            </el-select>
-          </el-form-item>
-        </div>
-        <div>
-          <el-form-item
-            label="案源方"
-            v-hasPerm="['case:query:sensitive']"
-            prop="clientIds"
-          >
-            <el-select
-              v-model="queryParams.clientIds"
-              placeholder="全部"
-              filterable
-              clearable
-              multiple
-              class="!w-[150px]"
-              @change="handleQuery"
-            >
-              <el-option
-                v-for="item in clientList"
-                :key="item.id"
-                :label="`${item.name ? item.name : '未设置'}（${
-                  item.count
-                }案）`"
-                :value="item.id"
-              />
-            </el-select>
-          </el-form-item>
           <el-form-item
             label="委案批次"
             v-hasPerm="['case:query:sensitive']"
@@ -1255,6 +1181,119 @@ onMounted(() => {
                   item.count
                 }案）`"
                 :value="item.id ? item.id : -1"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="法院" prop="courtIds">
+            <el-select
+              v-model="queryParams.courtIds"
+              filterable
+              clearable
+              multiple
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[200px]"
+            >
+              <el-option
+                v-for="item in courtList"
+                :key="item.id"
+                :label="`${item.name}（${item.count}案）`"
+                :value="item.id"
+                class="!w-[300px]"
+              />
+            </el-select>
+          </el-form-item>
+        </div>
+        <div>
+          <el-form-item
+            prop="keywordsFollowup"
+            v-hasPerm="['case:query:sensitive']"
+            label="办案日志"
+          >
+            <el-input
+              v-model="queryParams.keywordsFollowup"
+              placeholder="日志内容"
+              clearable
+              @keyup.enter="handleQuery"
+              class="!w-[222px]"
+              @change="handleQuery(false)"
+            />
+          </el-form-item>
+          <el-form-item
+            label="录入方式"
+            v-hasPerm="['case:query:sensitive']"
+            prop="eventRecordMethod"
+          >
+            <el-select
+              v-model="queryParams.eventRecordMethod"
+              clearable
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[120px]"
+            >
+              <el-option key="`人工录入`" label="人工录入" value="1" />
+              <el-option key="`系统录入`" label="系统录入" value="0" />
+            </el-select>
+          </el-form-item>
+          <el-form-item
+            label="跟进类型"
+            v-hasPerm="['case:query:sensitive']"
+            prop="eventTypes"
+          >
+            <el-select
+              v-model="queryParams.eventTypes"
+              clearable
+              multiple
+              fit-input-width
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[155px]"
+            >
+              <el-option
+                v-for="value in Object.entries(eventTypeNameMap)"
+                :key="value[0]"
+                :label="value[1]"
+                :value="value[0]"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="跟进时间" v-hasPerm="['case:query:sensitive']">
+            <el-date-picker
+              class="!w-[200px]"
+              v-model="dateTimeRange"
+              type="daterange"
+              range-separator="~"
+              start-placeholder="开始时间"
+              end-placeholder="截止时间"
+              value-format="YYYY-MM-DD"
+              :shortcuts="shortcuts"
+              @change="handleQuery(true)"
+            />
+          </el-form-item>
+        </div>
+        <div v-if="!collapsedSearchForm">
+          <el-form-item
+            label="案源方"
+            v-hasPerm="['case:query:sensitive']"
+            prop="clientIds"
+          >
+            <el-select
+              v-model="queryParams.clientIds"
+              placeholder="全部"
+              filterable
+              clearable
+              multiple
+              class="!w-[150px]"
+              @change="handleQuery"
+            >
+              <el-option
+                v-for="item in clientList"
+                :key="item.id"
+                :label="`${item.name ? item.name : '未设置'}（${
+                  item.count
+                }案）`"
+                :value="item.id"
               />
             </el-select>
           </el-form-item>
@@ -1336,7 +1375,7 @@ onMounted(() => {
             </el-select>
           </el-form-item>
         </div>
-        <div>
+        <div v-if="!collapsedSearchForm">
           <el-form-item
             label="省份"
             v-hasPerm="['case:query:sensitive']"
@@ -1387,28 +1426,8 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="法院" prop="courtIds">
-            <el-select
-              v-model="queryParams.courtIds"
-              filterable
-              clearable
-              multiple
-              fit-input-width
-              @change="handleQuery"
-              placeholder="全部"
-              class="!w-[300px]"
-            >
-              <el-option
-                v-for="item in courtList"
-                :key="item.id"
-                :label="`${item.name}（${item.count}案）`"
-                :value="item.id"
-                class="!w-[300px]"
-              />
-            </el-select>
-          </el-form-item>
         </div>
-        <div>
+        <div v-if="!collapsedSearchForm">
           <el-form-item
             label="案件状态"
             v-hasPerm="['case:query:sensitive']"
@@ -1484,7 +1503,7 @@ onMounted(() => {
             </el-select>
           </el-form-item>
         </div>
-        <div v-if="viewPanel.includes('标注')">
+        <div v-if="!collapsedSearchForm && viewPanel.includes('标注')">
           <el-form-item label="不予立案分类" prop="labelKeys">
             <el-select
               v-model="queryParams.labelKeys"
@@ -1529,25 +1548,30 @@ onMounted(() => {
             </el-select>
           </el-form-item>
         </div>
-        <el-form-item label="跟进时间" v-hasPerm="['case:query:sensitive']">
-          <el-date-picker
-            class="!w-[240px]"
-            v-model="dateTimeRange"
-            type="daterange"
-            range-separator="~"
-            start-placeholder="开始时间"
-            end-placeholder="截止时间"
-            value-format="YYYY-MM-DD"
-            :shortcuts="shortcuts"
-            @change="handleQuery(true)"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery(false)"
-            ><i-ep-refresh />刷新</el-button
+        <div v-if="!collapsedSearchForm">
+          <el-form-item>
+            <el-button @click="handleQuery(false)"
+              ><i-ep-refresh />刷新</el-button
+            >
+            <el-button @click="resetQuery"><i-ep-close />重置</el-button>
+          </el-form-item>
+        </div>
+        <div align="center">
+          <el-icon
+            v-if="collapsedSearchForm"
+            title="点击展开更多搜索方式"
+            @click="collapseSearchForm()"
           >
-          <el-button @click="resetQuery"><i-ep-close />重置</el-button>
-        </el-form-item>
+            <ArrowDown />
+          </el-icon>
+          <el-icon
+            v-else
+            title="点击展开更多搜索方式"
+            @click="collapseSearchForm()"
+          >
+            <ArrowUp />
+          </el-icon>
+        </div>
       </el-form>
     </div>
 
