@@ -28,6 +28,9 @@ watch(dateTimeRange, (newVal) => {
   if (newVal) {
     queryParams.feePaymentDateStart = newVal[0];
     queryParams.feePaymentDateEnd = newVal[1];
+  } else {
+    queryParams.feePaymentDateStart = undefined;
+    queryParams.feePaymentDateEnd = undefined;
   }
 });
 

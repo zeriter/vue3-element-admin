@@ -1129,10 +1129,10 @@ onMounted(() => {
           <el-form-item prop="keywords" label="案件">
             <el-input
               v-model="queryParams.keywords"
-              placeholder="ID/法院/被告姓名/身份证/省市区/案号"
+              placeholder="ID/案号/被告/法院/身份证/省市区"
               clearable
               @keyup.enter="handleQuery"
-              class="!w-[250px]"
+              class="!w-[150px]"
               @change="handleQuery(false)"
             />
           </el-form-item>
@@ -1169,10 +1169,9 @@ onMounted(() => {
               filterable
               clearable
               multiple
-              fit-input-width
               placeholder="全部"
               @change="handleQuery"
-              class="!w-[180px]"
+              class="!w-[150px]"
             >
               <el-option
                 v-for="item in lawyerList"
@@ -1204,7 +1203,7 @@ onMounted(() => {
             </el-select>
           </el-form-item>
         </div>
-        <div>
+        <div v-if="!collapsedSearchForm">
           <el-form-item
             prop="keywordsFollowup"
             v-hasPerm="['case:query:sensitive']"
@@ -1651,23 +1650,6 @@ onMounted(() => {
               </el-tag>
             </div>
           </div>
-          <div style="flex-grow: 1">
-            <pagination
-              style="float: right"
-              v-if="total > 0"
-              :layout="
-                hasPerm(['case:query:sensitive'])
-                  ? 'total, prev, pager, next, sizes'
-                  : 'total, prev, pager, next'
-              "
-              v-model:total="total"
-              small
-              :page-sizes="[10, 50, 100, 200, 500, 1000]"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="handleQuery"
-            />
-          </div>
         </div>
       </template>
       <el-table
@@ -1788,7 +1770,7 @@ onMounted(() => {
           <template #default="scope">
             <div
               v-if="scope.row.followRecords"
-              style="max-height: 200px; overflow: auto"
+              style="max-height: 150px; overflow: auto"
               align="left"
             >
               <el-timeline :item-spacing="5">
@@ -1846,7 +1828,7 @@ onMounted(() => {
           <template #default="scope">
             <div
               v-if="scope.row.effectiveActions"
-              style="max-height: 200px; overflow: auto"
+              style="max-height: 150px; overflow: auto"
               align="left"
             >
               <el-timeline>
@@ -1914,7 +1896,7 @@ onMounted(() => {
                 v-if="
                   scope.row.labels && scope.row.labels.hasOwnProperty(cat.name)
                 "
-                style="max-height: 200px; overflow: auto"
+                style="max-height: 150px; overflow: auto"
                 align="center"
               >
                 <div
@@ -2006,7 +1988,7 @@ onMounted(() => {
         >
           <template #default="scope">
             <div
-              style="max-height: 200px; overflow: scroll"
+              style="max-height: 150px; overflow: scroll"
               align="left"
               v-element-visibility="
                 (state) => handleMaterialsVisibility(state, scope)
@@ -2103,7 +2085,7 @@ onMounted(() => {
           v-if="!viewPanel.includes('简洁')"
         >
           <template #default="scope">
-            <div style="max-height: 200px; overflow: scroll" align="left">
+            <div style="max-height: 150px; overflow: scroll" align="left">
               <div
                 style="display: block"
                 v-for="material in scope.row.caseAttachments"
@@ -2513,7 +2495,7 @@ onMounted(() => {
 }
 
 .fee-list-wrapper {
-  max-height: 200px;
+  max-height: 150px;
   overflow: hidden auto;
 }
 
@@ -2554,5 +2536,16 @@ onMounted(() => {
 
 .fee-add-btn {
   margin-top: 8px;
+}
+
+.el-card {
+  --el-card-border-color: var(--el-border-color-light);
+  --el-card-border-radius: 4px;
+  --el-card-padding: 0;
+  --el-card-bg-color: var(--el-fill-color-blank);
+}
+
+.el-card__body {
+  padding: 0;
 }
 </style>
