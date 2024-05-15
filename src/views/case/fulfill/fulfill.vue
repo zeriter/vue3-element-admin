@@ -365,6 +365,7 @@ onMounted(() => {
         v-model:total="total"
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
+        :page-sizes="[10, 50, 100, 200, 500, 1000]"
         @pagination="handleQuery"
       />
     </el-card>
