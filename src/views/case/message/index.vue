@@ -286,7 +286,7 @@
           prop="content"
         />
         <el-table-column
-          label="自动匹配案件"
+          label="自动匹配结果"
           min-width="150"
           align="center"
           prop="predictedCaseId"
@@ -309,6 +309,9 @@
               <div>
                 <span>{{ scope.row.predictedCaseCourtName }}</span>
               </div>
+            </div>
+            <div v-else-if="scope.row.predictedCaseLawyerName">
+              <span>{{ scope.row.predictedCaseLawyerName }}</span>
             </div>
           </template>
         </el-table-column>

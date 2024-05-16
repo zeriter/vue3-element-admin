@@ -24,6 +24,8 @@ export interface CasePageQuery extends PageQuery {
   provinces?: string[];
   areaCodes?: string[];
 
+  repayIntentIndex?: string;
+
   sortProp?: string;
   sortOrder?: string;
 }

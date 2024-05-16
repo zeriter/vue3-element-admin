@@ -265,6 +265,7 @@
         <el-button type="primary" @click="handleSubmit" :disabled="submiting"
           >确 定</el-button
         >
+        <el-button @click="handleIgnore">忽 略</el-button>
         <el-button @click="handleDialogClose">取 消</el-button>
       </div>
     </template>
@@ -287,6 +288,7 @@ import {
   updateRecord,
   addAttachment,
   deleteAttachment,
+  batchIgoreRecords,
 } from "@/api/case/message";
 import { getCaseInfo } from "@/api/case/main/index";
 import { debounce } from "lodash-es";
@@ -325,9 +327,33 @@ const FILE_TYPE = [
   "执行受理通知",
   "终本裁定/结案通知",
   "查控结果",
+  "其他",
 ];
 
-const rules = reactive<FormRules<RuleForm>>({});
+const rules = reactive({
+  opsCaseNumber: [
+    {
+      pattern: "\\(\\d{4}\\)[\\u4e00-\\u9fa5]\\d+[\\u4e00-\\u9fa5]+\\d+号",
+      message: "请输入正确的案号，正确的案号示例'(2024)湘3101民初1877'",
+      trigger: "blur",
+    },
+  ],
+  opsFeeAmount: [
+    {
+      validator: validateFeeAmount,
+      message: "如果已缴费，缴费金额必填",
+      trigger: "blur",
+    },
+  ],
+});
+
+function validateFeeAmount(rule: any, opsFeeAmount: string, callback: any) {
+  if (model.value.isFeePayed == "已缴费" && !opsFeeAmount) {
+    return false;
+  }
+  return true;
+}
+
 const uploadFileRef = ref<UploadInstance>();
 const fileType = ref("");
 const submiting = ref(false);
@@ -439,6 +465,13 @@ function handleDialogClose() {
 function handleSubmit() {
   formRef.value?.validate((valid: any) => {
     if (valid && model.value) {
+      if (!model.value.caseId) {
+        ElMessage.error(
+          "操作失败，如果不能关联到案件，请保持未处理状态，或者明确不需要处理后选择忽略。"
+        );
+        return;
+      }
+
       submiting.value = true;
       model.value.state = "已处理";
       let submitAction = model.value.id ? updateRecord : addRecord;
@@ -456,6 +489,25 @@ function handleSubmit() {
         });
     }
   });
+}
+
+function handleIgnore() {
+  if (model.value && model.value.smsId) {
+    const ids: number[] = [model.value.smsId];
+    ElMessageBox.confirm("确认忽略短信?", "警告", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      type: "warning",
+    }).then(function () {
+      batchIgoreRecords(ids).then(() => {
+        ElMessage.success("处理成功");
+        // 关闭弹窗
+        handleDialogClose();
+        // 通知父组件
+        props.handleSuccess && props.handleSuccess(model.value);
+      });
+    });
+  }
 }
 
 function beforeUpload(rawFile: any) {

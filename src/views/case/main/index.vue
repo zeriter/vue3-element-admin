@@ -1202,6 +1202,18 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
+          <el-form-item label="高潜" prop="repayIntentIndex">
+            <el-select
+              v-model="queryParams.repayIntentIndex"
+              clearable
+              @change="handleQuery"
+              placeholder="全部"
+              class="!w-[80px]"
+            >
+              <el-option key="是" label="是" value="是" />
+              <el-option key="否" label="否" value="否" />
+            </el-select>
+          </el-form-item>
         </div>
         <div v-if="!collapsedSearchForm">
           <el-form-item
