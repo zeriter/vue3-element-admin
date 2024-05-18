@@ -45,3 +45,8 @@ export function isExternal(path: string) {
 export function isOpenNewTab(path: string) {
   return true;
 }
+
+export function appendFilePath(path: string) {
+  const prefix = "/prod-api/api/v1/files/view?fullpath=oss://";
+  return `${window.location.origin}${prefix}${path}`;
+}
