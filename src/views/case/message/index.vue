@@ -47,6 +47,7 @@
             <el-radio-button label="未处理" value="未处理" />
             <el-radio-button label="已处理" value="已处理" />
             <el-radio-button label="已忽略" value="已忽略" />
+            <el-radio-button label="待定" value="待定" />
           </el-radio-group>
         </el-form-item>
         <el-form-item label="接收手机" prop="phoneName">

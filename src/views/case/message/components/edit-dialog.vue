@@ -133,7 +133,11 @@
       <el-row :gutter="20" style="margin-bottom: 20px">
         <el-col :span="6">
           <el-form-item label="案号" prop="opsCaseNumber">
-            <el-input v-model="model.opsCaseNumber" placeholder="请输入案号" />
+            <el-input
+              v-model="model.opsCaseNumber"
+              placeholder="请输入案号"
+              @input="normalizeCaseNumber"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="6">
@@ -245,6 +249,7 @@
             ref="uploadFileRef"
             v-model:file-list="model.attachments"
             :limit="20"
+            :multiple="true"
             accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx"
             :action="uploadPath"
             :before-upload="beforeUpload"
@@ -261,11 +266,19 @@
     </el-form>
 
     <template #footer>
+      <div v-if="!model.caseId">
+        <el-text type="warning" size="small">
+          没有关联案件时不能点'确定'，可以点'待定'，表示有待进一步处理。
+        </el-text>
+      </div>
       <div class="dialog-footer">
-        <el-button type="primary" @click="handleSubmit" :disabled="submiting"
+        <el-button
+          type="primary"
+          @click="handleSubmit(false)"
+          :disabled="submiting || !model.caseId"
           >确 定</el-button
         >
-        <el-button @click="handleIgnore">忽 略</el-button>
+        <el-button @click="handleSubmit(true)">待 定</el-button>
         <el-button @click="handleDialogClose">取 消</el-button>
       </div>
     </template>
@@ -334,7 +347,7 @@ const rules = reactive({
   opsCaseNumber: [
     {
       pattern: "\\(\\d{4}\\)[\\u4e00-\\u9fa5]\\d+[\\u4e00-\\u9fa5]+\\d+号",
-      message: "请输入正确的案号，正确的案号示例'(2024)湘3101民初1877'",
+      message: "请输入正确的案号，案号示例'(2024)湘3101民初1877号'",
       trigger: "blur",
     },
   ],
@@ -346,6 +359,14 @@ const rules = reactive({
     },
   ],
 });
+
+function normalizeCaseNumber(value: string) {
+  const replacedValue = value
+    .replace(/（/g, "(")
+    .replace(/）/g, ")")
+    .replace(/\s+/g, "");
+  model.value.opsCaseNumber = replacedValue;
+}
 
 function validateFeeAmount(rule: any, opsFeeAmount: string, callback: any) {
   if (model.value.isFeePayed == "已缴费" && !opsFeeAmount) {
@@ -462,18 +483,22 @@ function handleDialogClose() {
   props.handleClose && props.handleClose();
 }
 
-function handleSubmit() {
+function handleSubmit(pending: boolean | undefined) {
   formRef.value?.validate((valid: any) => {
     if (valid && model.value) {
-      if (!model.value.caseId) {
+      if (!pending && !model.value.caseId) {
         ElMessage.error(
-          "操作失败，如果不能关联到案件，请保持未处理状态，或者明确不需要处理后选择忽略。"
+          "操作失败，如果不能关联到案件，请保持未处理状态，或者明确不需要处理后选择待定。"
         );
         return;
       }
 
       submiting.value = true;
-      model.value.state = "已处理";
+      if (pending) {
+        model.value.state = "待定";
+      } else {
+        model.value.state = "已处理";
+      }
       let submitAction = model.value.id ? updateRecord : addRecord;
       submitAction(model.value)
         .then(() => {
@@ -489,25 +514,6 @@ function handleSubmit() {
         });
     }
   });
-}
-
-function handleIgnore() {
-  if (model.value && model.value.smsId) {
-    const ids: number[] = [model.value.smsId];
-    ElMessageBox.confirm("确认忽略短信?", "警告", {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
-      type: "warning",
-    }).then(function () {
-      batchIgoreRecords(ids).then(() => {
-        ElMessage.success("处理成功");
-        // 关闭弹窗
-        handleDialogClose();
-        // 通知父组件
-        props.handleSuccess && props.handleSuccess(model.value);
-      });
-    });
-  }
 }
 
 function beforeUpload(rawFile: any) {
@@ -529,20 +535,25 @@ function onFileUploadSuccess(
   fileList: any[]
 ) {
   if (response && response.data && uploadFile) {
-    let attachment = fileList[fileList.length - 1];
-    attachment.smsId = model.value.smsId;
-    attachment.smsEntranceId = model.value.id;
-    attachment.type = fileType.value;
-    attachment.ossKey = response.data.ossKey;
-    attachment.url = response.data.url;
-    attachment.response = undefined;
+    const fixedFileType = fileType.value;
+    for (let attachment of fileList) {
+      if (attachment.name === uploadFile.name) {
+        let filename = uploadFile.name;
+        attachment.smsId = model.value.smsId;
+        attachment.smsEntranceId = model.value.id;
+        attachment.type = fixedFileType;
+        attachment.ossKey = response.data.ossKey;
+        attachment.url = response.data.url;
+        attachment.response = undefined;
 
-    addAttachment(attachment).then(({ data }) => {
-      attachment.id = data.id;
-      attachment.name = data.type;
-      fileType.value = "";
-      ElMessage.success("文书上传成功。");
-    });
+        addAttachment(attachment).then(({ data }) => {
+          attachment.id = data.id;
+          attachment.name = data.type;
+          fileType.value = "";
+          ElMessage.success("文书上传成功: " + filename);
+        });
+      }
+    }
   }
 }
 
