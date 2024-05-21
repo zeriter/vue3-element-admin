@@ -14,11 +14,7 @@
   >
     <div class="dialog-container">
       <div class="preview">
-        <iframe
-          width="100%"
-          height="100%"
-          :src="appendFilePath(model.ossKey)"
-        ></iframe>
+        <iframe width="100%" height="100%" :src="model.url"></iframe>
       </div>
       <div class="form">
         <el-form ref="formRef" :model="model" :rules="rules">
@@ -242,15 +238,10 @@
 import { ref, watch, reactive, onMounted } from "vue";
 import type { FormInstance } from "element-plus";
 import { IFileInfo } from "@/api/case/scan-doc/types";
-import {
-  addRecord,
-  updateRecord,
-  batchIgoreRecords,
-} from "@/api/case/scan-doc";
+import { updateRecord } from "@/api/case/scan-doc";
 import { getCaseInfo } from "@/api/case/main/index";
 import { debounce } from "lodash-es";
 import { Loading, Document, CirclePlus, Delete } from "@element-plus/icons-vue";
-import { appendFilePath } from "@/utils/index";
 
 interface EditDialogProp {
   visible: boolean;
@@ -396,8 +387,7 @@ function handleSubmit() {
 
       submiting.value = true;
       model.value.state = "已处理";
-      let submitAction = model.value.id ? updateRecord : addRecord;
-      submitAction(model.value)
+      updateRecord(model.value)
         .then(() => {
           ElMessage.success("操作成功");
 
@@ -414,14 +404,14 @@ function handleSubmit() {
 }
 
 function handleIgnore() {
-  if (model.value && model.value.smsId) {
-    const ids: number[] = [model.value.smsId];
-    ElMessageBox.confirm("确认忽略短信?", "警告", {
+  if (model.value) {
+    ElMessageBox.confirm("确认忽文书?", "警告", {
       confirmButtonText: "确定",
       cancelButtonText: "取消",
       type: "warning",
     }).then(function () {
-      batchIgoreRecords(ids).then(() => {
+      model.value.state = "已忽略";
+      updateRecord(model.value).then(() => {
         ElMessage.success("处理成功");
         // 关闭弹窗
         handleDialogClose();
@@ -488,4 +478,3 @@ function copyToClipboard(tag: string) {
   margin-bottom: 10px;
 }
 </style>
-@/api/case/scan-doc/types@/api/case/scan-doc

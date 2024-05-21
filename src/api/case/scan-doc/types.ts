@@ -20,6 +20,7 @@ export interface IFileInfo extends IFileForm, IAutoNoticeInfo {
   filename?: string;
   pages?: string;
   ossKey?: string;
+  url?: string;
   state?: string;
   scanTime?: string;
   createTime?: string;

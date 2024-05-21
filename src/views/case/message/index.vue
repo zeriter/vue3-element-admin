@@ -553,17 +553,11 @@ function handleQuery() {
 }
 
 function resetQuery() {
-  searchFormData.pageNum = 1;
-  searchFormData.keywords = undefined;
-  searchFormData.idStart = undefined;
-  searchFormData.idEnd = undefined;
-  searchFormData.hasUrl = undefined;
-  searchFormData.state = undefined;
-  searchFormData.hasCaseNumber = undefined;
-  searchFormData.processType = "";
+  searchFormRef.value.resetFields();
+  searchFormRef.value.clearValidate();
   dateTimeRange.value = "";
-  searchFormData.startTime = undefined;
-  searchFormData.endTime = undefined;
+  searchFormData.createUserName = undefined;
+  searchFormData.lastEditUserName = undefined;
   handleQuery();
 }
 

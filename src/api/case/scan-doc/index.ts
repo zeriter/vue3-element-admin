@@ -4,7 +4,6 @@ import { IFileSearch, IFileInfo, IAttachment } from "./types";
 import { OptionVO } from "@/api/case/misc/types";
 
 const root_path = "/api/v1/case/scanned_doc/entrance/";
-export const uploadPath = "/prod-api/api/v1/files";
 
 export function getList(
   queryParams: IFileSearch
@@ -73,31 +72,6 @@ export function deleteRecord(id: number) {
   return request({
     url: root_path + id,
     method: "delete",
-  });
-}
-
-export function addAttachment(attachment: IAttachment) {
-  return request({
-    url: root_path + "attachment/add",
-    method: "post",
-    data: attachment,
-  });
-}
-
-export function deleteAttachment(id: number) {
-  return request({
-    url: root_path + "attachment/" + id,
-    method: "delete",
-  });
-}
-
-export function batchIgoreRecords(ids: number[]) {
-  return request({
-    url: root_path + "ignore",
-    method: "post",
-    data: {
-      ids,
-    },
   });
 }
 

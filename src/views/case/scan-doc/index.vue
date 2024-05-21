@@ -83,33 +83,6 @@
             @change="handleQuery()"
           />
         </el-form-item>
-        <el-form-item label="包含案号" prop="hasCaseNumber">
-          <el-select
-            v-model="searchFormData.hasCaseNumber"
-            clearable
-            fit-input-width
-            placeholder="全部"
-            class="!w-[120px]"
-            @change="handleQuery"
-          >
-            <el-option key="`是`" label="是" value="是" />
-            <el-option key="`否`" label="否" value="否" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="已关联案件" prop="hasCaseId">
-          <el-select
-            v-model="searchFormData.hasCaseId"
-            clearable
-            fit-input-width
-            placeholder="全部"
-            class="!w-[120px]"
-            @change="handleQuery"
-          >
-            <el-option key="`是`" label="是" value="是" />
-            <el-option key="`否`" label="否" value="否" />
-          </el-select>
-        </el-form-item>
-
         <el-form-item label="缴费原因" prop="opsFeeType">
           <el-select
             v-model="searchFormData.feeType"
@@ -149,24 +122,6 @@
     </div>
 
     <el-card shadow="never" class="table-container">
-      <template #header>
-        <div v-hasPerm="['case:message:handle']" class="flex justify-between">
-          <div>
-            <el-button
-              type="warning"
-              :disabled="items.length === 0"
-              @click="handleBatchIgnore()"
-              ><i-ep-remove />忽略</el-button
-            >
-            <el-button
-              type="warning"
-              :disabled="items.length === 0"
-              @click="handleBatchConfirm()"
-              ><i-ep-remove />确认</el-button
-            >
-          </div>
-        </div>
-      </template>
       <el-table
         v-loading="loading"
         :data="pageData"
@@ -200,7 +155,7 @@
               :icon="Document"
               type="primary"
               target="_blank"
-              :href="appendFilePath(scope.row.ossKey)"
+              :href="scope.row.url"
               >{{ scope.row.filename }}</el-link
             >
           </template>
@@ -288,13 +243,7 @@
           prop="createTime"
           min-width="100"
         />
-        <el-table-column
-          v-hasPerm="['case:message:handle']"
-          label="操作"
-          align="center"
-          fixed="right"
-          width="200"
-        >
+        <el-table-column label="操作" align="center" fixed="right" width="200">
           <template #default="scope">
             <el-button
               type="primary"
@@ -302,13 +251,6 @@
               size="small"
               @click="openDialog(scope.row)"
               ><i-ep-edit />处理</el-button
-            >
-            <el-button
-              type="primary"
-              link
-              size="small"
-              @click="handleIgnore(scope.row)"
-              ><i-ep-remove />忽略</el-button
             >
             <el-button
               type="primary"
@@ -349,14 +291,10 @@ import EditDialog from "./components/edit-dialog.vue";
 import { Document } from "@element-plus/icons-vue";
 import { OptionVO } from "@/api/case/misc/types";
 import {
-  deleteRecord,
-  batchIgoreRecords,
-  batchConfirmRecords,
-  phoneNameDistribution,
+  updateRecord,
   createUserNameDistribution,
   lastEditUserNameDistribution,
 } from "@/api/case/scan-doc";
-import { appendFilePath } from "@/utils/index";
 
 // 搜索数据
 const searchFormRef = ref(ElForm);
@@ -378,7 +316,6 @@ const dateTimeRange = ref("");
 const pageData = ref<IFileInfo[]>();
 // 表格加载状态
 const loading = ref(false);
-const phoneNameOptions = ref<OptionVO[]>();
 const createUserNameOptions = ref<OptionVO[]>();
 const lastEditUserNameOptions = ref<OptionVO[]>();
 
@@ -422,12 +359,6 @@ function handleQuery() {
   const json_query_params = JSON.stringify(searchFormData);
 
   let copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.phoneName = undefined;
-  phoneNameDistribution(copiedQueryParams).then(({ data }) => {
-    phoneNameOptions.value = data;
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.createUserName = undefined;
   createUserNameDistribution(copiedQueryParams).then(({ data }) => {
     createUserNameOptions.value = data;
@@ -441,16 +372,11 @@ function handleQuery() {
 }
 
 function resetQuery() {
-  searchFormData.pageNum = 1;
-  searchFormData.keywords = undefined;
-  searchFormData.idStart = undefined;
-  searchFormData.idEnd = undefined;
-  searchFormData.hasUrl = undefined;
-  searchFormData.state = undefined;
-  searchFormData.hasCaseNumber = undefined;
+  searchFormRef.value.resetFields();
+  searchFormRef.value.clearValidate();
   dateTimeRange.value = "";
-  searchFormData.startTime = undefined;
-  searchFormData.endTime = undefined;
+  searchFormData.createUserName = undefined;
+  searchFormData.lastEditUserName = undefined;
   handleQuery();
 }
 
@@ -459,58 +385,28 @@ function handleSelectionChange(selection: any) {
   items.value = selection;
 }
 
-function handleIgnore(smsEntranceVO: IFileInfo) {
-  if (smsEntranceVO.smsId) {
-    batchIgnore([smsEntranceVO.smsId]);
-  }
+function resetFields(scannedDocEntranceVO: IFileInfo) {
+  scannedDocEntranceVO.caseId = undefined;
+  scannedDocEntranceVO.caseLawyer = undefined;
+  scannedDocEntranceVO.court = undefined;
+  scannedDocEntranceVO.plaintiff = undefined;
+  scannedDocEntranceVO.defendant = undefined;
+  scannedDocEntranceVO.caseNumber = undefined;
+  scannedDocEntranceVO.executor = undefined;
+  scannedDocEntranceVO.executorIdentity = undefined;
+  scannedDocEntranceVO.executorPhone = undefined;
+  scannedDocEntranceVO.feeType = undefined;
+  scannedDocEntranceVO.isFeePayed = undefined;
+  scannedDocEntranceVO.feeAmount = undefined;
+  scannedDocEntranceVO.courtTime = undefined;
+  scannedDocEntranceVO.remark = undefined;
+  scannedDocEntranceVO.docTypes = undefined;
+  scannedDocEntranceVO.hasCaseDetail = undefined;
+  scannedDocEntranceVO.state = undefined;
 }
 
-// 批量忽略
-function handleBatchIgnore() {
-  if (!items.value) {
-    ElMessage.warning("请勾选");
-    return;
-  }
-
-  const ids: number[] = items.value.map((item: any) => item.smsId);
-  batchIgnore(ids);
-}
-
-// 批量忽略
-function batchIgnore(ids: number[]) {
-  ElMessageBox.confirm("确认忽略选中的记录?", "警告", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    type: "warning",
-  }).then(function () {
-    batchIgoreRecords(ids).then(() => {
-      ElMessage.success("处理成功");
-      handleQuery();
-    });
-  });
-}
-
-// 批量确认
-function handleBatchConfirm() {
-  if (!items.value) {
-    ElMessage.warning("请勾选");
-    return;
-  }
-
-  ElMessageBox.confirm("确认处理选中的记录?", "警告", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    type: "warning",
-  }).then(function () {
-    batchConfirmRecords(items.value).then(() => {
-      ElMessage.success("处理成功");
-      handleQuery();
-    });
-  });
-}
-
-function handleDelete(smsEntranceVO: IFileInfo) {
-  if (!smsEntranceVO.id) {
+function handleDelete(scannedDocEntranceVO: IFileInfo) {
+  if (!scannedDocEntranceVO.id) {
     ElMessage.warning("没有处理记录，无需重置状态。");
     return;
   }
@@ -520,20 +416,19 @@ function handleDelete(smsEntranceVO: IFileInfo) {
     cancelButtonText: "取消",
     type: "warning",
   }).then(() => {
-    if (smsEntranceVO.id) {
-      deleteRecord(smsEntranceVO.id).then(() => {
-        ElMessage.success("删除成功");
-        handleQuery();
-      });
-    }
+    resetFields(scannedDocEntranceVO);
+    updateRecord(scannedDocEntranceVO).then(() => {
+      ElMessage.success("重置成功");
+      handleQuery();
+    });
   });
 }
 
 function openDialog(row?: IFileInfo) {
   if (row) {
-    dialog.visible = true;
     dialog.title = "文书处理";
     dialog.record = row;
+    dialog.visible = true;
   }
 }
 
@@ -563,4 +458,3 @@ onMounted(() => {
   handleQuery();
 });
 </script>
-@/api/case/scan-doc/types@/api/case/scan-doc@/api/case/scan-doc
