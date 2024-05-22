@@ -278,7 +278,7 @@ const FILE_TYPE = [
 const rules = reactive({
   caseNumber: [
     {
-      pattern: "\\(\\d{4}\\)[\\u4e00-\\u9fa5]\\d+[\\u4e00-\\u9fa5]+\\d+号",
+      pattern: "\\(\\d{4}\\)[\\u4e00-\\u9fa5]+\\d+[\\u4e00-\\u9fa5]+\\d+号",
       message: "请输入正确的案号，正确的案号示例'(2024)湘3101民初1877'",
       trigger: "blur",
     },
@@ -325,6 +325,13 @@ watch(
 
       if (!model.value.isFeePayed) {
         model.value.isFeePayed = "未缴费";
+      }
+      if (!model.value.caseId) {
+        model.value.caseId = model.value.ocrPredictedCaseId;
+        model.value.caseNumber = model.value.ocrCaseNumber;
+        if (model.value.caseId) {
+          handleCaseInput(model.value.caseId);
+        }
       }
 
       submiting.value = false;

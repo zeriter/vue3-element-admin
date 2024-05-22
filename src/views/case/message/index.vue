@@ -555,9 +555,24 @@ function handleQuery() {
 function resetQuery() {
   searchFormRef.value.resetFields();
   searchFormRef.value.clearValidate();
+  searchFormData.pageNum = 1;
+
   dateTimeRange.value = "";
+  searchFormData.keywords = undefined;
+  searchFormData.idStart = undefined;
+  searchFormData.idEnd = undefined;
+  searchFormData.processType = "";
+  searchFormData.state = undefined;
+  searchFormData.hasCaseNumber = undefined;
+  searchFormData.phoneName = undefined;
+  searchFormData.startTime = undefined;
+  searchFormData.endTime = undefined;
+  searchFormData.hasCaseId = undefined;
+  searchFormData.hasUrl = undefined;
   searchFormData.createUserName = undefined;
   searchFormData.lastEditUserName = undefined;
+  searchFormData.opsFeeType = undefined;
+  searchFormData.isFeePayed = undefined;
   handleQuery();
 }
 

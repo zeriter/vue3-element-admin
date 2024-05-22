@@ -375,8 +375,14 @@ function resetQuery() {
   searchFormRef.value.resetFields();
   searchFormRef.value.clearValidate();
   dateTimeRange.value = "";
+  searchFormData.keywords = undefined;
+  searchFormData.idStart = undefined;
+  searchFormData.idEnd = undefined;
+  searchFormData.state = undefined;
   searchFormData.createUserName = undefined;
   searchFormData.lastEditUserName = undefined;
+  searchFormData.feeType = undefined;
+  searchFormData.isFeePayed = undefined;
   handleQuery();
 }
 

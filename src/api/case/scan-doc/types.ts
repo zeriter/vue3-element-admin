@@ -59,12 +59,11 @@ export interface IAttachment extends UploadUserFile {
 export interface IAutoNoticeInfo {
   entities?: string[];
   ocrText?: string;
-  ocrCase_number?: string;
+  ocrCaseNumber?: string;
   ocrPerson?: string;
   ocrCourt?: string;
-  ocrPhone_number?: string;
   ocrPlaintiff?: string;
-  ocrPredictedCaseId?: string;
+  ocrPredictedCaseId?: number;
   ocrPredictedDefendantName?: string;
   ocrPredictedLawyerName?: string;
   ocrPredictedCourt?: string;
