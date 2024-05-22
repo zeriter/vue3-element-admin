@@ -224,9 +224,13 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" @click="handleSubmit" :disabled="submiting"
+        <el-button
+          type="primary"
+          @click="handleSubmit(false)"
+          :disabled="submiting"
           >确 定</el-button
         >
+        <el-button @click="handleSubmit(true)">待 定</el-button>
         <el-button @click="handleIgnore">忽 略</el-button>
         <el-button @click="handleDialogClose">取 消</el-button>
       </div>
@@ -403,18 +407,22 @@ function handleDialogClose() {
   props.handleClose && props.handleClose();
 }
 
-function handleSubmit() {
+function handleSubmit(pending: boolean) {
   formRef.value?.validate((valid: any) => {
     if (valid && model.value) {
-      if (!model.value.caseId) {
+      if (!pending && !model.value.caseId) {
         ElMessage.error(
-          "操作失败，如果不能关联到案件，请保持未处理状态，或者明确不需要处理后选择忽略。"
+          "操作失败，如果不能关联到案件，请保持未处理状态，或者明确不需要处理后选择忽略或待定。"
         );
         return;
       }
 
       submiting.value = true;
-      model.value.state = "已处理";
+      if (pending) {
+        model.value.state = "待定";
+      } else {
+        model.value.state = "已处理";
+      }
       updateRecord(model.value)
         .then(() => {
           ElMessage.success("操作成功");

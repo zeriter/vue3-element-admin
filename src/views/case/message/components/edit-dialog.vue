@@ -279,6 +279,7 @@
           >确 定</el-button
         >
         <el-button @click="handleSubmit(true)">待 定</el-button>
+        <el-button @click="handleIgnore(model.smsId)">忽 略</el-button>
         <el-button @click="handleDialogClose">取 消</el-button>
       </div>
     </template>
@@ -528,6 +529,23 @@ function handleSubmit(pending: boolean | undefined) {
         });
     }
   });
+}
+
+function handleIgnore(id?: number) {
+  if (id) {
+    submiting.value = true;
+    batchIgoreRecords([id])
+      .then(() => {
+        ElMessage.success("操作成功");
+        // 关闭弹窗
+        handleDialogClose();
+        // 通知父组件
+        props.handleSuccess && props.handleSuccess(model.value);
+      })
+      .finally(() => {
+        submiting.value = false;
+      });
+  }
 }
 
 function beforeUpload(rawFile: any) {

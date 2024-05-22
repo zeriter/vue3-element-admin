@@ -206,7 +206,7 @@
               type="warning"
               :disabled="items.length === 0"
               @click="handleBatchConfirm()"
-              ><i-ep-remove />确认</el-button
+              ><i-ep-success-filled />确认</el-button
             >
           </div>
         </div>
@@ -408,30 +408,41 @@
           label="操作"
           align="center"
           fixed="right"
-          width="200"
+          width="150"
         >
           <template #default="scope">
-            <el-button
-              type="primary"
-              link
-              size="small"
-              @click="openDialog(scope.row)"
-              ><i-ep-edit />处理</el-button
-            >
-            <el-button
-              type="primary"
-              link
-              size="small"
-              @click="handleIgnore(scope.row)"
-              ><i-ep-remove />忽略</el-button
-            >
-            <el-button
-              type="primary"
-              link
-              size="small"
-              @click="handleDelete(scope.row)"
-              ><i-ep-delete />重置</el-button
-            >
+            <div>
+              <el-button
+                type="primary"
+                link
+                size="small"
+                @click="openDialog(scope.row)"
+                ><i-ep-edit />处理</el-button
+              >
+              <el-button
+                type="primary"
+                link
+                size="small"
+                @click="handleIgnore(scope.row)"
+                ><i-ep-remove />忽略</el-button
+              >
+            </div>
+            <div>
+              <el-button
+                type="primary"
+                link
+                size="small"
+                @click="handlePending(scope.row)"
+                ><i-ep-promotion />待定</el-button
+              >
+              <el-button
+                type="primary"
+                link
+                size="small"
+                @click="handleDelete(scope.row)"
+                ><i-ep-delete />重置</el-button
+              >
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -581,6 +592,21 @@ function resetQuery() {
 // 选中行
 function handleSelectionChange(selection: any) {
   items.value = selection;
+}
+
+function handlePending(smsEntranceVO: IMessageInfo) {
+  ElMessageBox.confirm("确认短信待定?", "警告", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
+  }).then(function () {
+    smsEntranceVO.state = "待定";
+    let submitAction = smsEntranceVO.id ? updateRecord : addRecord;
+    submitAction(smsEntranceVO).then(() => {
+      ElMessage.success("操作成功");
+      handleQuery();
+    });
+  });
 }
 
 function handleIgnore(smsEntranceVO: IMessageInfo) {
