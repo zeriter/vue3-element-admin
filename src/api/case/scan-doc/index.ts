@@ -15,16 +15,6 @@ export function getList(
   });
 }
 
-export function phoneNameDistribution(
-  queryParams: IFileSearch
-): AxiosPromise<OptionVO[]> {
-  return request({
-    url: root_path + "phoneNameDistribution",
-    method: "get",
-    params: queryParams,
-  });
-}
-
 export function createUserNameDistribution(
   queryParams: IFileSearch
 ): AxiosPromise<OptionVO[]> {
@@ -45,21 +35,6 @@ export function lastEditUserNameDistribution(
   });
 }
 
-export function getRecord(id: number): AxiosPromise<IFileInfo> {
-  return request({
-    url: root_path + id,
-    method: "get",
-  });
-}
-
-export function addRecord(data: IFileInfo) {
-  return request({
-    url: root_path + "add",
-    method: "post",
-    data: data,
-  });
-}
-
 export function updateRecord(data: IFileInfo) {
   return request({
     url: root_path + "update",
@@ -68,17 +43,10 @@ export function updateRecord(data: IFileInfo) {
   });
 }
 
-export function deleteRecord(id: number) {
+export function resetRecord(data: IFileInfo) {
   return request({
-    url: root_path + id,
+    url: root_path + "reset",
     method: "delete",
-  });
-}
-
-export function batchConfirmRecords(records: IFileInfo[]) {
-  return request({
-    url: root_path + "confirm",
-    method: "post",
-    data: records,
+    data: data,
   });
 }

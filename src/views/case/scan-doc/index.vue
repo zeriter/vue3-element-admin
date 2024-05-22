@@ -291,6 +291,7 @@ import EditDialog from "./components/edit-dialog.vue";
 import { Document } from "@element-plus/icons-vue";
 import { OptionVO } from "@/api/case/misc/types";
 import {
+  resetRecord,
   updateRecord,
   createUserNameDistribution,
   lastEditUserNameDistribution,
@@ -417,13 +418,13 @@ function handleDelete(scannedDocEntranceVO: IFileInfo) {
     return;
   }
 
-  ElMessageBox.confirm("确认重置处理状态，清空短信处理记录?", "警告", {
+  ElMessageBox.confirm("确认重置处理状态，清空文书处理记录?", "警告", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
   }).then(() => {
     resetFields(scannedDocEntranceVO);
-    updateRecord(scannedDocEntranceVO).then(() => {
+    resetRecord(scannedDocEntranceVO).then(() => {
       ElMessage.success("重置成功");
       handleQuery();
     });

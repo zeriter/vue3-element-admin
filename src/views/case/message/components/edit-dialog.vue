@@ -358,6 +358,13 @@ const rules = reactive({
       trigger: "blur",
     },
   ],
+  opsFeeType: [
+    {
+      validator: validateFeeType,
+      message: "如果已缴费，缴费类型必填",
+      trigger: "blur",
+    },
+  ],
 });
 
 function normalizeCaseNumber(value: string) {
@@ -370,6 +377,13 @@ function normalizeCaseNumber(value: string) {
 
 function validateFeeAmount(rule: any, opsFeeAmount: string, callback: any) {
   if (model.value.isFeePayed == "已缴费" && !opsFeeAmount) {
+    return false;
+  }
+  return true;
+}
+
+function validateFeeType(rule: any, opsFeeType: string, callback: any) {
+  if (model.value.isFeePayed == "已缴费" && !opsFeeType) {
     return false;
   }
   return true;

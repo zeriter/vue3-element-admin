@@ -290,10 +290,31 @@ const rules = reactive({
       trigger: "blur",
     },
   ],
+  feeType: [
+    {
+      validator: validateFeeType,
+      message: "如果已缴费，缴费类型必填",
+      trigger: "blur",
+    },
+  ],
+  docTypes: [
+    {
+      required: true,
+      message: "请选择文书类型",
+      trigger: "blur",
+    },
+  ],
 });
 
 function validateFeeAmount(rule: any, feeAmount: string, callback: any) {
   if (model.value.isFeePayed == "已缴费" && !feeAmount) {
+    return false;
+  }
+  return true;
+}
+
+function validateFeeType(rule: any, feeType: string, callback: any) {
+  if (model.value.isFeePayed == "已缴费" && !feeType) {
     return false;
   }
   return true;
