@@ -46,6 +46,7 @@
             <el-radio-button label="不限" value="" />
             <el-radio-button label="未处理" value="未处理" />
             <el-radio-button label="已处理" value="已处理" />
+            <el-radio-button label="待定" value="待定" />
             <el-radio-button label="已忽略" value="已忽略" />
             <el-radio-button label="待定" value="待定" />
           </el-radio-group>
@@ -554,17 +555,26 @@ function handleQuery() {
 }
 
 function resetQuery() {
+  searchFormRef.value.resetFields();
+  searchFormRef.value.clearValidate();
   searchFormData.pageNum = 1;
+
+  dateTimeRange.value = "";
   searchFormData.keywords = undefined;
   searchFormData.idStart = undefined;
   searchFormData.idEnd = undefined;
-  searchFormData.hasUrl = undefined;
+  searchFormData.processType = "";
   searchFormData.state = undefined;
   searchFormData.hasCaseNumber = undefined;
-  searchFormData.processType = "";
-  dateTimeRange.value = "";
+  searchFormData.phoneName = undefined;
   searchFormData.startTime = undefined;
   searchFormData.endTime = undefined;
+  searchFormData.hasCaseId = undefined;
+  searchFormData.hasUrl = undefined;
+  searchFormData.createUserName = undefined;
+  searchFormData.lastEditUserName = undefined;
+  searchFormData.opsFeeType = undefined;
+  searchFormData.isFeePayed = undefined;
   handleQuery();
 }
 

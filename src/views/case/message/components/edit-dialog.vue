@@ -346,7 +346,7 @@ const FILE_TYPE = [
 const rules = reactive({
   opsCaseNumber: [
     {
-      pattern: "\\(\\d{4}\\)[\\u4e00-\\u9fa5]\\d+[\\u4e00-\\u9fa5]+\\d+号",
+      pattern: "\\(\\d{4}\\)[\\u4e00-\\u9fa5]+\\d+[\\u4e00-\\u9fa5]+\\d+号",
       message: "请输入正确的案号，案号示例'(2024)湘3101民初1877号'",
       trigger: "blur",
     },

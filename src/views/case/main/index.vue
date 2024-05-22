@@ -1202,7 +1202,11 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="高潜" prop="repayIntentIndex">
+          <el-form-item
+            label="高潜"
+            prop="repayIntentIndex"
+            v-hasPerm="['case:query:sensitive']"
+          >
             <el-select
               v-model="queryParams.repayIntentIndex"
               clearable
