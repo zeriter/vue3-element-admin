@@ -14,6 +14,15 @@ export function listFeePayments(
   });
 }
 
+export function listCaseFeePayments(
+  caseId: number | string
+): AxiosPromise<FeePaymentVO[]> {
+  return request({
+    url: root_path + "listCaseFeePayments/" + caseId,
+    method: "get",
+  });
+}
+
 export function getFeePayment(id: number): AxiosPromise<FeePaymentVO> {
   return request({
     url: root_path + id,

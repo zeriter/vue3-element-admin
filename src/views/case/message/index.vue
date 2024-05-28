@@ -48,7 +48,6 @@
             <el-radio-button label="已处理" value="已处理" />
             <el-radio-button label="待定" value="待定" />
             <el-radio-button label="已忽略" value="已忽略" />
-            <el-radio-button label="待定" value="待定" />
           </el-radio-group>
         </el-form-item>
         <el-form-item label="接收手机" prop="phoneName">
@@ -114,6 +113,18 @@
             @change="handleQuery()"
           />
         </el-form-item>
+        <el-form-item label="处理时间">
+          <el-date-picker
+            class="!w-[240px]"
+            v-model="updateTimeRange"
+            type="daterange"
+            range-separator="~"
+            start-placeholder="开始时间"
+            end-placeholder="截止时间"
+            value-format="YYYY-MM-DD"
+            @change="handleQuery()"
+          />
+        </el-form-item>
         <el-form-item label="包含链接" prop="hasUrl">
           <el-select
             v-model="searchFormData.hasUrl"
@@ -170,7 +181,7 @@
             <el-option key="`其他`" label="其他" value="其他" />
           </el-select>
         </el-form-item>
-        <el-form-item label="是否缴费" prop="isFeePayed">
+        <el-form-item label="缴费状态" prop="isFeePayed">
           <el-select
             v-model="searchFormData.isFeePayed"
             clearable
@@ -180,6 +191,7 @@
             @change="handleQuery"
           >
             <el-option key="`已缴费`" label="已缴费" value="已缴费" />
+            <el-option key="`待缴费`" label="待缴费" value="待缴费" />
             <el-option key="`未缴费`" label="未缴费" value="未缴费" />
           </el-select>
         </el-form-item>
@@ -400,7 +412,7 @@
         <el-table-column
           label="处理时间"
           align="center"
-          prop="createTime"
+          prop="updateTime"
           min-width="100"
         />
         <el-table-column
@@ -499,6 +511,7 @@ const searchFormDataReactive = useStorage("searchFormData", searchFormDataOrg);
 const searchFormData = searchFormDataReactive.value;
 
 const dateTimeRange = ref("");
+const updateTimeRange = ref("");
 
 // 表单数据
 const pageData = ref<IMessageInfo[]>();
@@ -530,6 +543,16 @@ watch(dateTimeRange, (newVal) => {
   } else {
     searchFormData.startTime = undefined;
     searchFormData.endTime = undefined;
+  }
+});
+
+watch(updateTimeRange, (newVal) => {
+  if (newVal) {
+    searchFormData.updateStartTime = newVal[0];
+    searchFormData.updateEndTime = newVal[1] + " 23:59:59";
+  } else {
+    searchFormData.updateStartTime = undefined;
+    searchFormData.updateEndTime = undefined;
   }
 });
 
@@ -572,6 +595,7 @@ function resetQuery() {
   searchFormData.pageNum = 1;
 
   dateTimeRange.value = "";
+  updateTimeRange.value = "";
   searchFormData.keywords = undefined;
   searchFormData.idStart = undefined;
   searchFormData.idEnd = undefined;
@@ -581,6 +605,8 @@ function resetQuery() {
   searchFormData.phoneName = undefined;
   searchFormData.startTime = undefined;
   searchFormData.endTime = undefined;
+  searchFormData.updateStartTime = undefined;
+  searchFormData.updateEndTime = undefined;
   searchFormData.hasCaseId = undefined;
   searchFormData.hasUrl = undefined;
   searchFormData.createUserName = undefined;

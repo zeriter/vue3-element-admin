@@ -171,11 +171,27 @@
       </el-row>
       <el-row :gutter="20">
         <el-col :span="6">
-          <el-form-item label="缴费状态" prop="isFeePayed">
-            <el-radio-group v-model="model.isFeePayed">
+          <el-form-item
+            :label="hasPermission(['case:message:pay-fee']) ? '' : '需要缴费？'"
+            prop="isFeePayed"
+          >
+            <el-radio-group
+              v-model="model.isFeePayed"
+              v-if="hasPermission(['case:message:pay-fee'])"
+            >
               <el-radio-button label="未缴费" value="未缴费" />
+              <el-radio-button label="待缴费" value="待缴费" />
               <el-radio-button label="已缴费" value="已缴费" />
             </el-radio-group>
+            <el-switch
+              v-else
+              v-model="model.isFeePayed"
+              inline-prompt
+              active-text="是"
+              active-value="待缴费"
+              inactive-text="否"
+              inactive-value="未缴费"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="6">
@@ -227,6 +243,37 @@
           </el-form-item>
         </el-col>
       </el-row>
+      <el-divider content-position="left">历史缴费记录</el-divider>
+      <el-row :gutter="20">
+        <div v-if="feePaymentVOs && feePaymentVOs.length > 0">
+          <div v-for="feePayment of feePaymentVOs" :key="feePayment.id">
+            <el-text style="margin-left: 10px">
+              {{ feePayment.feePaymentDate }}
+              <span
+                style="
+                  margin-right: 5px;
+                  margin-left: 5px;
+                  font-weight: lighter;
+                "
+                >|
+              </span>
+              {{ feePayment.feeType }}
+              <span
+                style="
+                  margin-right: 5px;
+                  margin-left: 5px;
+                  font-weight: lighter;
+                "
+                >|
+              </span>
+              {{ feePayment.feeAmount }} 元
+            </el-text>
+          </div>
+        </div>
+        <div v-else>
+          <el-text style="margin-left: 10px">无缴费记录</el-text>
+        </div>
+      </el-row>
       <el-divider />
       <el-form-item label="上传文书">
         <div class="flex-column">
@@ -260,6 +307,22 @@
             <el-button type="primary" :disabled="fileType.length == 0"
               >选择文件并上传</el-button
             >
+            <template #file="{ file }">
+              <div style="display: flex; align-items: center">
+                <el-link
+                  style="white-space: nowrap"
+                  :icon="Document"
+                  type="primary"
+                  target="_blank"
+                  :href="file.url"
+                  >{{ file.name }}</el-link
+                >
+                <i-ep-close
+                  style="margin-left: 15px; cursor: pointer"
+                  @click="onFileRemove(file, undefined)"
+                />
+              </div>
+            </template>
           </el-upload>
         </div>
       </el-form-item>
@@ -288,6 +351,7 @@
 
 <script setup lang="ts">
 import { ref, watch, reactive, onMounted } from "vue";
+import { hasPermission } from "@/common";
 import type {
   FormRules,
   FormInstance,
@@ -305,6 +369,10 @@ import {
   batchIgoreRecords,
 } from "@/api/case/message";
 import { getCaseInfo } from "@/api/case/main/index";
+
+import { FeePaymentVO } from "@/api/fee/types";
+import { listCaseFeePayments } from "@/api/fee/index";
+
 import { debounce } from "lodash-es";
 import { Loading, Document, CirclePlus, Delete } from "@element-plus/icons-vue";
 
@@ -368,6 +436,18 @@ const rules = reactive({
   ],
 });
 
+const feePaymentVOs = ref<FeePaymentVO[]>();
+
+function updateFeepayment(caseId: number | string) {
+  listCaseFeePayments(caseId).then(({ data }) => {
+    feePaymentVOs.value = data;
+  });
+}
+
+function resetFeepayment() {
+  feePaymentVOs.value = undefined;
+}
+
 function normalizeCaseNumber(value: string) {
   const replacedValue = value
     .replace(/（/g, "(")
@@ -430,6 +510,12 @@ watch(
         model.value.isFeePayed = "未缴费";
       }
 
+      if (model.value.caseId) {
+        updateFeepayment(model.value.caseId);
+      } else {
+        feePaymentVOs.value = undefined;
+      }
+
       fileType.value = "";
       submiting.value = false;
 
@@ -456,11 +542,13 @@ watch(
 );
 
 // 案件ID输入，debounce 500ms后执行查询
-const handleCaseInput = debounce((value: string | number) => {
+const handleCaseInput = debounce((value: number | string) => {
   if (value) {
     caseLoadingStatus.value = LoadingStatus.START;
     getCaseInfo(String(value))
       .then(({ data }) => {
+        updateFeepayment(value);
+
         if (data) {
           const detail = data;
           model.value.hasCaseDetail = true;
@@ -484,6 +572,7 @@ const handleCaseInput = debounce((value: string | number) => {
     model.value.opsPlaintiff = "";
     model.value.opsDefendant = "";
     model.value.caseLawyer = "";
+    resetFeepayment();
   }
 }, 500);
 
@@ -494,6 +583,7 @@ function handleDialogClose() {
   caseLoadingStatus.value = LoadingStatus.DEFAULT;
   // 关闭弹窗
   visibleState.value = false;
+  feePaymentVOs.value = undefined;
   // 通知父组件
   props.handleClose && props.handleClose();
 }
@@ -509,7 +599,7 @@ function handleSubmit(pending: boolean | undefined) {
       }
 
       submiting.value = true;
-      if (pending) {
+      if (pending || model.value.isFeePayed == "待缴费") {
         model.value.state = "待定";
       } else {
         model.value.state = "已处理";
@@ -591,7 +681,12 @@ function onFileUploadSuccess(
 
 function onFileRemove(file: any, uploadFiles: any) {
   deleteAttachment(file.id).then(({ data }) => {
-    ElMessage.success("文书删除成功。");
+    if (model.value && model.value.attachments) {
+      model.value.attachments = model.value.attachments.filter(
+        (item) => item.id !== file.id
+      );
+      ElMessage.success("文书删除成功。");
+    }
   });
 }
 

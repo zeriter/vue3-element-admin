@@ -16,6 +16,8 @@ export interface IMessageSearch extends PageQuery {
   lastEditUserName?: string;
   startTime?: string;
   endTime?: string;
+  updateStartTime?: string;
+  updateEndTime?: string;
 }
 
 export interface IMessageInfo extends IMessageForm, IAutoNoticeInfo {
