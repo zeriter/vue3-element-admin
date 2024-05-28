@@ -24,7 +24,10 @@ export interface IFileInfo extends IFileForm, IAutoNoticeInfo {
   state?: string;
   scanTime?: string;
   createTime?: string;
+  updateTime?: string;
+  createUserId?: number;
   createUserName?: string;
+  lastEditUserId?: number;
   lastEditUserName?: string;
 }
 

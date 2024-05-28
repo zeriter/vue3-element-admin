@@ -450,6 +450,7 @@
       <pagination
         v-if="total > 0"
         v-model:total="total"
+        :page-sizes="[10, 20, 50, 100]"
         v-model:page="searchFormData.pageNum"
         v-model:limit="searchFormData.pageSize"
         @pagination="handleQuery"

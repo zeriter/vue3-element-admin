@@ -162,6 +162,24 @@
           </template>
         </el-table-column>
         <el-table-column
+          label="文书内容"
+          min-width="200"
+          align="center"
+          prop="ocrText"
+        >
+          <template #default="scope">
+            <el-tooltip
+              effect="dark"
+              :content="scope.row.ocrText"
+              placement="left"
+              trigger="click"
+              popper-class="custom_tooltip"
+            >
+              <div class="text-ellipsis">{{ scope.row.ocrText }}</div>
+            </el-tooltip>
+          </template>
+        </el-table-column>
+        <el-table-column
           label="自动匹配结果"
           min-width="150"
           align="center"
@@ -241,7 +259,7 @@
         <el-table-column
           label="处理时间"
           align="center"
-          prop="createTime"
+          prop="updateTime"
           min-width="100"
         />
         <el-table-column label="操作" align="center" fixed="right" width="200">
@@ -267,6 +285,7 @@
       <pagination
         v-if="total > 0"
         v-model:total="total"
+        :page-sizes="[10, 20, 50, 100]"
         v-model:page="searchFormData.pageNum"
         v-model:limit="searchFormData.pageSize"
         @pagination="handleQuery"
@@ -411,6 +430,10 @@ function resetFields(scannedDocEntranceVO: IFileInfo) {
   scannedDocEntranceVO.docTypes = undefined;
   scannedDocEntranceVO.hasCaseDetail = undefined;
   scannedDocEntranceVO.state = undefined;
+  scannedDocEntranceVO.createUserId = undefined;
+  scannedDocEntranceVO.createUserName = undefined;
+  scannedDocEntranceVO.lastEditUserId = undefined;
+  scannedDocEntranceVO.lastEditUserName = undefined;
 }
 
 function handleDelete(scannedDocEntranceVO: IFileInfo) {
@@ -466,3 +489,21 @@ onMounted(() => {
   handleQuery();
 });
 </script>
+
+<style>
+.text-ellipsis {
+  max-width: 200px; /* 根据需要调整宽度 */
+  max-height: 65px;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  cursor: pointer; /* 设置鼠标指针为手型 */
+}
+
+.custom_tooltip {
+  max-width: 500px;
+  max-height: 800px; /* 设置 Tooltip 的最大高度 */
+  overflow: auto; /* 启用垂直滚动 */
+  word-wrap: break-word; /* 允许单词换行 */
+}
+</style>
