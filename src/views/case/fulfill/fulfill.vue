@@ -238,6 +238,15 @@ onMounted(() => {
             <el-radio-button label="未生效" value="未生效" />
           </el-radio-group>
         </el-form-item>
+        <el-form-item label="群同步状态" prop="groupSyncState">
+          <el-radio-group
+            v-model="queryParams.groupSyncState"
+            @change="handleQuery"
+          >
+            <el-radio-button label="已同步" value="已同步" />
+            <el-radio-button label="未同步" value="未同步" />
+          </el-radio-group>
+        </el-form-item>
         <el-form-item label="回款时间">
           <el-date-picker
             class="!w-[240px]"
@@ -323,10 +332,16 @@ onMounted(() => {
           prop="batchName"
         />
         <el-table-column
-          label="状态"
+          label="回款状态"
           min-width="100"
           align="center"
           prop="state"
+        />
+        <el-table-column
+          label="群同步状态"
+          min-width="100"
+          align="center"
+          prop="groupSyncState"
         />
         <el-table-column
           label="创建时间"

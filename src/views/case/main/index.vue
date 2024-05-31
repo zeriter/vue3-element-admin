@@ -1220,11 +1220,7 @@ onMounted(() => {
           </el-form-item>
         </div>
         <div v-if="!collapsedSearchForm">
-          <el-form-item
-            prop="keywordsFollowup"
-            v-hasPerm="['case:query:sensitive']"
-            label="办案日志"
-          >
+          <el-form-item prop="keywordsFollowup" label="办案日志">
             <el-input
               v-model="queryParams.keywordsFollowup"
               placeholder="日志内容"
@@ -1391,11 +1387,7 @@ onMounted(() => {
           </el-form-item>
         </div>
         <div v-if="!collapsedSearchForm">
-          <el-form-item
-            label="省份"
-            v-hasPerm="['case:query:sensitive']"
-            prop="provinces"
-          >
+          <el-form-item label="省份" prop="provinces">
             <el-select
               v-model="queryParams.provinces"
               filterable
@@ -1416,11 +1408,7 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item
-            label="城市(区号)"
-            v-hasPerm="['case:query:sensitive']"
-            prop="areaCodes"
-          >
+          <el-form-item label="城市(区号)" prop="areaCodes">
             <el-select
               v-model="queryParams.areaCodes"
               filterable

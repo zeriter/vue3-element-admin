@@ -337,12 +337,12 @@
       <div class="dialog-footer">
         <el-button
           type="primary"
-          @click="handleSubmit(false)"
+          @click="handleSubmit('已处理')"
           :disabled="submiting || !model.caseId"
           >确 定</el-button
         >
-        <el-button @click="handleSubmit(true)">待 定</el-button>
-        <el-button @click="handleIgnore(model.smsId)">忽 略</el-button>
+        <el-button @click="handleSubmit('待定')">待 定</el-button>
+        <el-button @click="handleSubmit('已忽略')">忽 略</el-button>
         <el-button @click="handleDialogClose">取 消</el-button>
       </div>
     </template>
@@ -588,10 +588,10 @@ function handleDialogClose() {
   props.handleClose && props.handleClose();
 }
 
-function handleSubmit(pending: boolean | undefined) {
+function handleSubmit(state: string) {
   formRef.value?.validate((valid: any) => {
     if (valid && model.value) {
-      if (!pending && !model.value.caseId) {
+      if (state == "已处理" && !model.value.caseId) {
         ElMessage.error(
           "操作失败，如果不能关联到案件，请保持未处理状态，或者明确不需要处理后选择待定。"
         );
@@ -599,10 +599,10 @@ function handleSubmit(pending: boolean | undefined) {
       }
 
       submiting.value = true;
-      if (pending || model.value.isFeePayed == "待缴费") {
+      if (state == "待定" || model.value.isFeePayed == "待缴费") {
         model.value.state = "待定";
       } else {
-        model.value.state = "已处理";
+        model.value.state = state;
       }
       let submitAction = model.value.id ? updateRecord : addRecord;
       submitAction(model.value)
@@ -619,23 +619,6 @@ function handleSubmit(pending: boolean | undefined) {
         });
     }
   });
-}
-
-function handleIgnore(id?: number) {
-  if (id) {
-    submiting.value = true;
-    batchIgoreRecords([id])
-      .then(() => {
-        ElMessage.success("操作成功");
-        // 关闭弹窗
-        handleDialogClose();
-        // 通知父组件
-        props.handleSuccess && props.handleSuccess(model.value);
-      })
-      .finally(() => {
-        submiting.value = false;
-      });
-  }
 }
 
 function beforeUpload(rawFile: any) {

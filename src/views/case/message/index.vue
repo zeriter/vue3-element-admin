@@ -115,9 +115,9 @@
         </el-form-item>
         <el-form-item label="处理时间">
           <el-date-picker
-            class="!w-[240px]"
+            class="!w-[300px]"
             v-model="updateTimeRange"
-            type="daterange"
+            type="datetimerange"
             range-separator="~"
             start-placeholder="开始时间"
             end-placeholder="截止时间"
@@ -549,7 +549,7 @@ watch(dateTimeRange, (newVal) => {
 watch(updateTimeRange, (newVal) => {
   if (newVal) {
     searchFormData.updateStartTime = newVal[0];
-    searchFormData.updateEndTime = newVal[1] + " 23:59:59";
+    searchFormData.updateEndTime = newVal[1];
   } else {
     searchFormData.updateStartTime = undefined;
     searchFormData.updateEndTime = undefined;

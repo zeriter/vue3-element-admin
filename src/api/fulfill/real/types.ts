@@ -3,6 +3,7 @@ export interface FulfillmentRepaymentPageQuery extends PageQuery {
   repayDateStart?: string;
   repayDateEnd?: string;
   state?: string;
+  groupSyncState?: string;
 }
 
 export interface OpsFulfillmentRepaymentVO {
@@ -19,6 +20,7 @@ export interface OpsFulfillmentRepaymentVO {
   batchName?: string;
   clientName?: string;
   state?: string;
+  groupSyncState?: string;
 }
 
 export interface OpsFulfillmentRepaymentForm {
