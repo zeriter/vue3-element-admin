@@ -13,6 +13,7 @@ export interface OpsFulfillmentRepaymentVO {
   repayAmount: number;
   defendantName?: string;
   remarks?: string;
+  matchResult?: string;
   createTime: Date;
   updateTime: Date;
   lawyer?: string;

@@ -1161,7 +1161,7 @@ onMounted(() => {
           </el-form-item>
           <el-form-item
             label="律师"
-            v-hasPerm="['case:query:sensitive']"
+            v-hasPerm="['case:query:case-lawyer']"
             prop="lawyerIds"
           >
             <el-select
@@ -1507,7 +1507,11 @@ onMounted(() => {
           </el-form-item>
         </div>
         <div v-if="!collapsedSearchForm && viewPanel.includes('标注')">
-          <el-form-item label="不予立案分类" prop="labelKeys">
+          <el-form-item
+            label="不予立案分类"
+            v-hasPerm="['case:query:sensitive']"
+            prop="labelKeys"
+          >
             <el-select
               v-model="queryParams.labelKeys"
               filterable
@@ -1529,7 +1533,11 @@ onMounted(() => {
             </el-select>
           </el-form-item>
 
-          <el-form-item label="不予立案原因" prop="labelValues">
+          <el-form-item
+            label="不予立案原因"
+            v-hasPerm="['case:query:sensitive']"
+            prop="labelValues"
+          >
             <el-select
               v-model="queryParams.labelValues"
               filterable
@@ -2112,6 +2120,7 @@ onMounted(() => {
           align="center"
           prop="caseAttachments"
           min-width="300"
+          v-hasPerm="['case:message:pay-fee']"
           v-if="!viewPanel.includes('简洁')"
         >
           <template #default="scope">
@@ -2188,7 +2197,7 @@ onMounted(() => {
       <pagination
         v-if="total > 0"
         :layout="
-          hasPerm(['case:query:sensitive'])
+          hasPerm(['case:query:pagination'])
             ? 'total, prev, pager, next, sizes'
             : 'total, prev, pager, next'
         "

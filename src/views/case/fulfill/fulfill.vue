@@ -350,6 +350,12 @@ onMounted(() => {
           width="120"
         />
         <el-table-column
+          label="自动匹配"
+          min-width="200"
+          align="center"
+          prop="matchResult"
+        />
+        <el-table-column
           label="备注"
           min-width="500"
           align="center"
