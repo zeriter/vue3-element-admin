@@ -48,6 +48,7 @@
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-vue": "5.1.10",
     "axios": "^1.6.5",
+    "date-fns": "^3.6.0",
     "echarts": "^5.4.3",
     "element-plus": "^2.5.0",
     "lodash-es": "^4.17.21",

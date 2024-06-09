@@ -1,4 +1,5 @@
 import { FeePaymentVO } from "../../fee/types";
+import { OpsSendbackCaseVO } from "../sendback-mail/types";
 
 export interface CasePageQuery extends PageQuery {
   keywords?: string;
@@ -68,10 +69,13 @@ export interface CasePageVO {
   lastFollowTime?: Date | undefined;
   lastManuallyFollowTime?: Date | undefined;
   followRecords?: any;
+
   effectiveActions?: any;
   caseMaterials?: CaseMaterialVO[];
   caseAttachments?: CaseMaterialVO[];
   fees?: FeePaymentVO[];
+  opsSendbackCases?: OpsSendbackCaseVO[];
+
   labels?: any;
   todoNotes?: string;
   mailRequirements?: string;
@@ -119,4 +123,5 @@ export interface AsyncLoadedData {
   caseMaterials: CaseMaterialVO[];
   caseAttachments: CaseMaterialVO[];
   fees: FeePaymentVO[];
+  opsSendbackCases: OpsSendbackCaseVO[];
 }

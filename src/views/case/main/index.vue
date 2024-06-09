@@ -88,11 +88,21 @@ import { deleteFeePayments } from "@/api/fee/index";
 import { toRefs, reactive } from "vue";
 import { TableColumnCtx } from "element-plus";
 
+import { format } from "date-fns";
+
 import { useStorage } from "@vueuse/core";
 import { vElementVisibility } from "@vueuse/components";
 
 import EffectiveActionDialog from "./components/effective-action-dialog.vue";
 import FeeDialog from "../fee/components/fee-dialog.vue";
+
+import {
+  addSendbackCase,
+  deleteSendbackCase,
+  listSendbackCaseTypes,
+} from "@/api/case/sendback-mail/index";
+
+import { OpsSendbackCaseVO } from "@/api/case/sendback-mail/types";
 
 defineOptions({
   name: "Case",
@@ -535,6 +545,7 @@ function loadDocs(item: CasePageVO) {
       item.caseMaterials = data.caseMaterials;
       item.caseAttachments = data.caseAttachments;
       item.fees = data.fees;
+      item.opsSendbackCases = data.opsSendbackCases;
     });
   }
 }
@@ -1012,6 +1023,83 @@ function openSubmitDialog(directly: boolean) {
       handleQuery(false);
     });
   });
+}
+
+//退案登记的对话框
+const sendbackCaseFormRef = ref(ElForm);
+const sendbackCaseFormData = reactive<OpsSendbackCaseVO>({
+  id: undefined,
+  caseId: undefined,
+  sendbackDate: undefined,
+  type: undefined,
+  remark: undefined,
+  createTime: undefined,
+  updateTime: undefined,
+});
+const dialogSendbackCase = reactive({
+  title: "退案登记",
+  visible: false,
+});
+const sendbackCaseTypeList = ref<OptionVO[]>();
+
+const rulesSendbackCase = reactive({
+  sendbackDate: [
+    {
+      required: true,
+      pattern: /\d{4}\-\d{2}-\d{2}/,
+      message: "请输入正确的日期格式",
+      trigger: "blur",
+    },
+  ],
+  type: [{ required: true, message: "请输入退案类型", trigger: "blur" }],
+});
+
+function openSendbackCaseDialog(row: CasePageVO) {
+  dialogSendbackCase.visible = true;
+  sendbackCaseFormData.caseId = row.id;
+  sendbackCaseFormData.sendbackDate = format(new Date(), "yyyy-MM-dd");
+  listSendbackCaseTypes().then(({ data }) => {
+    sendbackCaseTypeList.value = data;
+  });
+}
+
+function closeSendbackCaseDialog() {
+  dialogSendbackCase.visible = false;
+  resetSendbackCaseForm();
+}
+
+function handleAddSendbackCase() {
+  sendbackCaseFormRef.value.validate((valid: any) => {
+    if (valid) {
+      addSendbackCase(sendbackCaseFormData).then(() => {
+        ElMessage.success("操作成功");
+        closeSendbackCaseDialog();
+        handleQuery();
+      });
+    }
+  });
+}
+
+function handleDeleteSendbackCase(id: number) {
+  ElMessageBox.confirm("确认删除退案记录?", "警告", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
+  }).then(() => {
+    deleteSendbackCase(id).then(() => {
+      ElMessage.success("操作成功");
+      handleQuery();
+    });
+  });
+}
+
+function resetSendbackCaseForm() {
+  sendbackCaseFormRef.value.resetFields();
+  sendbackCaseFormData.id = undefined;
+  sendbackCaseFormData.caseId = undefined;
+  sendbackCaseFormData.sendbackDate = undefined;
+  sendbackCaseFormData.type = undefined;
+  sendbackCaseFormData.remark = undefined;
 }
 
 //面板选择对象
@@ -2118,7 +2206,7 @@ onMounted(() => {
         <el-table-column
           label="缴费录入"
           align="center"
-          prop="caseAttachments"
+          prop="fees"
           min-width="300"
           v-hasPerm="['case:message:pay-fee']"
           v-if="!viewPanel.includes('简洁')"
@@ -2157,6 +2245,45 @@ onMounted(() => {
                 @click="openFeeDialog(scope.row)"
                 >新增</el-button
               >
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="退案登记"
+          align="center"
+          prop="opsSendbackCases"
+          min-width="200"
+          v-if="!viewPanel.includes('简洁')"
+        >
+          <template #default="scope">
+            <div align="left" v-if="scope.row.opsSendbackCases">
+              <el-timeline :item-spacing="5">
+                <el-timeline-item
+                  placement="top"
+                  v-for="(sendbackCase, index) in scope.row.opsSendbackCases"
+                  :key="index"
+                  :timestamp="sendbackCase.sendbackDate"
+                >
+                  <span style="font-size: 12px">{{ sendbackCase.type }}</span>
+                  <span
+                    v-if="sendbackCase.remark"
+                    style=" font-size: 12px;color: gray"
+                    >: {{ sendbackCase.remark }}</span
+                  >
+                  <div
+                    style="position: absolute; top: 0; right: 10px; padding: 0"
+                  >
+                    <el-icon @click="handleDeleteSendbackCase(sendbackCase.id)">
+                      <Close />
+                    </el-icon>
+                  </div>
+                </el-timeline-item>
+              </el-timeline>
+            </div>
+            <div>
+              <el-icon @click="openSendbackCaseDialog(scope.row)">
+                <Plus />
+              </el-icon>
             </div>
           </template>
         </el-table-column>
@@ -2483,6 +2610,61 @@ onMounted(() => {
       :handleSuccess="handleFeeDialogSuccess"
       :handleClose="handleFeeDialogClose"
     />
+
+    <el-dialog
+      v-model="dialogSendbackCase.visible"
+      :title="dialogSendbackCase.title"
+      width="600px"
+      @close="closeSendbackCaseDialog"
+    >
+      <el-form
+        ref="sendbackCaseFormRef"
+        :model="sendbackCaseFormData"
+        :rules="rulesSendbackCase"
+      >
+        <el-form-item label="退案日期" prop="sendbackDate">
+          <el-date-picker
+            v-model="sendbackCaseFormData.sendbackDate"
+            type="date"
+            placeholder="请选择退案日期"
+            value-format="YYYY-MM-DD"
+          />
+        </el-form-item>
+        <el-form-item label="类型" prop="type">
+          <el-select
+            v-model="sendbackCaseFormData.type"
+            filterable
+            fit-input-width
+            default-first-option
+            allow-create
+            placeholder="请选择退案类型"
+            class="!w-[200px]"
+          >
+            <el-option
+              v-for="item in sendbackCaseTypeList"
+              :key="item.id"
+              :label="item.name"
+              :value="item.name ? item.name : ''"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="备注" prop="remark">
+          <el-input
+            type="textarea"
+            v-model="sendbackCaseFormData.remark"
+            placeholder="请输入备注"
+            maxlength="100"
+            :rows="3"
+          />
+        </el-form-item>
+        <div style="margin-left: 10px">
+          <el-button type="primary" @click="handleAddSendbackCase()"
+            >确 定</el-button
+          >
+          <el-button @click="closeSendbackCaseDialog">取 消</el-button>
+        </div>
+      </el-form>
+    </el-dialog>
   </div>
 </template>
 
