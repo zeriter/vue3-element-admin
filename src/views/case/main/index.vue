@@ -103,6 +103,7 @@ import {
 } from "@/api/case/sendback-mail/index";
 
 import { OpsSendbackCaseVO } from "@/api/case/sendback-mail/types";
+import { debounce } from "lodash-es";
 
 defineOptions({
   name: "Case",
@@ -604,6 +605,10 @@ function handleQuery(resetPage = false) {
     }
   });
 }
+
+const delayedHandleQuery = debounce(() => {
+  handleQuery();
+}, 1000);
 
 function handleSortChangeCustom({ prop, order }: { prop: string; order: any }) {
   queryParams.sortProp = prop;
@@ -1235,9 +1240,10 @@ onMounted(() => {
               filterable
               clearable
               multiple
+              placement="right-start"
               v-hasPerm="['case:query:sensitive']"
               class="!w-[150px]"
-              @change="handleQuery"
+              @change="delayedHandleQuery"
             >
               <el-option
                 v-for="item in batchList"
@@ -1257,8 +1263,9 @@ onMounted(() => {
               filterable
               clearable
               multiple
+              placement="right-start"
               placeholder="全部"
-              @change="handleQuery"
+              @change="delayedHandleQuery"
               class="!w-[150px]"
             >
               <el-option
@@ -1277,7 +1284,8 @@ onMounted(() => {
               filterable
               clearable
               multiple
-              @change="handleQuery"
+              placement="right-start"
+              @change="delayedHandleQuery"
               placeholder="全部"
               class="!w-[200px]"
             >
@@ -1345,7 +1353,7 @@ onMounted(() => {
               clearable
               multiple
               fit-input-width
-              @change="handleQuery"
+              @change="delayedHandleQuery"
               placeholder="全部"
               class="!w-[155px]"
             >
@@ -1408,7 +1416,7 @@ onMounted(() => {
               multiple
               fit-input-width
               placeholder="全部"
-              @change="handleQuery"
+              @change="delayedHandleQuery"
               class="!w-[180px]"
             >
               <el-option
@@ -1434,7 +1442,7 @@ onMounted(() => {
               multiple
               fit-input-width
               placeholder="全部"
-              @change="handleQuery"
+              @change="delayedHandleQuery"
               class="!w-[180px]"
             >
               <el-option
@@ -1459,7 +1467,7 @@ onMounted(() => {
               multiple
               v-hasPerm="['case:query:sensitive']"
               fit-input-width
-              @change="handleQuery"
+              @change="delayedHandleQuery"
               placeholder="全部"
               class="!w-[300px]"
             >
@@ -1482,7 +1490,8 @@ onMounted(() => {
               clearable
               multiple
               fit-input-width
-              @change="handleQuery"
+              placement="right-start"
+              @change="delayedHandleQuery"
               placeholder="全部"
               class="!w-[250px]"
             >
@@ -1503,7 +1512,8 @@ onMounted(() => {
               clearable
               multiple
               fit-input-width
-              @change="handleQuery"
+              placement="right-start"
+              @change="delayedHandleQuery"
               placeholder="全部"
               class="!w-[250px]"
             >
@@ -1530,7 +1540,7 @@ onMounted(() => {
               clearable
               multiple
               fit-input-width
-              @change="handleQuery"
+              @change="delayedHandleQuery"
               placeholder="全部"
               class="!w-[200px]"
             >
@@ -1554,7 +1564,7 @@ onMounted(() => {
               clearable
               multiple
               fit-input-width
-              @change="handleQuery"
+              @change="delayedHandleQuery"
               placeholder="全部"
               class="!w-[200px]"
             >
@@ -1579,7 +1589,7 @@ onMounted(() => {
               clearable
               multiple
               fit-input-width
-              @change="handleQuery"
+              @change="delayedHandleQuery"
               placeholder="全部"
               class="!w-[200px]"
             >
@@ -1606,7 +1616,7 @@ onMounted(() => {
               clearable
               multiple
               fit-input-width
-              @change="handleQuery"
+              @change="delayedHandleQuery"
               placeholder="全部"
               class="!w-[250px]"
             >
@@ -1632,7 +1642,7 @@ onMounted(() => {
               clearable
               multiple
               fit-input-width
-              @change="handleQuery"
+              @change="delayedHandleQuery"
               placeholder="全部"
               class="!w-[250px]"
             >
@@ -1852,7 +1862,7 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column
-          v-if="!viewPanel.includes('简洁') || viewPanel.includes('标注')"
+          v-if="!viewPanel.includes('简洁')"
           label="办案日志"
           align="center"
           min-width="600"
@@ -2085,6 +2095,7 @@ onMounted(() => {
           prop="caseMaterials"
           min-width="200"
           align="center"
+          v-if="!viewPanel.includes('简洁')"
         >
           <template #default="scope">
             <div
@@ -2267,7 +2278,7 @@ onMounted(() => {
                   <span style="font-size: 12px">{{ sendbackCase.type }}</span>
                   <span
                     v-if="sendbackCase.remark"
-                    style=" font-size: 12px;color: gray"
+                    style="font-size: 12px; color: gray"
                     >: {{ sendbackCase.remark }}</span
                   >
                   <div
