@@ -276,11 +276,12 @@ function handleDelete(id?: number) {
     return;
   }
 
-  ElMessageBox.confirm("确认删除用户?", "警告", {
+  ElMessageBox.confirm("确认删除用户?", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
-  }).then(function () {
+    title: "警告",
+  }).then(() => {
     deleteUsers(userIds).then(() => {
       ElMessage.success("删除成功");
       handleQuery();

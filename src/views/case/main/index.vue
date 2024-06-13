@@ -27,6 +27,7 @@ import {
 } from "@/api/case/misc/types";
 import {
   listClients,
+  listSpvs,
   listCaseLawyers,
   listLawyerAccounts,
   listFromLawyers,
@@ -81,6 +82,7 @@ import {
   listCaseAttachments,
   submitCase,
   getAsyncData,
+  batchDelete,
 } from "@/api/case/main/index";
 import { FeePaymentForm, FeePaymentVO } from "@/api/fee/types";
 import { deleteFeePayments } from "@/api/fee/index";
@@ -104,6 +106,7 @@ import {
 
 import { OpsSendbackCaseVO } from "@/api/case/sendback-mail/types";
 import { debounce } from "lodash-es";
+import { deleteUsers } from "@/api/user";
 
 defineOptions({
   name: "Case",
@@ -392,6 +395,7 @@ const collapsedSearchForm = ref(true);
 
 const caseList = ref<CasePageVO[]>();
 const clientList = ref<ClientVO[]>();
+const spvsList = ref<OptionVO[]>();
 const lawyerList = ref<LawyerVO[]>();
 const lawyerAccountList = ref<OptionVO[]>();
 const fromLawyerList = ref<OptionVO[]>();
@@ -447,6 +451,12 @@ function updateStatistics() {
   copiedQueryParams.clientIds = undefined;
   listClients(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.clientIds, clientList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.spvIds = undefined;
+  listSpvs(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.spvIds, spvsList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
@@ -549,6 +559,33 @@ function loadDocs(item: CasePageVO) {
       item.opsSendbackCases = data.opsSendbackCases;
     });
   }
+}
+
+// 批量退案按钮
+function doBatchDelete() {
+  ElMessageBox.confirm("确认批量退案?", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
+    title: "警告",
+  }).then(async () => {
+    let caseIdsArr = items.value.map((item) => {
+      return item.id;
+    });
+    /*console.log({
+      caseIds: caseIdsArr,
+      type: '退案',
+      sendbackDate: new Date().toLocaleDateString().replaceAll('/', '-'),
+    })*/
+    await batchDelete({
+      caseIds: caseIdsArr,
+      type: "退案",
+      sendbackDate: format(new Date(), "yyyy-MM-dd"),
+    }).then(() => {
+      ElMessage.success("批量退案成功");
+      handleQuery();
+    });
+  });
 }
 
 function handleMaterialsVisibility(state: boolean, scope: any) {
@@ -906,10 +943,11 @@ function openAddEffectiveActionDialog(
 
 function handleDeleteEffectiveAction(record: any) {
   if (isActionHovering.value == record.id) {
-    ElMessageBox.confirm("确认删除有效跟进?", "警告", {
+    ElMessageBox.confirm("确认删除有效跟进?", {
       confirmButtonText: "确定",
       cancelButtonText: "取消",
       type: "warning",
+      title: "警告",
     }).then(() => {
       deleteEffectiveAction(record.id).then(() => {
         ElMessage.success("删除成功");
@@ -1012,10 +1050,11 @@ function openSubmitDialog(directly: boolean) {
     return;
   }
 
-  ElMessageBox.confirm("确认提交案件?", "警告", {
+  ElMessageBox.confirm("确认提交案件?", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
+    title: "警告",
   }).then(() => {
     const rpaCaseVO: RpaCaseVO = {};
     rpaCaseVO.caseIds = items.value.map((item) => item.rpaCaseId);
@@ -1086,10 +1125,11 @@ function handleAddSendbackCase() {
 }
 
 function handleDeleteSendbackCase(id: number) {
-  ElMessageBox.confirm("确认删除退案记录?", "警告", {
+  ElMessageBox.confirm("确认删除退案记录?", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
+    title: "警告",
   }).then(() => {
     deleteSendbackCase(id).then(() => {
       ElMessage.success("操作成功");
@@ -1158,10 +1198,11 @@ function handleDeleteFee(fee: FeePaymentVO) {
     return;
   }
 
-  ElMessageBox.confirm("确认删除这条缴费记录?", "警告", {
+  ElMessageBox.confirm("确认删除这条缴费记录?", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
+    title: "警告",
   }).then(function () {
     deleteFeePayments(feeIds).then(() => {
       ElMessage.success("删除成功");
@@ -1169,6 +1210,7 @@ function handleDeleteFee(fee: FeePaymentVO) {
     });
   });
 }
+
 /**************** 缴费录入 ****************/
 
 onMounted(() => {
@@ -1231,7 +1273,7 @@ onMounted(() => {
           </el-form-item>
           <el-form-item
             label="委案批次"
-            v-hasPerm="['case:query:sensitive']"
+            v-hasPerm="['case:query:batchIds']"
             prop="batchIds"
           >
             <el-select
@@ -1241,7 +1283,6 @@ onMounted(() => {
               clearable
               multiple
               placement="right-start"
-              v-hasPerm="['case:query:sensitive']"
               class="!w-[150px]"
               @change="delayedHandleQuery"
             >
@@ -1254,8 +1295,31 @@ onMounted(() => {
             </el-select>
           </el-form-item>
           <el-form-item
+            label="原告"
+            v-hasPerm="['case:query:spvIds']"
+            prop="spvIds"
+          >
+            <el-select
+              v-model="queryParams.spvIds"
+              placeholder="全部"
+              filterable
+              clearable
+              multiple
+              placement="right-start"
+              class="!w-[150px]"
+              @change="delayedHandleQuery"
+            >
+              <el-option
+                v-for="item in spvsList"
+                :key="item.id"
+                :label="`${item.name}（${item.count}案）`"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item
             label="律师"
-            v-hasPerm="['case:query:case-lawyer']"
+            v-hasPerm="['case:query:lawyerIds']"
             prop="lawyerIds"
           >
             <el-select
@@ -1278,7 +1342,11 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="法院" prop="courtIds">
+          <el-form-item
+            label="法院"
+            v-hasPerm="['case:query:courtIds']"
+            prop="courtIds"
+          >
             <el-select
               v-model="queryParams.courtIds"
               filterable
@@ -1300,8 +1368,8 @@ onMounted(() => {
           </el-form-item>
           <el-form-item
             label="高潜"
+            v-hasPerm="['case:query:repayIntentIndex']"
             prop="repayIntentIndex"
-            v-hasPerm="['case:query:sensitive']"
           >
             <el-select
               v-model="queryParams.repayIntentIndex"
@@ -1316,7 +1384,11 @@ onMounted(() => {
           </el-form-item>
         </div>
         <div v-if="!collapsedSearchForm">
-          <el-form-item prop="keywordsFollowup" label="办案日志">
+          <el-form-item
+            prop="keywordsFollowup"
+            v-hasPerm="['case:query:courtIds']"
+            label="办案日志"
+          >
             <el-input
               v-model="queryParams.keywordsFollowup"
               placeholder="日志内容"
@@ -1328,7 +1400,7 @@ onMounted(() => {
           </el-form-item>
           <el-form-item
             label="录入方式"
-            v-hasPerm="['case:query:sensitive']"
+            v-hasPerm="['case:query:eventRecordMethod']"
             prop="eventRecordMethod"
           >
             <el-select
@@ -1345,7 +1417,7 @@ onMounted(() => {
           </el-form-item>
           <el-form-item
             label="跟进类型"
-            v-hasPerm="['case:query:sensitive']"
+            v-hasPerm="['case:query:eventTypes']"
             prop="eventTypes"
           >
             <el-select
@@ -1365,7 +1437,10 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="跟进时间" v-hasPerm="['case:query:sensitive']">
+          <el-form-item
+            label="跟进时间"
+            v-hasPerm="['case:query:dateTimeRange']"
+          >
             <el-date-picker
               class="!w-[200px]"
               v-model="dateTimeRange"
@@ -1382,7 +1457,7 @@ onMounted(() => {
         <div v-if="!collapsedSearchForm">
           <el-form-item
             label="案源方"
-            v-hasPerm="['case:query:sensitive']"
+            v-hasPerm="['case:query:clientIds']"
             prop="clientIds"
           >
             <el-select
@@ -1406,7 +1481,7 @@ onMounted(() => {
           </el-form-item>
           <el-form-item
             label="提交账号"
-            v-hasPerm="['case:query:sensitive']"
+            v-hasPerm="['case:query:lawyerAccountIds']"
             prop="lawyerAccountIds"
           >
             <el-select
@@ -1431,7 +1506,7 @@ onMounted(() => {
           </el-form-item>
           <el-form-item
             label="交接律师"
-            v-hasPerm="['case:query:sensitive']"
+            v-hasPerm="['case:query:fromLawyerIds']"
             prop="fromLawyerIds"
             v-if="viewPanel.includes('分案')"
           >
@@ -1457,7 +1532,7 @@ onMounted(() => {
           </el-form-item>
           <el-form-item
             label="批次模板"
-            v-hasPerm="['case:query:sensitive']"
+            v-hasPerm="['case:query:sueTplIds']"
             prop="sueTplIds"
           >
             <el-select
@@ -1483,7 +1558,11 @@ onMounted(() => {
           </el-form-item>
         </div>
         <div v-if="!collapsedSearchForm">
-          <el-form-item label="省份" prop="provinces">
+          <el-form-item
+            label="省份"
+            v-hasPerm="['case:query:provinces']"
+            prop="provinces"
+          >
             <el-select
               v-model="queryParams.provinces"
               filterable
@@ -1505,7 +1584,11 @@ onMounted(() => {
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="城市(区号)" prop="areaCodes">
+          <el-form-item
+            label="城市(区号)"
+            v-hasPerm="['case:query:areaCodes']"
+            prop="areaCodes"
+          >
             <el-select
               v-model="queryParams.areaCodes"
               filterable
@@ -1531,7 +1614,7 @@ onMounted(() => {
         <div v-if="!collapsedSearchForm">
           <el-form-item
             label="案件状态"
-            v-hasPerm="['case:query:sensitive']"
+            v-hasPerm="['case:query:stateIds']"
             prop="stateIds"
           >
             <el-select
@@ -1555,8 +1638,8 @@ onMounted(() => {
           <el-form-item
             v-if="viewPanel.includes('立案')"
             label="RPA提交状态"
+            v-hasPerm="['case:query:submitStates']"
             prop="submitStates"
-            v-hasPerm="['case:query:sensitive']"
           >
             <el-select
               v-model="queryParams.submitStates"
@@ -1580,7 +1663,7 @@ onMounted(() => {
           </el-form-item>
           <el-form-item
             label="立案平台状态"
-            v-hasPerm="['case:query:sensitive']"
+            v-hasPerm="['case:query:platformStates']"
             prop="platformStates"
           >
             <el-select
@@ -1607,7 +1690,7 @@ onMounted(() => {
         <div v-if="!collapsedSearchForm && viewPanel.includes('标注')">
           <el-form-item
             label="不予立案分类"
-            v-hasPerm="['case:query:sensitive']"
+            v-hasPerm="['case:query:labelKeys']"
             prop="labelKeys"
           >
             <el-select
@@ -1633,7 +1716,7 @@ onMounted(() => {
 
           <el-form-item
             label="不予立案原因"
-            v-hasPerm="['case:query:sensitive']"
+            v-hasPerm="['case:query:labelValues']"
             prop="labelValues"
           >
             <el-select
@@ -1659,10 +1742,14 @@ onMounted(() => {
         </div>
         <div v-if="!collapsedSearchForm">
           <el-form-item>
-            <el-button @click="handleQuery(false)"
-              ><i-ep-refresh />刷新</el-button
-            >
-            <el-button @click="resetQuery"><i-ep-close />重置</el-button>
+            <el-button @click="handleQuery(false)">
+              <i-ep-refresh />
+              刷新
+            </el-button>
+            <el-button @click="resetQuery">
+              <i-ep-close />
+              重置
+            </el-button>
           </el-form-item>
         </div>
         <div align="center">
@@ -1686,79 +1773,80 @@ onMounted(() => {
 
     <el-card shadow="never" class="table-container">
       <template #header>
-        <div
-          style="
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-          "
-        >
+        <div class="page-button-div">
           <div
-            style="
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-            "
+            v-if="viewPanel.some((item) => ['分案'].includes(item))"
+            style="margin-right: 25px"
           >
-            <div
-              v-if="viewPanel.some((item) => ['分案'].includes(item))"
-              style="margin-right: 25px"
+            <el-button
+              type="primary"
+              :disabled="items.length === 0"
+              @click="openDispatchDialog()"
             >
-              <el-button
-                type="success"
-                :disabled="items.length === 0"
-                @click="openDispatchDialog()"
-                ><i-ep-switch />分案</el-button
-              >
-              <el-button
-                type="success"
-                :disabled="items.length === 0"
-                @click="openUpdateStatusDialog()"
-                ><i-ep-switch />改状态</el-button
-              >
-            </div>
-            <div v-if="viewPanel.some((item) => ['立案'].includes(item))">
-              <el-button
-                type="warning"
-                :disabled="items.length === 0"
-                @click="openSubmitDialog(true)"
-                ><i-ep-switch />直接提交</el-button
-              >
-              <el-button
-                type="warning"
-                :disabled="items.length === 0"
-                @click="openSubmitDialog(false)"
-                ><i-ep-switch />预览提交</el-button
-              >
-            </div>
-
-            <el-text
-              style="margin-left: 10px; white-space: nowrap"
-              v-if="items.length > 0"
+              <i-ep-switch />
+              分案
+            </el-button>
+            <el-button
+              type="info"
+              :disabled="items.length === 0"
+              @click="openUpdateStatusDialog()"
             >
-              已选中
-              <span style="color: #409eff">{{ items.length }}</span> 案</el-text
+              <i-ep-switch />
+              改状态
+            </el-button>
+            <el-button
+              type="danger"
+              :disabled="items.length === 0"
+              @click="doBatchDelete"
             >
-            <div
-              v-if="items.length > 0"
-              style="display: inline; padding: 5px; overflow: auto"
+              <i-ep-switch />
+              批量退案
+            </el-button>
+          </div>
+          <div v-if="viewPanel.some((item) => ['立案'].includes(item))">
+            <el-button
+              type="warning"
+              :disabled="items.length === 0"
+              @click="openSubmitDialog(true)"
             >
-              <el-input
-                type="warning"
-                v-model="oppositeSelectionStr"
-                style="width: 150px; margin-right: 5px; margin-left: 5px"
-                placeholder="反选"
-                @keyup.enter="handleOppositeSelection"
-              />
-              <el-tag
-                closable
-                v-for="(tag, index) in oppositeSelections"
-                :key="index"
-                @close="removeOppositeSelection(index)"
-              >
-                {{ tag.name }} ({{ tag.count }})
-              </el-tag>
-            </div>
+              <i-ep-switch />
+              直接提交
+            </el-button>
+            <el-button
+              type="warning"
+              :disabled="items.length === 0"
+              @click="openSubmitDialog(false)"
+            >
+              <i-ep-switch />
+              预览提交
+            </el-button>
+          </div>
+          <el-text
+            style="margin-left: 10px; white-space: nowrap"
+            v-if="items.length > 0"
+          >
+            已选中
+            <span style="color: #409eff">{{ items.length }}</span> 案
+          </el-text>
+          <div
+            v-if="items.length > 0"
+            style="display: inline; padding: 5px; overflow: auto"
+          >
+            <el-input
+              type="warning"
+              v-model="oppositeSelectionStr"
+              style="width: 150px; margin-right: 5px; margin-left: 5px"
+              placeholder="反选"
+              @keyup.enter="handleOppositeSelection"
+            />
+            <el-tag
+              closable
+              v-for="(tag, index) in oppositeSelections"
+              :key="index"
+              @close="removeOppositeSelection(index)"
+            >
+              {{ tag.name }} ({{ tag.count }})
+            </el-tag>
           </div>
         </div>
       </template>
@@ -1874,7 +1962,9 @@ onMounted(() => {
               placement="top"
               v-if="viewPanel.includes('标注')"
             >
-              <el-icon style="margin-left: 10px"> <Warning /></el-icon>
+              <el-icon style="margin-left: 10px">
+                <Warning />
+              </el-icon>
             </el-tooltip>
           </template>
           <template #default="scope">
@@ -1989,8 +2079,8 @@ onMounted(() => {
                 style="float: right; margin-left: 10px"
                 @click="openAddCategoryDialog()"
               >
-                <Plus
-              /></el-icon>
+                <Plus />
+              </el-icon>
             </el-tooltip>
           </template>
 
@@ -2117,8 +2207,8 @@ onMounted(() => {
                     type="primary"
                     target="_blank"
                     :href="material.fullpath"
-                    >{{ material.filename }}</el-link
-                  >
+                    >{{ material.filename }}
+                  </el-link>
                 </div>
 
                 <div
@@ -2137,8 +2227,8 @@ onMounted(() => {
                       type="primary"
                       target="_blank"
                       :href="material.fullpath"
-                      >{{ material.filename }}</el-link
-                    >
+                      >{{ material.filename }}
+                    </el-link>
                   </div>
                 </div>
 
@@ -2158,8 +2248,8 @@ onMounted(() => {
                       type="primary"
                       target="_blank"
                       :href="material.fullpath"
-                      >{{ material.filename }}</el-link
-                    >
+                      >{{ material.filename }}
+                    </el-link>
                   </div>
                 </div>
 
@@ -2179,8 +2269,8 @@ onMounted(() => {
                       type="primary"
                       target="_blank"
                       :href="material.fullpath"
-                      >{{ material.filename }}</el-link
-                    >
+                      >{{ material.filename }}
+                    </el-link>
                   </div>
                 </div>
               </div>
@@ -2208,8 +2298,8 @@ onMounted(() => {
                   type="primary"
                   target="_blank"
                   :href="material.fullpath"
-                  >{{ material.filename }}</el-link
-                >
+                  >{{ material.filename }}
+                </el-link>
               </div>
             </div>
           </template>
@@ -2254,8 +2344,8 @@ onMounted(() => {
                 size="small"
                 class="fee-add-btn"
                 @click="openFeeDialog(scope.row)"
-                >新增</el-button
-              >
+                >新增
+              </el-button>
             </div>
           </template>
         </el-table-column>
@@ -2360,8 +2450,8 @@ onMounted(() => {
         label-width="120px"
       >
         <el-form-item label="标签类别" prop="name">
-          <el-input v-model="formAddCategoryData.name"
-        /></el-form-item>
+          <el-input v-model="formAddCategoryData.name" />
+        </el-form-item>
       </el-form>
 
       <template #footer>
@@ -2503,8 +2593,8 @@ onMounted(() => {
 
           <div style="margin-left: 10px">
             <el-button type="primary" @click="handleDispatchCaseSubmit"
-              >确 定</el-button
-            >
+              >确 定
+            </el-button>
             <el-button @click="closeDispatchDialog">取 消</el-button>
           </div>
         </el-form-item>
@@ -2604,8 +2694,8 @@ onMounted(() => {
 
           <div style="margin-left: 10px">
             <el-button type="primary" @click="handleUpdateStatus"
-              >确 定</el-button
-            >
+              >确 定
+            </el-button>
             <el-button @click="closeUpdateStatusDialog">取 消</el-button>
           </div>
         </el-form-item>
@@ -2670,8 +2760,8 @@ onMounted(() => {
         </el-form-item>
         <div style="margin-left: 10px">
           <el-button type="primary" @click="handleAddSendbackCase()"
-            >确 定</el-button
-          >
+            >确 定
+          </el-button>
           <el-button @click="closeSendbackCaseDialog">取 消</el-button>
         </div>
       </el-form>
@@ -2679,7 +2769,14 @@ onMounted(() => {
   </div>
 </template>
 
-<style>
+<style scoped>
+.page-button-div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+}
+
 .tag {
   display: inline-block;
   padding: 5px;
@@ -2749,6 +2846,10 @@ onMounted(() => {
   --el-card-border-radius: 4px;
   --el-card-padding: 0;
   --el-card-bg-color: var(--el-fill-color-blank);
+}
+
+:deep(.el-card__header) {
+  border-bottom: unset;
 }
 
 .el-card__body {

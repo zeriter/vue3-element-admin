@@ -24,6 +24,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     resolve: {
       alias: {
         "@": pathSrc,
+        "vue-i18n": "vue-i18n/dist/vue-i18n.cjs.js",
       },
     },
     css: {
@@ -55,7 +56,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
           // target: "http://weilin.faxinai.cn",
           // 开发接口地址
           //target: "http://localhost:8989",
-          target: "http://192.168.50.145:8989",
+          target: "http://192.168.48.55:8989",
           rewrite: (path) =>
             path.replace(new RegExp("^" + env.VITE_APP_BASE_API), ""),
         },
@@ -86,7 +87,8 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         },
         vueTemplate: true,
         // 配置文件生成位置(false:关闭自动生成)
-        dts: false,
+        // dts: false,
+        dts: resolve(pathSrc, "typings", "auto-imports.d.ts"), // 指定自动导入函数TS类型声明文件路径
         // dts: "src/typings/auto-imports.d.ts",
       }),
 
@@ -100,7 +102,8 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         // 指定自定义组件位置(默认:src/components)
         dirs: ["src/components", "src/**/components"],
         // 配置文件位置 (false:关闭自动生成)
-        dts: false,
+        // dts: false,
+        dts: resolve(pathSrc, "typings", "components.d.ts"), // 指定自动导入组件TS类型声明文件路径
         // dts: "src/typings/components.d.ts",
       }),
 

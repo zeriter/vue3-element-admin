@@ -227,3 +227,15 @@ export function listOriginalStates(): AxiosPromise<OptionVO[]> {
     method: "get",
   });
 }
+
+// 原告列表
+export function listSpvs(pageQuery?: CasePageQuery): AxiosPromise<OptionVO[]> {
+  return request({
+    url: root_path + "listSpvs",
+    method: "get",
+    params: pageQuery,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
+  });
+}

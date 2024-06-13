@@ -10,10 +10,12 @@ import {
   CasePageVO,
   RpaCaseVO,
   AsyncLoadedData,
+  BatchDelete,
 } from "./types";
 import qs from "qs";
 
 const root_path = "/api/v1/case/main/";
+
 /**
  * 获取所有案件
  *
@@ -103,5 +105,14 @@ export function getAsyncData(id: number): AxiosPromise<AsyncLoadedData> {
   return request({
     url: root_path + "listAsyncLoadedData/" + id,
     method: "get",
+  });
+}
+
+// 批量退案接口
+export function batchDelete(params: BatchDelete): AxiosPromise<object> {
+  return request({
+    url: root_path + "addBatchOpsBackCase",
+    method: "post",
+    data: params,
   });
 }

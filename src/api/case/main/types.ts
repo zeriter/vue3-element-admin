@@ -6,6 +6,7 @@ export interface CasePageQuery extends PageQuery {
   keywordsFollowup?: string;
   eventRecordMethod?: number;
   eventTypes?: number[];
+  spvIds?: string[];
   lawyerIds?: number[];
   lawyerAccountIds?: number[];
   fromLawyerIds?: number[];
@@ -124,4 +125,11 @@ export interface AsyncLoadedData {
   caseAttachments: CaseMaterialVO[];
   fees: FeePaymentVO[];
   opsSendbackCases: OpsSendbackCaseVO[];
+}
+
+export interface BatchDelete {
+  caseIds: number[];
+  type: string;
+  sendbackDate: string;
+  remark?: string;
 }
