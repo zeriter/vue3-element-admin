@@ -230,8 +230,21 @@ const handleSubmit = useThrottleFn(() => {
             .finally(() => (loading.value = false));
         } else {
           addUser(formData)
-            .then(() => {
-              ElMessage.success("新增用户成功");
+            .then(({ data }) => {
+              ElNotification({
+                title: "新增用户成功",
+                dangerouslyUseHTMLString: true,
+                message:
+                  formData.nickname +
+                  "的账号/密码为：<br/> <span style='color:#409EFF;'>" +
+                  formData.username +
+                  "/" +
+                  data +
+                  "</span>",
+                duration: 0,
+                type: "success",
+              });
+
               closeDialog();
               handleQuery();
             })
