@@ -551,41 +551,6 @@ function loadDocs(item: CasePageVO) {
   }
 }
 
-// 批量退案按钮
-function doBatchDelete() {
-  dialogSendbackCase.visible = true;
-  sendbackCaseFormData.caseId = items.value.map((item) => {
-    return item.id;
-  });
-  sendbackCaseFormData.sendbackDate = format(new Date(), "yyyy-MM-dd");
-  listSendbackCaseTypes().then(({ data }) => {
-    sendbackCaseTypeList.value = data;
-  });
-  /*ElMessageBox.confirm("确认批量退案?", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    type: "warning",
-    title: "警告",
-  }).then(async () => {
-    let caseIdsArr = items.value.map((item) => {
-      return item.id;
-    });
-    /!*console.log({
-      caseIds: caseIdsArr,
-      type: '退案',
-      sendbackDate: new Date().toLocaleDateString().replaceAll('/', '-'),
-    })*!/
-    await batchDelete({
-      caseIds: caseIdsArr,
-      type: "退案",
-      sendbackDate: format(new Date(), "yyyy-MM-dd"),
-    }).then(() => {
-      ElMessage.success("批量退案成功");
-      handleQuery();
-    });
-  });*/
-}
-
 function handleMaterialsVisibility(state: boolean, scope: any) {
   if (!state) {
     return;
@@ -1073,7 +1038,7 @@ const sendbackCaseFormData = reactive<OpsSendbackCaseVO>({
   id: undefined,
   caseId: undefined,
   sendbackDate: undefined,
-  type: undefined,
+  type: "",
   remark: undefined,
   createTime: undefined,
   updateTime: undefined,
@@ -1159,8 +1124,8 @@ function resetSendbackCaseForm() {
   sendbackCaseFormData.id = undefined;
   sendbackCaseFormData.caseId = undefined;
   sendbackCaseFormData.sendbackDate = undefined;
-  sendbackCaseFormData.type = undefined;
-  sendbackCaseFormData.remark = undefined;
+  sendbackCaseFormData.type = "";
+  sendbackCaseFormData.remark = "";
 }
 
 //面板选择对象
@@ -1819,7 +1784,7 @@ onMounted(() => {
               v-show="viewPanel.some((item) => ['退案'].includes(item))"
               type="danger"
               :disabled="items.length === 0"
-              @click="openSendbackCaseDialog(0, 1)"
+              @click="openSendbackCaseDialog({}, true)"
             >
               <i-ep-switch />
               批量退案
@@ -2214,7 +2179,7 @@ onMounted(() => {
               style="max-height: 150px; overflow: scroll"
               align="left"
               v-element-visibility="
-                (state) => handleMaterialsVisibility(state, scope)
+                (state:any) => handleMaterialsVisibility(state, scope)
               "
             >
               <div v-if="scope.row.caseMaterials">
@@ -2404,7 +2369,7 @@ onMounted(() => {
               </el-timeline>
             </div>
             <div>
-              <el-icon @click="openSendbackCaseDialog(scope.row, 0)">
+              <el-icon @click="openSendbackCaseDialog(scope.row, false)">
                 <Plus />
               </el-icon>
             </div>

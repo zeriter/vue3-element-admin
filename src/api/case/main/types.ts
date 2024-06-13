@@ -126,10 +126,3 @@ export interface AsyncLoadedData {
   fees: FeePaymentVO[];
   opsSendbackCases: OpsSendbackCaseVO[];
 }
-
-export interface BatchDelete {
-  caseIds: number[];
-  type: string;
-  sendbackDate: string;
-  remark?: string;
-}
