@@ -1,99 +1,90 @@
 <script setup lang="ts">
 import { useUserStoreHook } from "@/store/modules/user";
 import {
-  Close,
-  Plus,
-  Minus,
-  Delete,
-  Edit,
-  DArrowRight,
   ArrowDown,
   ArrowUp,
-  Warning,
-  Document,
   CirclePlus,
+  Close,
+  DArrowRight,
+  Delete,
+  Document,
+  Plus,
+  Warning,
 } from "@element-plus/icons-vue";
 
-import { AreaCode } from "@/api/call-center/route/types";
-
 import {
-  ClientVO,
-  SueTplVO,
   CaseStateVO,
-  LawyerVO,
+  ClientVO,
   CourtVO,
-  OptionVO,
   FollowRecordVO,
+  LawyerVO,
+  OptionVO,
+  SueTplVO,
 } from "@/api/case/misc/types";
 import {
-  listClients,
-  listSpvs,
-  listCaseLawyers,
-  listLawyerAccounts,
-  listFromLawyers,
   listAllCaseLawyers,
+  listAreaCodes,
+  listBatches,
   listCaseCourts,
+  listCaseLawyers,
   listCaseStates,
-  listSueTpls,
+  listClients,
+  listFromLawyers,
   listLabelKeys,
   listLabelValues,
-  listProvinces,
-  listAreaCodes,
-  listSubmitStates,
-  listPlatformStates,
+  listLawyerAccounts,
   listOriginalStates,
-  listBatches,
+  listPlatformStates,
+  listProvinces,
+  listSpvs,
+  listSubmitStates,
+  listSueTpls,
 } from "@/api/case/misc/index";
 
 import {
+  LlmEffectiveActionVO,
   LlmLabelCategoryVO,
   LlmLabelVO,
-  LlmEffectiveActionVO,
 } from "@/api/case/llm/types";
 import {
-  addEffectiveAction,
-  deleteEffectiveAction,
-  listRemarks,
   addLabel,
-  deleteLabel,
-  updateLabel,
   addLabelCategory,
+  deleteEffectiveAction,
+  deleteLabel,
   listLabelCategory,
+  listRemarks,
   queryLabelTypes,
+  updateLabel,
 } from "@/api/case/llm/index";
 
 import {
-  CaseStatisticsVO,
   CaseDispatchBatchVO,
+  CaseStatisticsVO,
 } from "@/api/case/dispatch/types";
 import { doDispatch } from "@/api/case/dispatch/index";
 
 import {
+  CaseBatchVO,
   CasePageQuery,
   CasePageVO,
-  CasePageResult,
-  CaseBatchVO,
   RpaCaseVO,
 } from "@/api/case/main/types";
 import {
-  listCases,
-  udpateCaseStatus,
-  listCaseMaterials,
-  listCaseAttachments,
-  submitCase,
-  getAsyncData,
   batchDelete,
+  getAsyncData,
+  listCases,
+  submitCase,
+  udpateCaseStatus,
 } from "@/api/case/main/index";
 import { FeePaymentForm, FeePaymentVO } from "@/api/fee/types";
 import { deleteFeePayments } from "@/api/fee/index";
 
-import { toRefs, reactive } from "vue";
+import { reactive } from "vue";
 import { TableColumnCtx } from "element-plus";
 
 import { format } from "date-fns";
 
 import { useStorage } from "@vueuse/core";
-import { vElementVisibility } from "@vueuse/components";
 
 import EffectiveActionDialog from "./components/effective-action-dialog.vue";
 import FeeDialog from "../fee/components/fee-dialog.vue";
@@ -106,7 +97,6 @@ import {
 
 import { OpsSendbackCaseVO } from "@/api/case/sendback-mail/types";
 import { debounce } from "lodash-es";
-import { deleteUsers } from "@/api/user";
 
 defineOptions({
   name: "Case",
@@ -563,7 +553,15 @@ function loadDocs(item: CasePageVO) {
 
 // 批量退案按钮
 function doBatchDelete() {
-  ElMessageBox.confirm("确认批量退案?", {
+  dialogSendbackCase.visible = true;
+  sendbackCaseFormData.caseId = items.value.map((item) => {
+    return item.id;
+  });
+  sendbackCaseFormData.sendbackDate = format(new Date(), "yyyy-MM-dd");
+  listSendbackCaseTypes().then(({ data }) => {
+    sendbackCaseTypeList.value = data;
+  });
+  /*ElMessageBox.confirm("确认批量退案?", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
@@ -572,11 +570,11 @@ function doBatchDelete() {
     let caseIdsArr = items.value.map((item) => {
       return item.id;
     });
-    /*console.log({
+    /!*console.log({
       caseIds: caseIdsArr,
       type: '退案',
       sendbackDate: new Date().toLocaleDateString().replaceAll('/', '-'),
-    })*/
+    })*!/
     await batchDelete({
       caseIds: caseIdsArr,
       type: "退案",
@@ -585,7 +583,7 @@ function doBatchDelete() {
       ElMessage.success("批量退案成功");
       handleQuery();
     });
-  });
+  });*/
 }
 
 function handleMaterialsVisibility(state: boolean, scope: any) {
@@ -1098,9 +1096,16 @@ const rulesSendbackCase = reactive({
   type: [{ required: true, message: "请输入退案类型", trigger: "blur" }],
 });
 
-function openSendbackCaseDialog(row: CasePageVO) {
+function openSendbackCaseDialog(row: CasePageVO, batch: boolean) {
   dialogSendbackCase.visible = true;
-  sendbackCaseFormData.caseId = row.id;
+  if (batch) {
+    sendbackCaseFormData.caseId = items.value.map((item) => {
+      return item.id;
+    });
+  } else {
+    sendbackCaseFormData.caseId = row.id;
+  }
+
   sendbackCaseFormData.sendbackDate = format(new Date(), "yyyy-MM-dd");
   listSendbackCaseTypes().then(({ data }) => {
     sendbackCaseTypeList.value = data;
@@ -1115,11 +1120,22 @@ function closeSendbackCaseDialog() {
 function handleAddSendbackCase() {
   sendbackCaseFormRef.value.validate((valid: any) => {
     if (valid) {
-      addSendbackCase(sendbackCaseFormData).then(() => {
-        ElMessage.success("操作成功");
-        closeSendbackCaseDialog();
-        handleQuery();
-      });
+      if (sendbackCaseFormData.caseId.constructor == Array) {
+        batchDelete({
+          caseIds: sendbackCaseFormData.caseId,
+          type: sendbackCaseFormData.type,
+          sendbackDate: format(new Date(), "yyyy-MM-dd"),
+          remark: sendbackCaseFormData.remark,
+        }).then(() => {
+          ElMessage.success("批量退案成功");
+        });
+      } else {
+        addSendbackCase(sendbackCaseFormData).then(() => {
+          ElMessage.success("操作成功");
+        });
+      }
+      closeSendbackCaseDialog();
+      handleQuery();
     }
   });
 }
@@ -1240,6 +1256,11 @@ onMounted(() => {
             v-hasPerm="['case:admin:dispatch:*']"
             :key="`分案`"
             label="分案"
+          />
+          <el-checkbox-button
+            v-hasPerm="['case:admin:sendback:*']"
+            :key="`退案`"
+            label="退案"
           />
           <el-checkbox-button
             v-hasPerm="['case:admin:label:*']"
@@ -1775,7 +1796,7 @@ onMounted(() => {
       <template #header>
         <div class="page-button-div">
           <div
-            v-if="viewPanel.some((item) => ['分案'].includes(item))"
+            v-show="viewPanel.some((item) => ['分案'].includes(item))"
             style="margin-right: 25px"
           >
             <el-button
@@ -1795,15 +1816,16 @@ onMounted(() => {
               改状态
             </el-button>
             <el-button
+              v-show="viewPanel.some((item) => ['退案'].includes(item))"
               type="danger"
               :disabled="items.length === 0"
-              @click="doBatchDelete"
+              @click="openSendbackCaseDialog(0, 1)"
             >
               <i-ep-switch />
               批量退案
             </el-button>
           </div>
-          <div v-if="viewPanel.some((item) => ['立案'].includes(item))">
+          <div v-show="viewPanel.some((item) => ['立案'].includes(item))">
             <el-button
               type="warning"
               :disabled="items.length === 0"
@@ -2382,7 +2404,7 @@ onMounted(() => {
               </el-timeline>
             </div>
             <div>
-              <el-icon @click="openSendbackCaseDialog(scope.row)">
+              <el-icon @click="openSendbackCaseDialog(scope.row, 0)">
                 <Plus />
               </el-icon>
             </div>
