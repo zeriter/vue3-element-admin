@@ -93,49 +93,49 @@
 | spvName                  | 原告公司       | string | true  |                                      |
 | sueTplId                 | 诉讼模板id     | string | true  |                                      |
 | sueTpl                   | 诉讼模板       | string | true  |                                      |
-| repayIntentIndex         | 高潜客户指数     | string | true  |                                      |
+| repayIntentIndex         | 高潜客户指数     | string | false  |                                      |
 | courtShortName           | 法院名称       | string | true  |                                      |
 | ccProjectAlias           | 法院预计名称     | string | true  |                                      |
 | areaCode                 | 地区code     | string | true  |                                      |
 | areaCodeFullname         | 地区名称       | string | true  |                                      |
-| assetCount               | 起诉的资产笔数    | int    | true  |                                      |
+| assetCount               | 起诉的资产笔数    | int    | false  |                                      |
 | borrowerName             | 被告姓名       | string | true  |                                      |
 | idCardNumber             | 被告身份证号     | string | true  |                                      |
-| sex                      | 性别         | string | true  |                                      |
-| birthDate                | 生日         | date   | true  |                                      |
-| ethnicity                | 种族         | string | true  |                                      |
-| province                 | 被告住址省份     | string | true  |                                      |
-| city                     | 被告住址城市     | string | true  |                                      |
-| county                   | 被告住址区县     | string | true  |                                      |
+| sex                      | 性别         | string | false  |                                      |
+| birthDate                | 生日         | date   | false  |                                      |
+| ethnicity                | 种族         | string | false  |                                      |
+| province                 | 被告住址省份     | string | false  |                                      |
+| city                     | 被告住址城市     | string | false  |                                      |
+| county                   | 被告住址区县     | string | false  |                                      |
 | submitLawyerName         | 提交律师名称     | string | true  |                                      |
-| submitSpvTel             | 提交原告电话     | string | true  |                                      |
-| submitLawyerTel          | 提交律师电话     | string | true  |                                      |
+| submitSpvTel             | 提交原告电话     | string | false  |                                      |
+| submitLawyerTel          | 提交律师电话     | string | false  |                                      |
 | state                    | 案件状态       | string | true  |                                      |
 | submitState              | 案件提交状态     | string | true  |                                      |
-| rpaCaseId                | 提交立案的ID    | string | true  |                                      |
-| platformState            | 立案平台案件状态   | string | true  |                                      |
-| caseNumbersInfo          | 案号         | string | true  |                                      |
-| lastFollowTime           | 最后跟进时间     | date   | true  |                                      |
+| rpaCaseId                | 提交立案的ID    | string | false  |                                      |
+| platformState            | 立案平台案件状态   | string | false  |                                      |
+| caseNumbersInfo          | 案号         | string | false  |                                      |
+| lastFollowTime           | 最后跟进时间     | date   | false  |                                      |
 | followRecords            | 办案日志       | array  | true  |                                      |
-| smsEntranceBOs           | 短信信息       | array  | true  |                                      |
-| effectiveActions         | 案件跟进日志     | array  | true  |                                      |
-| labels                   | 案件标签       | object | true  |                                      |
-| todoNotes                | 待办笔记       | string | true  |                                      |
-| mailRequirements         | 邮寄要求       | string | true  |                                      |
-| mailInfo                 | 邮寄信息       | string | true  |                                      |
-| remarks                  | 备注         | string | true  |                                      |
-| printSubmissionCount     | 打印提交次数     | int    | true  |                                      |
-| lastPrintSubmissionTime  | 最近一次打印提交时间 | date   | true  |                                      |
-| sueDate                  | 起诉日期       | date   | true  |                                      |
-| overdueBaseAmount        | 诉讼本金基数     | double | true  | 用于计算诉讼利息的诉讼本金基数(未代偿即为剩余未还本金，否则为代偿总额) |
-| overdueInterestStartDate | 逾期利息起算日期   | date   | true  | （通常为最后一笔代偿日期的次日）                     |
-| overdueDays              | 逾期天数       | int    | true  | （逾期利息起算日期至起诉日期）                      |
-| overdueInterestRate      | 逾期利息年利率    | double | true  |                                      |
-| overdueInterestAmount    | 逾期利息       | double | true  | （代偿本金 x 逾期利息年利率 x 逾期天数/360）          |
-| lawyerFeeAmount          | 律师费        | double | true  |                                      |
-| travelFeeAmount          | 差旅费        | double | true  |                                      |
-| sueDebtTotalAmount       | 债务总额       | double | true  | （代偿总额 + 逾期利息）                        |
-| sueClaimTotalAmount      | 诉讼请求总额     | double | true  | （债务总额 + 律师费 + 差旅费）                   |
+| smsEntranceBOs           | 短信信息       | array  | false  |                                      |
+| effectiveActions         | 案件跟进日志     | array  | false  |                                      |
+| labels                   | 案件标签       | object | false  |                                      |
+| todoNotes                | 待办笔记       | string | false  |                                      |
+| mailRequirements         | 邮寄要求       | string | false  |                                      |
+| mailInfo                 | 邮寄信息       | string | false  |                                      |
+| remarks                  | 备注         | string | false  |                                      |
+| printSubmissionCount     | 打印提交次数     | int    | false  |                                      |
+| lastPrintSubmissionTime  | 最近一次打印提交时间 | date   | false  |                                      |
+| sueDate                  | 起诉日期       | date   | false  |                                      |
+| overdueBaseAmount        | 诉讼本金基数     | double | false  | 用于计算诉讼利息的诉讼本金基数(未代偿即为剩余未还本金，否则为代偿总额) |
+| overdueInterestStartDate | 逾期利息起算日期   | date   | false  | （通常为最后一笔代偿日期的次日）                     |
+| overdueDays              | 逾期天数       | int    | false  | （逾期利息起算日期至起诉日期）                      |
+| overdueInterestRate      | 逾期利息年利率    | double | false  |                                      |
+| overdueInterestAmount    | 逾期利息       | double | false  | （代偿本金 x 逾期利息年利率 x 逾期天数/360）          |
+| lawyerFeeAmount          | 律师费        | double | false  |                                      |
+| travelFeeAmount          | 差旅费        | double | false  |                                      |
+| sueDebtTotalAmount       | 债务总额       | double | false  | （代偿总额 + 逾期利息）                        |
+| sueClaimTotalAmount      | 诉讼请求总额     | double | false  | （债务总额 + 律师费 + 差旅费）                   |
 | total                    | 页数         | int    | false |                                      |
 
 | 参数名称              | 说明      | 参数类型   | 必填   | 备注                                                          |
@@ -144,16 +144,16 @@
 | id                | id      | int    | true |                                                             |
 | caseId            | 案件id    | int    | true |                                                             |
 | followTime        | 跟踪时间    | date   | true |                                                             |
-| deleteTime        | 删除时间    | date   | true |                                                             |
+| deleteTime        | 删除时间    | date   | false |                                                             |
 | eventType         | 信息来源    | int    | true | 1:主动联系法院; 2:法院回联; 3:法院短信通知; 4:律师平台反馈; 5:执行操作; 6:系统录入; 7:其他' |
 | content           | 内容      | String | true |                                                             |
 | readTime          | 读取时间    | date   | true |                                                             |
 | lsptMessageId     |         | string | true |                                                             |
-| isCreatedBySystem | 是否管理员创建 | Byte   | true |                                                             |
-| createUserId      | 创建人id   | int    | true |                                                             |
-| createUserName    | 创建人名称   | string | true |                                                             |
-| infoId            | 信息ID    | int    | true |                                                             |
-| infoSource        | 信息来源    | string | true |                                                             |
+| isCreatedBySystem | 是否管理员创建 | Byte   | false |                                                             |
+| createUserId      | 创建人id   | int    | false |                                                             |
+| createUserName    | 创建人名称   | string | false |                                                             |
+| infoId            | 信息ID    | int    | false |                                                             |
+| infoSource        | 信息来源    | string | false |                                                             |
 
 | 参数名称           | 说明   | 参数类型  | 必填   | 备注 |
 |:---------------|:-----|:------|:-----|:---|
@@ -255,6 +255,41 @@
 }
 ```
 
+### 通过案件ID查询案件 
+      
+***接口地址：*** 
+> `/{id}`
+
+***请求方式：*** `GET`  
+
+***接口描述：*** --  
+
+***请求参数：***  
+
+
+| 参数名称         | 说明   | 参数类型   | 必填    | 备注 |
+|:-------------|:-----|:-------|:------|:---|
+| id      | 案件id | int  | true  |    |
+
+***请求示例：***
+> http://localhost:3000/prod-api/api/v1/case/main/184515
+
+***响应参数：***
+> 同案件列表查询接口请求参数一致
+
+
+***响应示例：***
+
+
+```json
+{
+    "code": "00000",
+    "msg": "OK",
+    "data": {
+        ...
+    }
+}
+```
 
 ### 批量退案
 
@@ -306,9 +341,9 @@
     }
 }
 ```
-******
 
 ******
+
 
 ## 获取案件信息相关下拉选择数据源API
 ***请求前缀***
