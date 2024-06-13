@@ -1780,8 +1780,9 @@ onMounted(() => {
               <i-ep-switch />
               改状态
             </el-button>
+          </div>
+          <div v-show="viewPanel.some((item) => ['退案'].includes(item))">
             <el-button
-              v-show="viewPanel.some((item) => ['退案'].includes(item))"
               type="danger"
               :disabled="items.length === 0"
               @click="openSendbackCaseDialog({}, true)"
@@ -1848,7 +1849,9 @@ onMounted(() => {
         @sort-change="handleSortChangeCustom"
       >
         <el-table-column
-          v-if="viewPanel.some((item) => ['分案', '立案'].includes(item))"
+          v-if="
+            viewPanel.some((item) => ['分案', '立案', '退案'].includes(item))
+          "
           type="selection"
           align="center"
           width="40"

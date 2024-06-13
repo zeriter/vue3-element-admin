@@ -8,8 +8,6 @@ declare global {
   const ElForm: typeof import("element-plus/es")["ElForm"];
   const ElMessage: typeof import("element-plus/es")["ElMessage"];
   const ElMessageBox: typeof import("element-plus/es")["ElMessageBox"];
-  const ElNotification: typeof import("element-plus/es")["ElNotification"];
-  const ElTree: typeof import("element-plus/es")["ElTree"];
   const acceptHMRUpdate: typeof import("pinia")["acceptHMRUpdate"];
   const asyncComputed: typeof import("@vueuse/core")["asyncComputed"];
   const autoResetRef: typeof import("@vueuse/core")["autoResetRef"];
@@ -330,10 +328,6 @@ declare module "vue" {
     readonly ElMessageBox: UnwrapRef<
       typeof import("element-plus/es")["ElMessageBox"]
     >;
-    readonly ElNotification: UnwrapRef<
-      typeof import("element-plus/es")["ElNotification"]
-    >;
-    readonly ElTree: UnwrapRef<typeof import("element-plus/es")["ElTree"]>;
     readonly acceptHMRUpdate: UnwrapRef<
       typeof import("pinia")["acceptHMRUpdate"]
     >;
@@ -1019,10 +1013,6 @@ declare module "@vue/runtime-core" {
     readonly ElMessageBox: UnwrapRef<
       typeof import("element-plus/es")["ElMessageBox"]
     >;
-    readonly ElNotification: UnwrapRef<
-      typeof import("element-plus/es")["ElNotification"]
-    >;
-    readonly ElTree: UnwrapRef<typeof import("element-plus/es")["ElTree"]>;
     readonly acceptHMRUpdate: UnwrapRef<
       typeof import("pinia")["acceptHMRUpdate"]
     >;

@@ -405,9 +405,7 @@ onMounted(() => {
             </el-form-item>
 
             <el-form-item>
-              <el-button type="primary" @click="handleQuery"
-                ><i-ep-search />搜索</el-button
-              >
+              <el-button @click="handleQuery"><i-ep-search />搜索</el-button>
               <el-button @click="resetQuery">
                 <i-ep-refresh />
                 重置</el-button
@@ -499,7 +497,6 @@ onMounted(() => {
               <template #default="scope">
                 <div v-if="scope.row.roleNames">
                   <el-tag
-                    type="primary"
                     v-for="role in scope.row.roleNames.split(',')"
                     :key="role"
                   >
