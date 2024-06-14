@@ -10,13 +10,18 @@ export interface IFileSearch extends PageQuery {
   hasCaseId?: string;
   feeType?: string;
   isFeePayed?: string;
+  docTypes?: string[];
   state?: string;
   createUserName?: string;
   lastEditUserName?: string;
+  updateStartTime?: string;
+  updateEndTime?: string;
 }
 
 export interface IFileInfo extends IFileForm, IAutoNoticeInfo {
   id?: number;
+  idStart?: number;
+  idEnd?: number;
   filename?: string;
   pages?: string;
   ossKey?: string;

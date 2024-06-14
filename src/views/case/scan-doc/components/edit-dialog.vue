@@ -146,7 +146,7 @@
                 </el-radio-group>
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <!--            <el-col :span="12">
               <el-form-item label="缴费原因" prop="feeType">
                 <el-select
                   v-model="model.feeType"
@@ -162,9 +162,8 @@
                   />
                 </el-select>
               </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
+            </el-col>-->
+
             <el-col :span="12">
               <el-form-item label="缴费金额" prop="feeAmount">
                 <el-input
@@ -174,6 +173,8 @@
                 />
               </el-form-item>
             </el-col>
+          </el-row>
+          <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="开庭时间" prop="courtTime">
                 <el-date-picker
@@ -294,13 +295,13 @@ const rules = reactive({
       trigger: "blur",
     },
   ],
-  feeType: [
+  /*feeType: [
     {
       validator: validateFeeType,
       message: "如果已缴费，缴费类型必填",
       trigger: "blur",
     },
-  ],
+  ],*/
   docTypes: [
     {
       required: true,
@@ -317,11 +318,14 @@ function validateFeeAmount(rule: any, feeAmount: string, callback: any) {
   return true;
 }
 
-function validateFeeType(rule: any, feeType: string, callback: any) {
+/*function validateFeeType(rule: any, feeType: string, callback: any) {
   if (model.value.isFeePayed == "已缴费" && !feeType) {
     return false;
   }
   return true;
+}*/
+function validateFeeType(rule: any, callback: any) {
+  return model.value.isFeePayed != "已缴费";
 }
 
 const submiting = ref(false);

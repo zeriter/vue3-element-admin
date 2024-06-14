@@ -416,6 +416,12 @@
           min-width="100"
         />
         <el-table-column
+          label="备注"
+          align="center"
+          prop="opsRemark"
+          min-width="100"
+        />
+        <el-table-column
           v-hasPerm="['case:message:handle']"
           label="操作"
           align="center"
@@ -611,7 +617,7 @@ function resetQuery() {
   searchFormData.hasUrl = undefined;
   searchFormData.createUserName = undefined;
   searchFormData.lastEditUserName = undefined;
-  searchFormData.opsFeeType = undefined;
+  // searchFormData.opsFeeType = undefined;
   searchFormData.isFeePayed = undefined;
   handleQuery();
 }

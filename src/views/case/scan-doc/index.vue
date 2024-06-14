@@ -18,7 +18,6 @@
             placeholder="id"
             clearable
             style="width: 80px; margin-right: 5px; margin-left: 5px"
-            @keyup.enter="handleQuery"
           />
           <span>到</span>
           <el-input
@@ -26,8 +25,23 @@
             placeholder="id"
             clearable
             style="width: 80px; margin-right: 5px; margin-left: 5px"
-            @keyup.enter="handleQuery"
           />
+        </el-form-item>
+        <el-form-item label="文书类型" prop="docTypes">
+          <el-select
+            filterable
+            multiple
+            class="!w-[200px]"
+            placeholder="请选择文书类型"
+            v-model="searchFormData.docTypes"
+          >
+            <el-option
+              v-for="item in FILE_TYPE"
+              :key="item"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="处理状态" prop="state">
           <el-radio-group v-model="searchFormData.state" @change="handleQuery">
@@ -84,22 +98,22 @@
             @change="handleQuery()"
           />
         </el-form-item>
-        <el-form-item label="缴费原因" prop="opsFeeType">
-          <el-select
-            v-model="searchFormData.feeType"
-            clearable
-            fit-input-width
-            placeholder="全部"
-            class="!w-[120px]"
-            @change="handleQuery"
-          >
-            <el-option key="`未设置`" label="未设置" value="未设置" />
-            <el-option key="`受理费`" label="受理费" value="受理费" />
-            <el-option key="`保全费`" label="保全费" value="保全费" />
-            <el-option key="`公告费`" label="公告费" value="公告费" />
-            <el-option key="`其他`" label="其他" value="其他" />
-          </el-select>
-        </el-form-item>
+        <!--        <el-form-item label="缴费原因" prop="opsFeeType">
+                  <el-select
+                    v-model="searchFormData.feeType"
+                    clearable
+                    fit-input-width
+                    placeholder="全部"
+                    class="!w-[120px]"
+                    @change="handleQuery"
+                  >
+                    <el-option key="`未设置`" label="未设置" value="未设置" />
+                    <el-option key="`受理费`" label="受理费" value="受理费" />
+                    <el-option key="`保全费`" label="保全费" value="保全费" />
+                    <el-option key="`公告费`" label="公告费" value="公告费" />
+                    <el-option key="`其他`" label="其他" value="其他" />
+                  </el-select>
+                </el-form-item>-->
         <el-form-item label="是否缴费" prop="isFeePayed">
           <el-select
             v-model="searchFormData.isFeePayed"
@@ -113,16 +127,52 @@
             <el-option key="`未缴费`" label="未缴费" value="未缴费" />
           </el-select>
         </el-form-item>
+        <el-form-item label="处理时间范围">
+          <el-date-picker
+            v-model="updateTimeRange"
+            type="datetimerange"
+            range-separator="~"
+            class="!w-[240px]"
+            start-placeholder="开始时间"
+            end-placeholder="截止时间"
+            value-format="YYYY-MM-DD hh:mm:ss"
+          />
+        </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleQuery"
-            ><i-ep-search />搜索</el-button
-          >
-          <el-button @click="resetQuery"><i-ep-close />重置</el-button>
+          <el-button type="primary" @click="handleQuery">
+            <i-ep-search />
+            搜索
+          </el-button>
+          <el-button @click="resetQuery">
+            <i-ep-close />
+            重置
+          </el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <el-card shadow="never" class="table-container">
+      <template #header>
+        <div v-hasPerm="['case:message:handle']">
+          <el-button
+            type="warning"
+            :disabled="items.length === 0"
+            @click="handleBatchDoing(0)"
+          >
+            <i-ep-remove />
+            忽略
+          </el-button>
+          <el-button
+            type="warning"
+            :disabled="items.length === 0"
+            @click="handleBatchDoing(1)"
+          >
+            <i-ep-success-filled />
+            确认
+          </el-button>
+        </div>
+      </template>
+
       <el-table
         v-loading="loading"
         :data="pageData"
@@ -157,8 +207,8 @@
               type="primary"
               target="_blank"
               :href="scope.row.url"
-              >{{ scope.row.filename }}</el-link
-            >
+              >{{ scope.row.filename }}
+            </el-link>
           </template>
         </el-table-column>
         <el-table-column
@@ -245,6 +295,18 @@
           </template>
         </el-table-column>
         <el-table-column
+          label="文书类型"
+          align="center"
+          prop="docTypes"
+          width="150"
+        />
+        <el-table-column
+          label="备注"
+          align="center"
+          prop="remark"
+          width="150"
+        />
+        <el-table-column
           label="处理人"
           align="center"
           prop="createUserName"
@@ -269,15 +331,19 @@
               link
               size="small"
               @click="openDialog(scope.row)"
-              ><i-ep-edit />处理</el-button
             >
+              <i-ep-edit />
+              处理
+            </el-button>
             <el-button
               type="primary"
               link
               size="small"
               @click="handleDelete(scope.row)"
-              ><i-ep-delete />重置</el-button
             >
+              <i-ep-delete />
+              重置
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -304,9 +370,9 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch, onMounted } from "vue";
+import { reactive, ref, watch, onMounted, nextTick } from "vue";
 import { IFileSearch, IFileInfo } from "@/api/case/scan-doc/types";
-import { getList } from "@/api/case/scan-doc";
+import { batchConfirmRecords, getList } from "@/api/case/scan-doc";
 import EditDialog from "./components/edit-dialog.vue";
 import { Document } from "@element-plus/icons-vue";
 import { OptionVO } from "@/api/case/misc/types";
@@ -319,19 +385,28 @@ import {
 
 // 搜索数据
 const searchFormRef = ref(ElForm);
-
-const searchFormDataOrg = reactive<IFileSearch>({
+const searchFormDataOrg = {
   pageNum: 1,
   pageSize: 10,
   state: "",
-});
-const searchFormDataReactive = useStorage(
-  "fileSearchFormData",
-  searchFormDataOrg
-);
-const searchFormData = searchFormDataReactive.value;
+  // keywords:'',
+  // idStart:'',
+  // idEnd:'',
+};
+// const searchFormDataOrg = reactive<IFileSearch>({
+//   pageNum: 1,
+//   pageSize: 10,
+//   state: "",
+// });
+// const searchFormDataReactive = useStorage(
+//   "fileSearchFormData",
+//   searchFormDataOrg
+// );
+// let searchFormData = searchFormDataReactive.value;
+const searchFormData = reactive<IFileSearch>({ ...searchFormDataOrg });
 
 const dateTimeRange = ref("");
+const updateTimeRange = ref("");
 
 // 表单数据
 const pageData = ref<IFileInfo[]>();
@@ -354,6 +429,17 @@ const dialog = reactive<{
   title: "",
   record: null,
 });
+// 文书类型
+const FILE_TYPE = [
+  "受理通知",
+  "缴费通知",
+  "传票",
+  "民事判决书/裁定书/调解书",
+  "执行受理通知",
+  "终本裁定/结案通知",
+  "查控结果",
+  "其他",
+];
 
 watch(dateTimeRange, (newVal) => {
   if (newVal) {
@@ -364,6 +450,40 @@ watch(dateTimeRange, (newVal) => {
     searchFormData.endTime = undefined;
   }
 });
+watch(updateTimeRange, (newVal) => {
+  if (newVal) {
+    searchFormData.updateStartTime = newVal[0];
+    searchFormData.updateEndTime = newVal[1];
+  } else {
+    searchFormData.updateStartTime = undefined;
+    searchFormData.updateEndTime = undefined;
+  }
+});
+
+// 批量操作
+function handleBatchDoing(doing: number) {
+  if (!items.value) {
+    ElMessage.warning("请勾选");
+    return;
+  }
+
+  let message = doing ? "确认处理选中的记录" : "确认忽略选中的记录";
+  let data = {
+    ids: items.value.map((item: any) => item.id),
+    state: doing ? "已处理" : "已忽略",
+  };
+  ElMessageBox.confirm(message, {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
+    title: "警告",
+  }).then(function () {
+    batchConfirmRecords(data).then(() => {
+      ElMessage.success("处理成功");
+      handleQuery();
+    });
+  });
+}
 
 /** 查询 */
 function handleQuery() {
@@ -376,7 +496,6 @@ function handleQuery() {
     .finally(() => {
       loading.value = false;
     });
-
   const json_query_params = JSON.stringify(searchFormData);
 
   let copiedQueryParams = JSON.parse(json_query_params);
@@ -395,16 +514,25 @@ function handleQuery() {
 function resetQuery() {
   searchFormRef.value.resetFields();
   searchFormRef.value.clearValidate();
+  Object.assign(searchFormData, searchFormDataOrg);
   dateTimeRange.value = "";
-  searchFormData.keywords = undefined;
+  updateTimeRange.value = "";
   searchFormData.idStart = undefined;
   searchFormData.idEnd = undefined;
+  console.log(searchFormData);
+  console.log(searchFormDataOrg);
+  // searchFormData.updateStartTime = undefined;
+  // searchFormData.updateEndTime = undefined;
+
+  /*searchFormData.keywords = undefined;
   searchFormData.state = undefined;
   searchFormData.createUserName = undefined;
   searchFormData.lastEditUserName = undefined;
   searchFormData.feeType = undefined;
-  searchFormData.isFeePayed = undefined;
-  handleQuery();
+  searchFormData.isFeePayed = undefined;*/
+  nextTick(() => {
+    handleQuery();
+  });
 }
 
 // 选中行
@@ -414,6 +542,8 @@ function handleSelectionChange(selection: any) {
 
 function resetFields(scannedDocEntranceVO: IFileInfo) {
   scannedDocEntranceVO.caseId = undefined;
+  scannedDocEntranceVO.idStart = undefined;
+  scannedDocEntranceVO.idEnd = undefined;
   scannedDocEntranceVO.caseLawyer = undefined;
   scannedDocEntranceVO.court = undefined;
   scannedDocEntranceVO.plaintiff = undefined;
@@ -442,10 +572,11 @@ function handleDelete(scannedDocEntranceVO: IFileInfo) {
     return;
   }
 
-  ElMessageBox.confirm("确认重置处理状态，清空文书处理记录?", "警告", {
+  ElMessageBox.confirm("确认重置处理状态，清空文书处理记录?", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
+    title: "警告",
   }).then(() => {
     resetFields(scannedDocEntranceVO);
     resetRecord(scannedDocEntranceVO).then(() => {

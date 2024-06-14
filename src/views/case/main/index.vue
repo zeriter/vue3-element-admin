@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { useUserStoreHook } from "@/store/modules/user";
 import {
+  Close,
+  Plus,
+  Minus,
+  Delete,
+  Edit,
+  DArrowRight,
   ArrowDown,
   ArrowUp,
-  CirclePlus,
-  Close,
-  DArrowRight,
-  Delete,
-  Document,
-  Plus,
   Warning,
+  Document,
+  CirclePlus,
 } from "@element-plus/icons-vue";
 
 import {
@@ -21,24 +23,26 @@ import {
   OptionVO,
   SueTplVO,
 } from "@/api/case/misc/types";
+
+import { AreaCode } from "@/api/call-center/route/types";
 import {
-  listAllCaseLawyers,
-  listAreaCodes,
-  listBatches,
-  listCaseCourts,
-  listCaseLawyers,
-  listCaseStates,
   listClients,
+  listSpvs,
+  listCaseLawyers,
+  listLawyerAccounts,
   listFromLawyers,
+  listAllCaseLawyers,
+  listCaseCourts,
+  listCaseStates,
+  listSueTpls,
   listLabelKeys,
   listLabelValues,
-  listLawyerAccounts,
-  listOriginalStates,
-  listPlatformStates,
   listProvinces,
-  listSpvs,
+  listAreaCodes,
   listSubmitStates,
-  listSueTpls,
+  listPlatformStates,
+  listOriginalStates,
+  listBatches,
 } from "@/api/case/misc/index";
 
 import {
@@ -47,14 +51,15 @@ import {
   LlmLabelVO,
 } from "@/api/case/llm/types";
 import {
-  addLabel,
-  addLabelCategory,
+  addEffectiveAction,
   deleteEffectiveAction,
-  deleteLabel,
-  listLabelCategory,
   listRemarks,
-  queryLabelTypes,
+  addLabel,
+  deleteLabel,
   updateLabel,
+  addLabelCategory,
+  listLabelCategory,
+  queryLabelTypes,
 } from "@/api/case/llm/index";
 
 import {
@@ -64,28 +69,32 @@ import {
 import { doDispatch } from "@/api/case/dispatch/index";
 
 import {
-  CaseBatchVO,
   CasePageQuery,
   CasePageVO,
+  CasePageResult,
+  CaseBatchVO,
   RpaCaseVO,
 } from "@/api/case/main/types";
 import {
-  batchDelete,
-  getAsyncData,
   listCases,
-  submitCase,
   udpateCaseStatus,
+  listCaseMaterials,
+  listCaseAttachments,
+  submitCase,
+  getAsyncData,
+  batchDelete,
 } from "@/api/case/main/index";
 import { FeePaymentForm, FeePaymentVO } from "@/api/fee/types";
 import { deleteFeePayments } from "@/api/fee/index";
 
-import { reactive } from "vue";
+import { toRefs, reactive } from "vue";
 import { TableColumnCtx } from "element-plus";
 
 import { format } from "date-fns";
 
 import { useStorage } from "@vueuse/core";
 
+import { vElementVisibility } from "@vueuse/components";
 import EffectiveActionDialog from "./components/effective-action-dialog.vue";
 import FeeDialog from "../fee/components/fee-dialog.vue";
 
