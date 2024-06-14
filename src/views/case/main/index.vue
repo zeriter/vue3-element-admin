@@ -1759,11 +1759,11 @@ onMounted(() => {
 
     <el-card shadow="never" class="table-container">
       <template #header>
-        <div class="page-button-div">
-          <div
-            v-show="viewPanel.some((item) => ['分案'].includes(item))"
-            style="margin-right: 25px"
-          >
+        <div
+          class="page-button-div"
+          v-if="viewPanel.some((item) => ['分案'].includes(item))"
+        >
+          <div style="margin-right: 12px">
             <el-button
               type="primary"
               :disabled="items.length === 0"
@@ -1786,6 +1786,7 @@ onMounted(() => {
               type="danger"
               :disabled="items.length === 0"
               @click="openSendbackCaseDialog({}, true)"
+              style="margin-right: 12px"
             >
               <i-ep-switch />
               批量退案
@@ -2762,8 +2763,9 @@ onMounted(() => {
 <style scoped>
 .page-button-div {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+
+  /* align-items: center; */
+  justify-content: flex-start;
   padding: 10px;
 }
 
