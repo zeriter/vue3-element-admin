@@ -27,6 +27,9 @@ export function createUserNameDistribution(
     url: root_path + "createUserNameDistribution",
     method: "get",
     params: queryParams,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
   });
 }
 
@@ -37,6 +40,9 @@ export function lastEditUserNameDistribution(
     url: root_path + "lastEditUserNameDistribution",
     method: "get",
     params: queryParams,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
   });
 }
 

@@ -1,21 +1,26 @@
 import { UploadUserFile } from "element-plus";
 
 export interface IFileSearch extends PageQuery {
-  keywords?: string;
-  idStart?: number;
-  idEnd?: number;
-  startTime?: string;
-  endTime?: string;
+  pageNum: number;
+  pageSize: number;
+  keywords?: string | undefined;
+  idStart?: number | undefined;
+  idEnd?: number | undefined;
+
   hasCaseNumber?: string;
   hasCaseId?: string;
   feeType?: string;
-  isFeePayed?: string;
-  docTypes?: string[];
+  isFeePayed?: string | undefined;
+  docTypes?: any;
   state?: string;
-  createUserName?: string;
-  lastEditUserName?: string;
-  updateStartTime?: string;
-  updateEndTime?: string;
+  createUserName?: string | undefined;
+  lastEditUserName?: string | undefined;
+  dateTimeRange?: string | undefined;
+  startTime?: string | undefined;
+  endTime?: string | undefined;
+  updateTimeRange?: string | undefined;
+  updateStartTime?: string | undefined;
+  updateEndTime?: string | undefined;
 }
 
 export interface IFileInfo extends IFileForm, IAutoNoticeInfo {

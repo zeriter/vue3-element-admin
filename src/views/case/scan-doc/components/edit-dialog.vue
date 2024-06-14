@@ -19,8 +19,8 @@
       <div class="form">
         <el-form ref="formRef" :model="model" :rules="rules">
           <el-divider v-if="model.ocrText" content-position="left"
-            >文书内容</el-divider
-          >
+            >文书内容
+          </el-divider>
           <el-row :gutter="20">
             <div
               style="
@@ -38,15 +38,15 @@
                 :key="index"
                 @click="copyToClipboard(tag)"
                 style="margin-top: 10px; margin-right: 10px; cursor: pointer"
-                >{{ tag }}</el-tag
-              >
+                >{{ tag }}
+              </el-tag>
             </div>
           </el-row>
           <el-divider content-position="left">表单输入</el-divider>
           <div style="margin-bottom: 5px">
             <el-text v-if="model.caseLawyer" type="primary" size="small"
-              >办案律师：{{ model.caseLawyer }}</el-text
-            >
+              >办案律师：{{ model.caseLawyer }}
+            </el-text>
           </div>
           <el-row :gutter="20">
             <el-col :span="12">
@@ -73,8 +73,9 @@
                     <el-icon
                       :size="16"
                       v-if="caseLoadingStatus === LoadingStatus.START"
-                      ><Loading
-                    /></el-icon>
+                    >
+                      <Loading />
+                    </el-icon>
                   </template>
                 </el-input>
               </el-form-item>
@@ -138,33 +139,33 @@
             </el-col>
           </el-row>
           <el-row :gutter="20">
-            <el-col :span="12">
-              <el-form-item label="缴费状态" prop="isFeePayed">
-                <el-radio-group v-model="model.isFeePayed">
-                  <el-radio-button label="未缴费" value="未缴费" />
+            <el-col :span="hasperm_confirm ? 14 : 12">
+              <el-form-item
+                :label="hasperm_confirm ? '缴费状态' : '需要缴费？'"
+                prop="isFeePayed"
+              >
+                <el-radio-group
+                  v-if="hasperm_confirm"
+                  v-model="model.isFeePayed"
+                  @click.prevent="clearValue"
+                >
+                  <el-radio-button label="无需缴费" value="无需缴费" />
+                  <el-radio-button label="待缴费" value="待缴费" />
                   <el-radio-button label="已缴费" value="已缴费" />
                 </el-radio-group>
+                <el-switch
+                  v-else
+                  v-model="model.isFeePayed"
+                  inline-prompt
+                  active-text="是"
+                  active-value="待缴费"
+                  inactive-text="否"
+                  inactive-value="未缴费"
+                />
               </el-form-item>
             </el-col>
-            <!--            <el-col :span="12">
-              <el-form-item label="缴费原因" prop="feeType">
-                <el-select
-                  v-model="model.feeType"
-                  filterable
-                  fit-input-width
-                  placeholder="请选择缴费类型"
-                >
-                  <el-option
-                    v-for="item in FEE_TYPE"
-                    :key="item"
-                    :label="item"
-                    :value="item"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>-->
 
-            <el-col :span="12">
+            <el-col :span="hasperm_confirm ? 10 : 12">
               <el-form-item label="缴费金额" prop="feeAmount">
                 <el-input
                   v-model="model.feeAmount"
@@ -229,8 +230,8 @@
           type="primary"
           @click="handleSubmit(false)"
           :disabled="submiting"
-          >确 定</el-button
-        >
+          >确 定
+        </el-button>
         <el-button @click="handleSubmit(true)">待 定</el-button>
         <el-button @click="handleIgnore">忽 略</el-button>
         <el-button @click="handleDialogClose">取 消</el-button>
@@ -247,6 +248,7 @@ import { updateRecord } from "@/api/case/scan-doc";
 import { getCaseInfo } from "@/api/case/main/index";
 import { debounce } from "lodash-es";
 import { Loading, Document, CirclePlus, Delete } from "@element-plus/icons-vue";
+import { hasPermission } from "@/common";
 
 interface EditDialogProp {
   visible: boolean;
@@ -264,6 +266,9 @@ enum LoadingStatus {
 
 const props = defineProps<EditDialogProp>();
 const formRef = ref<FormInstance>();
+const hasperm_confirm = hasPermission(["case:scan_doc:confirm"]);
+const cacheIsFeePayed = ref(null);
+
 // 承办人身份类型
 const IDENTITY_TYPE = ["调解员", "审判法官", "执行法官", "其他"];
 // 缴费原因类型
@@ -295,13 +300,6 @@ const rules = reactive({
       trigger: "blur",
     },
   ],
-  /*feeType: [
-    {
-      validator: validateFeeType,
-      message: "如果已缴费，缴费类型必填",
-      trigger: "blur",
-    },
-  ],*/
   docTypes: [
     {
       required: true,
@@ -311,6 +309,15 @@ const rules = reactive({
   ],
 });
 
+function clearValue(event: any) {
+  if (event.target.innerText == cacheIsFeePayed.value) {
+    model.value.isFeePayed = undefined;
+  } else {
+    model.value.isFeePayed = event.target.innerText;
+  }
+  cacheIsFeePayed.value = event.target.innerText;
+}
+
 function validateFeeAmount(rule: any, feeAmount: string, callback: any) {
   if (model.value.isFeePayed == "已缴费" && !feeAmount) {
     return false;
@@ -318,12 +325,6 @@ function validateFeeAmount(rule: any, feeAmount: string, callback: any) {
   return true;
 }
 
-/*function validateFeeType(rule: any, feeType: string, callback: any) {
-  if (model.value.isFeePayed == "已缴费" && !feeType) {
-    return false;
-  }
-  return true;
-}*/
 function validateFeeType(rule: any, callback: any) {
   return model.value.isFeePayed != "已缴费";
 }
@@ -445,10 +446,11 @@ function handleSubmit(pending: boolean) {
 
 function handleIgnore() {
   if (model.value) {
-    ElMessageBox.confirm("确认忽文书?", "警告", {
+    ElMessageBox.confirm("确认忽文书?", {
       confirmButtonText: "确定",
       cancelButtonText: "取消",
       type: "warning",
+      title: "警告",
     }).then(function () {
       model.value.state = "已忽略";
       updateRecord(model.value).then(() => {

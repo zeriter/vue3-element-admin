@@ -196,10 +196,14 @@
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleQuery"
-            ><i-ep-search />搜索</el-button
-          >
-          <el-button @click="resetQuery"><i-ep-close />重置</el-button>
+          <el-button type="primary" @click="handleQuery">
+            <i-ep-search />
+            搜索
+          </el-button>
+          <el-button @click="resetQuery">
+            <i-ep-close />
+            重置
+          </el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -212,14 +216,18 @@
               type="warning"
               :disabled="items.length === 0"
               @click="handleBatchIgnore()"
-              ><i-ep-remove />忽略</el-button
             >
+              <i-ep-remove />
+              忽略
+            </el-button>
             <el-button
               type="warning"
               :disabled="items.length === 0"
               @click="handleBatchConfirm()"
-              ><i-ep-success-filled />确认</el-button
             >
+              <i-ep-success-filled />
+              确认
+            </el-button>
           </div>
         </div>
       </template>
@@ -280,8 +288,8 @@
                     scope.row.phoneName.substring(
                       scope.row.phoneName.length - 4
                     )
-                  }}</el-text
-                >
+                  }}
+                </el-text>
               </template>
             </el-popover>
           </template>
@@ -375,8 +383,8 @@
                   type="primary"
                   target="_blank"
                   :href="attachment.url"
-                  >{{ attachment.type }}</el-link
-                >
+                  >{{ attachment.type }}
+                </el-link>
               </div>
             </div>
           </template>
@@ -435,15 +443,19 @@
                 link
                 size="small"
                 @click="openDialog(scope.row)"
-                ><i-ep-edit />处理</el-button
               >
+                <i-ep-edit />
+                处理
+              </el-button>
               <el-button
                 type="primary"
                 link
                 size="small"
                 @click="handleIgnore(scope.row)"
-                ><i-ep-remove />忽略</el-button
               >
+                <i-ep-remove />
+                忽略
+              </el-button>
             </div>
             <div>
               <el-button
@@ -451,15 +463,19 @@
                 link
                 size="small"
                 @click="handlePending(scope.row)"
-                ><i-ep-promotion />待定</el-button
               >
+                <i-ep-promotion />
+                待定
+              </el-button>
               <el-button
                 type="primary"
                 link
                 size="small"
                 @click="handleDelete(scope.row)"
-                ><i-ep-delete />重置</el-button
               >
+                <i-ep-delete />
+                重置
+              </el-button>
             </div>
           </template>
         </el-table-column>
@@ -628,10 +644,11 @@ function handleSelectionChange(selection: any) {
 }
 
 function handlePending(smsEntranceVO: IMessageInfo) {
-  ElMessageBox.confirm("确认短信待定?", "警告", {
+  ElMessageBox.confirm("确认短信待定?", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
+    title: "警告",
   }).then(function () {
     smsEntranceVO.state = "待定";
     let submitAction = smsEntranceVO.id ? updateRecord : addRecord;
@@ -697,11 +714,14 @@ function handleDelete(smsEntranceVO: IMessageInfo) {
     ElMessage.warning("没有处理记录，无需重置状态。");
     return;
   }
-
-  ElMessageBox.confirm("确认重置处理状态，清空短信处理记录?", "警告", {
+  let msg = smsEntranceVO?.opsCaseNumber
+    ? `确认重置处理状态，并删除案号 ${smsEntranceVO?.opsCaseNumber} 和短信处理记录?`
+    : "确认重置处理状态，清空短信处理记录?";
+  ElMessageBox.confirm(msg, {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
+    title: "警告",
   }).then(() => {
     if (smsEntranceVO.id) {
       deleteRecord(smsEntranceVO.id).then(() => {

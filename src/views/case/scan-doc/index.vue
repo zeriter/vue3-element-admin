@@ -168,15 +168,16 @@
             @click="handleBatchDoing(1)"
           >
             <i-ep-success-filled />
-            确认
+            复核
           </el-button>
         </div>
       </template>
 
       <el-table
+        ref="tableRef"
         v-loading="loading"
         :data="pageData"
-        max-height="800"
+        :max-height="tableHeight"
         @selection-change="handleSelectionChange"
         fixed
       >
@@ -382,16 +383,22 @@ import {
   createUserNameDistribution,
   lastEditUserNameDistribution,
 } from "@/api/case/scan-doc";
-
+// import {tableHeight} from '@/hooks/tableHeight.vue'
 // 搜索数据
 const searchFormRef = ref(ElForm);
-const searchFormDataOrg = {
+const searchFormDataOrg: IFileSearch = {
   pageNum: 1,
   pageSize: 10,
   state: "",
-  // keywords:'',
-  // idStart:'',
-  // idEnd:'',
+  keywords: undefined,
+  idStart: undefined,
+  idEnd: undefined,
+  docTypes: [],
+  createUserName: undefined,
+  lastEditUserName: undefined,
+  isFeePayed: undefined,
+  dateTimeRange: undefined,
+  updateTimeRange: undefined,
 };
 // const searchFormDataOrg = reactive<IFileSearch>({
 //   pageNum: 1,
@@ -403,10 +410,12 @@ const searchFormDataOrg = {
 //   searchFormDataOrg
 // );
 // let searchFormData = searchFormDataReactive.value;
-const searchFormData = reactive<IFileSearch>({ ...searchFormDataOrg });
+const searchFormData = reactive({ ...searchFormDataOrg });
 
 const dateTimeRange = ref("");
 const updateTimeRange = ref("");
+const tableRef = ref<any>({});
+const tableHeight = ref(550);
 
 // 表单数据
 const pageData = ref<IFileInfo[]>();
@@ -517,19 +526,6 @@ function resetQuery() {
   Object.assign(searchFormData, searchFormDataOrg);
   dateTimeRange.value = "";
   updateTimeRange.value = "";
-  searchFormData.idStart = undefined;
-  searchFormData.idEnd = undefined;
-  console.log(searchFormData);
-  console.log(searchFormDataOrg);
-  // searchFormData.updateStartTime = undefined;
-  // searchFormData.updateEndTime = undefined;
-
-  /*searchFormData.keywords = undefined;
-  searchFormData.state = undefined;
-  searchFormData.createUserName = undefined;
-  searchFormData.lastEditUserName = undefined;
-  searchFormData.feeType = undefined;
-  searchFormData.isFeePayed = undefined;*/
   nextTick(() => {
     handleQuery();
   });
@@ -618,6 +614,14 @@ function highlightKeywords(text: string, keyword: string) {
 
 onMounted(() => {
   handleQuery();
+  // 设置表格初始高度为innerHeight-offsetTop-表格底部与浏览器底部距离85-表格顶底padding距离40-分页组件高度56
+  tableHeight.value =
+    window.innerHeight - tableRef.value.$el.offsetTop - 85 - 40 - 56;
+  // 监听浏览器高度变化
+  window.onresize = () => {
+    tableHeight.value =
+      window.innerHeight - tableRef.value.$el.offsetTop - 85 - 40 - 56;
+  };
 });
 </script>
 
