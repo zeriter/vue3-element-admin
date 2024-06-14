@@ -31,6 +31,7 @@
           <el-select
             filterable
             multiple
+            clearable
             class="!w-[200px]"
             placeholder="请选择文书类型"
             v-model="searchFormData.docTypes"
@@ -130,12 +131,12 @@
         <el-form-item label="处理时间范围">
           <el-date-picker
             v-model="updateTimeRange"
-            type="datetimerange"
+            type="daterange"
             range-separator="~"
             class="!w-[240px]"
             start-placeholder="开始时间"
             end-placeholder="截止时间"
-            value-format="YYYY-MM-DD hh:mm:ss"
+            value-format="YYYY-MM-DD"
           />
         </el-form-item>
         <el-form-item>
@@ -462,7 +463,7 @@ watch(dateTimeRange, (newVal) => {
 watch(updateTimeRange, (newVal) => {
   if (newVal) {
     searchFormData.updateStartTime = newVal[0];
-    searchFormData.updateEndTime = newVal[1];
+    searchFormData.updateEndTime = newVal[1] + " 23:59:59";
   } else {
     searchFormData.updateStartTime = undefined;
     searchFormData.updateEndTime = undefined;

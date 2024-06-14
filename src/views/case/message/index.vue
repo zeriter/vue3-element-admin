@@ -117,7 +117,7 @@
           <el-date-picker
             class="!w-[300px]"
             v-model="updateTimeRange"
-            type="datetimerange"
+            type="daterange"
             range-separator="~"
             start-placeholder="开始时间"
             end-placeholder="截止时间"
@@ -571,7 +571,7 @@ watch(dateTimeRange, (newVal) => {
 watch(updateTimeRange, (newVal) => {
   if (newVal) {
     searchFormData.updateStartTime = newVal[0];
-    searchFormData.updateEndTime = newVal[1];
+    searchFormData.updateEndTime = newVal[1] + " 23:59:59";
   } else {
     searchFormData.updateStartTime = undefined;
     searchFormData.updateEndTime = undefined;
