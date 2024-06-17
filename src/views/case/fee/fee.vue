@@ -317,6 +317,7 @@ onMounted(() => {
         v-loading="loading"
         :data="pageData"
         :height="tableHeight"
+        :row-style="{ height: '40px' }"
         sticky
         @selection-change="handleSelectionChange"
       >
