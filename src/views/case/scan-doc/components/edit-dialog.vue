@@ -149,7 +149,7 @@
                   v-model="model.isFeePayed"
                   @click.prevent="clearValue"
                 >
-                  <el-radio-button label="无需缴费" value="无需缴费" />
+                  <el-radio-button label="忽略" value="忽略" />
                   <el-radio-button label="待缴费" value="待缴费" />
                   <el-radio-button label="已缴费" value="已缴费" />
                 </el-radio-group>
@@ -160,12 +160,30 @@
                   active-text="是"
                   active-value="待缴费"
                   inactive-text="否"
-                  inactive-value="未缴费"
+                  inactive-value="忽略"
                 />
               </el-form-item>
             </el-col>
-
             <el-col :span="hasperm_confirm ? 10 : 12">
+              <el-form-item label="缴费原因" prop="feeType">
+                <el-select
+                  v-model="model.feeType"
+                  filterable
+                  fit-input-width
+                  placeholder="请选择缴费类型"
+                >
+                  <el-option
+                    v-for="item in FEE_TYPE"
+                    :key="item"
+                    :label="item"
+                    :value="item"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
               <el-form-item label="缴费金额" prop="feeAmount">
                 <el-input
                   v-model="model.feeAmount"
@@ -174,8 +192,6 @@
                 />
               </el-form-item>
             </el-col>
-          </el-row>
-          <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="开庭时间" prop="courtTime">
                 <el-date-picker
@@ -241,7 +257,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, reactive, onMounted } from "vue";
+import { reactive, ref, watch } from "vue";
 import type { FormInstance } from "element-plus";
 import { IFileInfo } from "@/api/case/scan-doc/types";
 import { updateRecord } from "@/api/case/scan-doc";
@@ -354,7 +370,7 @@ watch(
       model.value = reactive<IFileInfo>({ ...newVal });
 
       if (!model.value.isFeePayed) {
-        model.value.isFeePayed = "未缴费";
+        model.value.isFeePayed = "忽略";
       }
       if (!model.value.caseId) {
         model.value.caseId = model.value.ocrPredictedCaseId;

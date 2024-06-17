@@ -52,3 +52,10 @@ export function deleteFeePayments(ids: string) {
     method: "delete",
   });
 }
+
+export function listFeeLabel() {
+  return request({
+    url: root_path + "listFeeLabel",
+    method: "get",
+  });
+}

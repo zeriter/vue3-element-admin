@@ -45,3 +45,16 @@ export function isExternal(path: string) {
 export function isOpenNewTab(path: string) {
   return true;
 }
+
+//批量赋值
+export function keyToValue(obj: any, valueObj: any) {
+  for (const i of Object.keys(obj)) {
+    obj[i] = valueObj[i];
+  }
+}
+
+export function valueToKey(obj: any, keyObj: any) {
+  for (const i of Object.keys(obj)) {
+    obj[i] = keyObj[i];
+  }
+}

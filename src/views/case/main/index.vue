@@ -1379,7 +1379,7 @@ onMounted(() => {
               clearable
               @change="handleQuery"
               placeholder="全部"
-              class="!w-[80px]"
+              class="!w-[150px]"
             >
               <el-option key="是" label="是" value="是" />
               <el-option key="否" label="否" value="否" />
@@ -1778,9 +1778,18 @@ onMounted(() => {
       <template #header>
         <div
           class="page-button-div"
-          v-if="viewPanel.some((item) => ['分案'].includes(item))"
+          :style="{
+            padding: viewPanel.some((item) =>
+              ['分案', '退案', '立案'].includes(item)
+            )
+              ? '10px'
+              : 0,
+          }"
         >
-          <div style="margin-right: 12px">
+          <div
+            v-show="viewPanel.some((item) => ['分案'].includes(item))"
+            style=" display: inline-block;margin-right: 12px"
+          >
             <el-button
               type="primary"
               :disabled="items.length === 0"
@@ -1798,17 +1807,16 @@ onMounted(() => {
               改状态
             </el-button>
           </div>
-          <div v-show="viewPanel.some((item) => ['退案'].includes(item))">
-            <el-button
-              type="danger"
-              :disabled="items.length === 0"
-              @click="openSendbackCaseDialog({}, true)"
-              style="margin-right: 12px"
-            >
-              <i-ep-switch />
-              批量退案
-            </el-button>
-          </div>
+          <el-button
+            type="danger"
+            v-show="viewPanel.some((item) => ['退案'].includes(item))"
+            :disabled="items.length === 0"
+            @click="openSendbackCaseDialog({}, true)"
+            style="margin-right: 12px"
+          >
+            <i-ep-switch />
+            批量退案
+          </el-button>
           <div v-show="viewPanel.some((item) => ['立案'].includes(item))">
             <el-button
               type="warning"
@@ -1828,16 +1836,13 @@ onMounted(() => {
             </el-button>
           </div>
           <el-text
-            style="margin-left: 10px; white-space: nowrap"
             v-if="items.length > 0"
+            style="margin-left: 10px; white-space: nowrap"
           >
             已选中
             <span style="color: #409eff">{{ items.length }}</span> 案
           </el-text>
-          <div
-            v-if="items.length > 0"
-            style="display: inline; padding: 5px; overflow: auto"
-          >
+          <div v-if="items.length > 0" style="display: inline; overflow: auto">
             <el-input
               type="warning"
               v-model="oppositeSelectionStr"
@@ -1850,6 +1855,7 @@ onMounted(() => {
               v-for="(tag, index) in oppositeSelections"
               :key="index"
               @close="removeOppositeSelection(index)"
+              style="margin-right: 5px"
             >
               {{ tag.name }} ({{ tag.count }})
             </el-tag>
@@ -2780,10 +2786,7 @@ onMounted(() => {
 <style scoped>
 .page-button-div {
   display: flex;
-
-  /* align-items: center; */
   justify-content: flex-start;
-  padding: 10px;
 }
 
 .tag {

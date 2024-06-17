@@ -192,7 +192,7 @@
           >
             <el-option key="`已缴费`" label="已缴费" value="已缴费" />
             <el-option key="`待缴费`" label="待缴费" value="待缴费" />
-            <el-option key="`未缴费`" label="未缴费" value="未缴费" />
+            <el-option key="`忽略`" label="忽略" value="忽略" />
           </el-select>
         </el-form-item>
         <el-form-item>

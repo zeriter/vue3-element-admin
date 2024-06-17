@@ -179,7 +179,7 @@
               v-model="model.isFeePayed"
               v-if="hasPermission(['case:message:pay-fee'])"
             >
-              <el-radio-button label="未缴费" value="未缴费" />
+              <el-radio-button label="忽略" value="忽略" />
               <el-radio-button label="待缴费" value="待缴费" />
               <el-radio-button label="已缴费" value="已缴费" />
             </el-radio-group>
@@ -190,7 +190,7 @@
               active-text="是"
               active-value="待缴费"
               inactive-text="否"
-              inactive-value="未缴费"
+              inactive-value="忽略"
             />
           </el-form-item>
         </el-col>
@@ -366,7 +366,7 @@ import {
   updateRecord,
   addAttachment,
   deleteAttachment,
-  batchIgoreRecords,
+  // batchIgoreRecords,
 } from "@/api/case/message";
 import { getCaseInfo } from "@/api/case/main/index";
 
@@ -404,6 +404,7 @@ const FEE_TYPE = ["受理费", "保全费", "公告费", "其他"];
 const FILE_TYPE = [
   "受理通知",
   "缴费通知",
+  "缴费凭证",
   "传票",
   "民事判决书/裁定书/调解书",
   "执行受理通知",
@@ -507,7 +508,7 @@ watch(
       }
 
       if (!model.value.isFeePayed) {
-        model.value.isFeePayed = "未缴费";
+        model.value.isFeePayed = "忽略";
       }
 
       if (model.value.caseId) {

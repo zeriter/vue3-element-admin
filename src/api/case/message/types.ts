@@ -9,6 +9,9 @@ export interface IMessageSearch extends PageQuery {
   hasCaseId?: string;
   opsFeeType?: string;
   isFeePayed?: string;
+  updateUserName?: string;
+  infoSource?: string;
+  feeLabel?: string;
   phoneName?: string;
   state?: string;
   processType?: string;

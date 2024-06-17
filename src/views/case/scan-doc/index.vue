@@ -124,11 +124,12 @@
             class="!w-[120px]"
             @change="handleQuery"
           >
+            <el-option key="`待缴费`" label="待缴费" value="待缴费" />
+            <el-option key="`忽略`" label="忽略" value="忽略" />
             <el-option key="`已缴费`" label="已缴费" value="已缴费" />
-            <el-option key="`未缴费`" label="未缴费" value="未缴费" />
           </el-select>
         </el-form-item>
-        <el-form-item label="处理时间范围">
+        <el-form-item label="处理时间">
           <el-date-picker
             v-model="updateTimeRange"
             type="daterange"
@@ -338,13 +339,22 @@
               处理
             </el-button>
             <el-button
-              type="primary"
+              type="danger"
               link
               size="small"
               @click="handleDelete(scope.row)"
             >
               <i-ep-delete />
               重置
+            </el-button>
+            <el-button
+              type="warning"
+              link
+              size="small"
+              @click="handleBatchDoing(0)"
+            >
+              <i-ep-remove />
+              忽略
             </el-button>
           </template>
         </el-table-column>

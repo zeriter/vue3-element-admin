@@ -1,7 +1,14 @@
 export interface FeePaymentPageQuery extends PageQuery {
   keywords?: string;
+  feeStatus?: string;
+  createUserName?: string;
+  updateUserName?: string;
+  infoSource?: string;
+  feeLabel?: string;
   feePaymentDateStart?: string;
   feePaymentDateEnd?: string;
+  cutOffDateTimeStart?: string;
+  cutOffDateTimeEnd?: string;
 }
 
 export interface FeePaymentVO {
@@ -19,17 +26,34 @@ export interface FeePaymentVO {
   batchName?: string;
   createUserId?: number;
   createUserName?: number;
+  attachments?: attachments | [];
 }
 
 export interface FeePaymentForm {
   id?: number;
   caseId?: number;
+  feeStatus?: string;
+  feeLabel?: string;
+  infoSource?: string;
   feePaymentDate?: string;
   feeType?: string;
   feeAmount?: number;
   remarks?: string;
+  cutOffDateTime?: string;
   lawyerName?: string;
   batchName?: string;
   defendantName?: string;
   hasCaseDetail?: boolean;
+  attachments?: attachments | any;
+  value?: any;
+}
+
+export interface attachments {
+  id?: number;
+  caseId?: number;
+  feeId?: number;
+  name?: string;
+  type?: string;
+  ossKey?: string;
+  url?: string;
 }
