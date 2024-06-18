@@ -26,7 +26,7 @@
               placeholder="请选择缴费类型"
             >
               <el-option
-                v-for="item in FEE_TYPE"
+                v-for="item in pageSelectOptions.feeTypeOption"
                 :key="item"
                 :label="item"
                 :value="item"
@@ -53,15 +53,14 @@
             <el-switch
               v-else
               v-model="model.feeStatus"
-              inline-prompt
               active-text="是"
               active-value="待缴费"
               inactive-text="否"
               inactive-value="忽略"
+              inline-prompt
             />
           </el-form-item>
         </el-col>
-
         <el-col :span="12">
           <el-form-item label="特殊缴费标签" prop="feeLabel">
             <el-select
@@ -70,11 +69,9 @@
               clearable
               allow-create
               default-first-option
-              placeholder="全部"
-              class="!w-[150px]"
             >
               <el-option
-                v-for="item in feeLabelOptions"
+                v-for="item in pageSelectOptions.feeLabelOption"
                 :key="item.name"
                 :label="`${item.name ? item.name : '未设置'}（${
                   item.count
@@ -94,7 +91,6 @@
         <el-col :span="12">
           <el-form-item label="缴费截至日">
             <el-date-picker
-              class="!w-[240px]"
               v-model="model.cutOffDateTime"
               type="datetime"
               range-separator="~"
@@ -106,7 +102,12 @@
         </el-col>
       </el-row>
       <el-form-item label="备注" prop="remarks">
-        <el-input v-model="model.remarks" placeholder="输入备注（短信）" />
+        <el-input
+          type="textarea"
+          v-model="model.remarks"
+          rows="2"
+          placeholder="输入备注（短信）"
+        />
       </el-form-item>
       <el-row :gutter="20">
         <el-col :span="12">
@@ -162,22 +163,7 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item label="来源渠道" prop="infoSource">
-        <el-select
-          v-model="model.infoSource"
-          filterable
-          clearable
-          class="!w-[150px]"
-        >
-          <el-option
-            v-for="item in infoSourceOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="上传附件">
+      <el-form-item label="上传附件" v-if="model.infoSource">
         <div class="flex-column">
           <el-select
             filterable
@@ -209,7 +195,11 @@
             :on-remove="(file) => fileUpLoad.onFileRemove(file)"
             :on-error="fileUpLoad.onFileUploadError"
           >
-            <el-button type="primary" :disabled="!fileUpLoad.fileType">
+            <el-button
+              type="primary"
+              :disabled="!fileUpLoad.fileType || model.isEdit === false"
+            >
+              <!--              || !model.isEdit-->
               选择文件并上传
             </el-button>
             <template #file="{ file }">
@@ -220,7 +210,8 @@
                   type="primary"
                   target="_blank"
                   :href="file.url"
-                  >{{ file.name }}
+                >
+                  <span style="margin-left: 5px">{{ file.name }}</span>
                 </el-link>
                 <i-ep-close
                   style="margin-left: 15px; cursor: pointer"
@@ -248,20 +239,18 @@ import type { FormInstance } from "element-plus";
 import { UploadFile } from "element-plus";
 import { debounce } from "lodash-es";
 import { getCaseInfo } from "@/api/case/main";
-import { addFeePayment, updateFeePayment, listFeeLabel } from "@/api/fee";
+import { addFeePayment, updateFeePayment } from "@/api/fee";
 import { FeePaymentForm } from "@/api/fee/types";
-import { Loading, Document } from "@element-plus/icons-vue";
-import {
-  uploadPath,
-  addAttachment,
-  deleteAttachment,
-} from "@/api/case/message";
+import { Document, Loading } from "@element-plus/icons-vue";
+import { deleteAttachment, uploadPath } from "@/api/case/message";
 import { hasPermission } from "@/common";
+import { keyToValue } from "@/utils";
 
 interface FeeDialogProp {
   visible: boolean;
   title: string;
   record: FeePaymentForm | null;
+  selectOptions: any;
   disableCaseInput?: boolean;
   handleSuccess?: (record: FeePaymentForm | null) => void;
   handleClose?: () => void;
@@ -274,24 +263,24 @@ enum LoadingStatus {
 }
 
 const hasperm_confirm = hasPermission(["case:scan_doc:confirm"]);
-const FEE_TYPE = ["受理费", "保全费", "公告费", "其他"];
-const infoSourceOptions = [
-  { label: "案件", value: "案件" },
-  { label: "短信", value: "短信" },
-  { label: "文书", value: "文书" },
-];
-let feeLabelOptions: any[] = [];
-listFeeLabel().then((res) => {
-  feeLabelOptions = res.data.map((item: any) => ({
-    name: item.name,
-    count: item.count,
-  }));
-});
 
 const props = defineProps<FeeDialogProp>();
 const formRef = ref<FormInstance>();
 // 案件ID信息查询状态
 const caseLoadingStatus = ref<LoadingStatus>(LoadingStatus.DEFAULT);
+
+const pageSelectOptions = reactive<any>({
+  feeTypeOption: ["受理费", "保全费", "公告费", "其他"],
+  feeLabelOption: [],
+});
+
+watch(
+  () => props.selectOptions,
+  (newVal: any) => {
+    keyToValue(pageSelectOptions, newVal);
+  },
+  { deep: true }
+);
 
 // 文件上传
 const fileUpLoad = reactive({
@@ -306,16 +295,6 @@ const fileUpLoad = reactive({
       ElMessage.error("文件大小不能超过10MB");
       return false;
     }
-    /*if (this.fileType && this.fileType.trim() !== "") {
-
-    } else {
-      ElMessage.error("上传文书之前请选择文书类型。");
-      return false;
-    }
-    if (rawFile.size / 1024 / 1024 > 10) {
-      ElMessage.error("文件大小不能超过10MB");
-      return false;
-    }*/
     return true;
   },
   onFileUploadSuccess: function (
@@ -336,7 +315,9 @@ const fileUpLoad = reactive({
           attachment.url = response.data.url;
           attachment.raw = undefined;
           attachment.response = undefined;
-          addAttachment(attachment).then(({ data }) => {
+          this.fileType = "";
+          ElMessage.success("文书上传成功: " + attachment.name);
+          /*addAttachment(attachment).then(({ data }) => {
             // model.attachments.push({
             //   uid: data.uid,
             //   name: data.name,
@@ -346,37 +327,29 @@ const fileUpLoad = reactive({
             // })
             this.fileType = "";
             ElMessage.success("文书上传成功: " + data.name);
-          });
+          });*/
         }
       }
     }
   },
   onFileRemove: function (file: any) {
-    console.log(file);
-    deleteAttachment(file.uid).then(({ data }) => {
-      if (model.value && model.value.attachments) {
-        model.value.attachments = model.value.attachments.filter(
-          (item: any) => item.id !== file.id
-        );
-        ElMessage.success("文书删除成功。");
+    /*deleteAttachment(file.uid).then(({data}) => {
+      if (data) {
+
+      } else {
+        ElMessage.warning("文书删除失败。");
       }
-    });
+    });*/
+    model.attachments = model.attachments.filter(
+      (item: any) => item.uid !== file.uid
+    );
+    ElMessage.success("文书删除成功。");
   },
-  onFileUploadError: () => {
+  onFileUploadError: function () {
     console.log("error");
     ElMessage.error("上传失败，请重试");
   },
 });
-
-const cacheIsFeePayed = ref(null);
-function clearValue(event: any) {
-  if (event.target.innerText == cacheIsFeePayed.value) {
-    model.value.feeStatus = undefined;
-  } else {
-    model.value.feeStatus = event.target.innerText;
-  }
-  cacheIsFeePayed.value = event.target.innerText;
-}
 
 // 跟父组件的props.visible进行双向绑定
 const emit = defineEmits(["update:visible"]);
@@ -398,10 +371,10 @@ const initModel = {
   defendantName: "",
   lawyerName: "",
   batchName: "",
-  infoSource: "",
   attachments: [],
+  isEdit: "",
 };
-
+const cachefeeStatus = ref<any>({});
 // 监听props的变化
 const model = reactive<FeePaymentForm>({ ...props.record });
 if (!model.feePaymentDate) {
@@ -413,18 +386,21 @@ watch(
     if (newVal) {
       Object.assign(model, newVal);
       model.feePaymentDate = newVal.feePaymentDate ?? formatDate();
-      console.log(model);
-      // model.id = newVal.id;
-      // model.feeAmount = newVal.feeAmount;
-      // model.feeType = newVal.feeType;
-      // model.remarks = newVal.remarks;
-      // model.caseId = newVal.caseId;
-      // model.defendantName = newVal.defendantName;
-      // model.lawyerName = newVal.lawyerName;
-      // model.batchName = newVal.batchName;
+      cachefeeStatus.value = newVal.feeStatus;
+      model.attachments = model.feeAttachments || [];
     }
   }
 );
+
+function clearValue(event: any) {
+  if (event.target.innerText == cachefeeStatus.value) {
+    model.feeStatus = null;
+    cachefeeStatus.value = null;
+  } else {
+    model.feeStatus = event.target.innerText;
+    cachefeeStatus.value = event.target.innerText;
+  }
+}
 
 // 校验规则
 const rules = reactive({
@@ -498,16 +474,7 @@ function handleDialogClose() {
   // 重置form
   formRef.value?.resetFields();
   Object.assign(model, initModel);
-  // model.feePaymentDate = initModel.feePaymentDate;
-  // model.feeAmount = initModel.feeAmount;
-  // model.feeType = initModel.feeType;
-  // model.remarks = initModel.remarks;
-  // model.attachments = initModel.attachments;
-
-  // model.caseId = initModel.caseId;
-  // model.defendantName = initModel.defendantName;
-  // model.lawyerName = initModel.lawyerName;
-  // model.batchName = initModel.batchName;
+  fileUpLoad.fileType = "";
   // 关闭弹窗
   visibleState.value = false;
   // 通知父组件

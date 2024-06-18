@@ -1,25 +1,24 @@
-<script setup lang="ts">
-import { reactive, ref, nextTick } from "vue";
-
-defineOptions({
-  name: "Repayment",
-  inheritAttrs: false,
-});
-
+<script lang="ts" setup>
+import { nextTick, reactive, ref } from "vue";
 import {
-  listFeePayments,
   deleteFeePayments,
   listFeeLabel,
+  listFeePayments,
 } from "@/api/fee/index";
 import {
+  FeePaymentForm,
   FeePaymentPageQuery,
   FeePaymentVO,
-  FeePaymentForm,
 } from "@/api/fee/types";
 import FeeDialog from "./components/fee-dialog.vue";
 import { OptionVO } from "@/api/case/misc/types";
 import { createUserNameDistribution } from "@/api/case/message";
 import { Document } from "@element-plus/icons-vue";
+
+defineOptions({
+  name: "Repayment",
+  inheritAttrs: false,
+});
 
 const queryFormRef = ref(ElForm); // 查询表单
 const pageData = ref<FeePaymentVO[]>();
@@ -40,13 +39,29 @@ const infoSourceOptions = [
   { label: "短信", value: "短信" },
   { label: "文书", value: "文书" },
 ];
-let feeLabelOptions: any[] = [];
-listFeeLabel().then((res) => {
-  feeLabelOptions = res.data.map((item: any) => ({
-    name: item.name,
-    count: item.count,
-  }));
+
+const querySelect = reactive({
+  feeLabelOption: [],
+  infoSourceOption: [
+    { label: "案件", value: "案件" },
+    { label: "短信", value: "短信" },
+    { label: "文书", value: "文书" },
+  ],
+  getFeeLabelOption: function () {
+    listFeeLabel().then((res) => {
+      this.feeLabelOption = res.data.map((item: any) => ({
+        name: item.name,
+        count: item.count,
+      }));
+    });
+  },
+  getAll: function () {
+    this.getFeeLabelOption();
+  },
 });
+
+// querySelect.getFeeLabelOption();
+querySelect.getAll();
 
 watch(dateTimeRange, (newVal) => {
   if (newVal) {
@@ -171,12 +186,12 @@ onMounted(() => {
 <template>
   <div class="app-container">
     <div class="search-container">
-      <el-form ref="queryFormRef" :model="queryParams" :inline="true">
+      <el-form ref="queryFormRef" :inline="true" :model="queryParams">
         <el-form-item label="关键字" prop="keywords">
           <el-input
             v-model="queryParams.keywords"
-            placeholder="被告/律师/案件ID/委案批次/案源方"
             clearable
+            placeholder="被告/律师/案件ID/委案批次/案源方"
             style="width: 250px"
             @keyup.enter="handleQuery"
           />
@@ -184,10 +199,10 @@ onMounted(() => {
         <el-form-item label="缴费状态" prop="feeStatus">
           <el-select
             v-model="queryParams.feeStatus"
+            class="!w-[120px]"
             clearable
             fit-input-width
             placeholder="全部"
-            class="!w-[120px]"
           >
             <el-option key="`忽略`" label="忽略" value="忽略" />
             <el-option key="`待缴费`" label="待缴费" value="待缴费" />
@@ -197,10 +212,10 @@ onMounted(() => {
         <el-form-item label="创建人" prop="createUserName">
           <el-select
             v-model="queryParams.createUserName"
-            filterable
-            clearable
-            placeholder="全部"
             class="!w-[150px]"
+            clearable
+            filterable
+            placeholder="全部"
           >
             <el-option
               v-for="item in createUserNameOptions"
@@ -213,10 +228,10 @@ onMounted(() => {
         <el-form-item label="处理人" prop="updateUserName">
           <el-select
             v-model="queryParams.updateUserName"
-            filterable
-            clearable
-            placeholder="全部"
             class="!w-[150px]"
+            clearable
+            filterable
+            placeholder="全部"
           >
             <el-option
               v-for="item in createUserNameOptions"
@@ -229,13 +244,13 @@ onMounted(() => {
         <el-form-item label="来源渠道" prop="infoSource">
           <el-select
             v-model="queryParams.infoSource"
-            filterable
-            clearable
-            placeholder="全部"
             class="!w-[150px]"
+            clearable
+            filterable
+            placeholder="全部"
           >
             <el-option
-              v-for="item in infoSourceOptions"
+              v-for="item in querySelect.infoSourceOption"
               :key="item.value"
               :label="item.label"
               :value="item.value"
@@ -245,15 +260,15 @@ onMounted(() => {
         <el-form-item label="特殊缴费标签" prop="feeLabel">
           <el-select
             v-model="queryParams.feeLabel"
-            filterable
-            clearable
             allow-create
-            default-first-option
-            placeholder="全部"
             class="!w-[150px]"
+            clearable
+            default-first-option
+            filterable
+            placeholder="全部"
           >
             <el-option
-              v-for="item in feeLabelOptions"
+              v-for="item in querySelect.feeLabelOption"
               :key="item.name"
               :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
               :value="item.name ? item.name : '未设置'"
@@ -262,23 +277,23 @@ onMounted(() => {
         </el-form-item>
         <el-form-item label="缴费时间">
           <el-date-picker
-            class="!w-[240px]"
             v-model="dateTimeRange"
-            type="daterange"
+            class="!w-[240px]"
+            end-placeholder="截止时间"
             range-separator="~"
             start-placeholder="开始时间"
-            end-placeholder="截止时间"
+            type="daterange"
             value-format="YYYY-MM-DD"
           />
         </el-form-item>
         <el-form-item label="缴费截至日">
           <el-date-picker
-            class="!w-[240px]"
             v-model="cutDateTimeRange"
-            type="daterange"
+            class="!w-[240px]"
+            end-placeholder="截止时间"
             range-separator="~"
             start-placeholder="开始时间"
-            end-placeholder="截止时间"
+            type="daterange"
             value-format="YYYY-MM-DD"
           />
         </el-form-item>
@@ -294,7 +309,7 @@ onMounted(() => {
         </el-form-item>
       </el-form>
     </div>
-    <el-card shadow="never" class="table-container">
+    <el-card class="table-container" shadow="never">
       <template #header>
         <div class="flex justify-between">
           <el-button type="success" @click="openFeeDialog()">
@@ -302,8 +317,8 @@ onMounted(() => {
             新增
           </el-button>
           <el-button
-            type="danger"
             :disabled="removeIds.length === 0"
+            type="danger"
             @click="handleDelete()"
           >
             <i-ep-delete />
@@ -321,108 +336,108 @@ onMounted(() => {
         sticky
         @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" width="50" align="center" />
+        <el-table-column align="center" type="selection" width="50" />
         <el-table-column
           key="id"
-          label="被告"
           align="center"
+          label="被告"
           prop="defendantName"
           width="80"
         />
         <el-table-column
+          align="center"
           label="缴费日期"
-          width="100"
-          align="center"
           prop="feePaymentDate"
-        />
-        <el-table-column
-          label="缴费类型"
           width="100"
-          align="center"
-          prop="feeType"
         />
         <el-table-column
+          align="center"
+          label="缴费类型"
+          prop="feeType"
+          width="100"
+        />
+        <el-table-column
+          align="center"
           label="缴费状态"
           min-width="120"
-          align="center"
           prop="feeStatus"
         />
         <el-table-column
+          align="center"
           label="特殊缴费标签"
           min-width="120"
-          align="center"
           prop="feeLabel"
         />
         <el-table-column
+          align="center"
           label="缴费金额"
-          width="80"
-          align="center"
           prop="feeAmount"
+          width="80"
         />
         <el-table-column
+          align="center"
           label="案件ID"
-          align="center"
-          prop="caseId"
           min-width="120"
+          prop="caseId"
         />
         <el-table-column
-          label="律师助理"
           align="center"
+          label="律师助理"
           prop="lawyerName"
           width="100"
         />
         <el-table-column
+          align="center"
           label="委案批次"
           min-width="200"
-          align="center"
           prop="batchName"
         />
         <el-table-column
+          align="center"
           label="来源渠道"
           min-width="150"
-          align="center"
           prop="infoSource"
         />
         <el-table-column
+          align="center"
           label="文书内容"
           min-width="200"
-          align="center"
           prop="content"
         >
           <template #default="scope">
             <el-tooltip
-              effect="dark"
               :content="scope.row.content"
+              effect="dark"
               placement="left"
-              trigger="click"
               popper-class="custom_tooltip"
+              trigger="click"
             >
               <div class="text-ellipsis">{{ scope.row.content }}</div>
             </el-tooltip>
           </template>
         </el-table-column>
         <el-table-column
-          label="案件附件"
           align="center"
-          prop="feeAttachments"
+          label="案件附件"
           min-width="200"
+          prop="feeAttachments"
         >
           <template #default="scope">
             <div
-              style="max-height: 150px; overflow: scroll"
-              align="left"
               v-if="scope.row.feeAttachments?.length"
+              align="left"
+              style="max-height: 150px; overflow: scroll"
             >
               <div
                 v-for="material in scope.row.feeAttachments"
                 :key="material.id"
               >
                 <el-link
-                  style="white-space: nowrap"
-                  :icon="Document"
-                  type="primary"
-                  target="_blank"
                   :href="material.url"
+                  :icon="Document"
+                  style="white-space: nowrap"
+                  target="_blank"
+                  type="primary"
                   >{{ material.name }}
                 </el-link>
               </div>
@@ -431,49 +446,49 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column
+          align="center"
           label="创建时间"
-          align="center"
+          min-width="180"
           prop="createTime"
-          min-width="180"
         />
         <el-table-column
+          align="center"
           label="缴费截至日"
-          align="center"
+          min-width="180"
           prop="cutOffDateTime"
-          min-width="180"
         />
         <el-table-column
-          label="创建人"
           align="center"
-          prop="createUserName"
+          label="创建人"
           min-width="180"
+          prop="createUserName"
         />
         <el-table-column
+          align="center"
           label="备注"
           min-width="150"
-          align="center"
           prop="remarks"
         />
         <el-table-column
-          label="操作"
           align="center"
           fixed="right"
+          label="操作"
           min-width="150"
         >
           <template #default="scope">
             <el-button
-              type="primary"
               link
               size="small"
+              type="primary"
               @click="openFeeDialog(scope.row)"
             >
               <i-ep-edit />
               处理
             </el-button>
             <el-button
-              type="primary"
               link
               size="small"
+              type="primary"
               @click="handleDelete(scope.row.id)"
             >
               <i-ep-delete />
@@ -485,9 +500,9 @@ onMounted(() => {
 
       <pagination
         v-if="total > 0"
-        v-model:total="total"
-        v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
+        v-model:page="queryParams.pageNum"
+        v-model:total="total"
         @pagination="handleQuery"
       />
     </el-card>
@@ -495,15 +510,16 @@ onMounted(() => {
     <!-- 缴费记录弹窗 -->
     <fee-dialog
       v-model:visible="feeDialog.visible"
-      :title="feeDialog.title"
-      :record="feeDialog.record"
-      :handleSuccess="handleFeeDialogSuccess"
       :handleClose="handleFeeDialogClose"
+      :handleSuccess="handleFeeDialogSuccess"
+      :record="feeDialog.record"
+      :selectOptions="querySelect"
+      :title="feeDialog.title"
     />
   </div>
 </template>
 
-<style>
+<style scoped>
 .el-form-item__info {
   position: absolute;
   top: 100%;
@@ -513,5 +529,14 @@ onMounted(() => {
   font-size: 12px;
   line-height: 1;
   color: var(--el-text-color-placeholder);
+}
+
+.text-ellipsis {
+  max-width: 200px; /* 根据需要调整宽度 */
+  max-height: 65px;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  cursor: pointer; /* 设置鼠标指针为手型 */
 }
 </style>

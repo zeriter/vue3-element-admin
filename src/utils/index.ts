@@ -49,7 +49,7 @@ export function isOpenNewTab(path: string) {
 //批量赋值
 export function keyToValue(obj: any, valueObj: any) {
   for (const i of Object.keys(obj)) {
-    obj[i] = valueObj[i];
+    if (valueObj[i]) obj[i] = valueObj[i];
   }
 }
 

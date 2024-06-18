@@ -9,3 +9,12 @@ const appStore = useAppStore();
     <router-view />
   </el-config-provider>
 </template>
+
+<style>
+.custom_tooltip {
+  max-width: 500px;
+  max-height: 800px; /* 设置 Tooltip 的最大高度 */
+  overflow: auto; /* 启用垂直滚动 */
+  word-wrap: break-word; /* 允许单词换行 */
+}
+</style>

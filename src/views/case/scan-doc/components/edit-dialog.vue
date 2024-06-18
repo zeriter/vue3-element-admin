@@ -2,7 +2,6 @@
   <el-dialog
     v-model="visibleState"
     :title="title"
-    width="1200px"
     style="
       position: absolute;
       top: 50%;
@@ -10,11 +9,12 @@
       margin: 0 auto;
       transform: translate(-50%, -50%);
     "
+    width="1200px"
     @close="handleDialogClose"
   >
     <div class="dialog-container">
       <div class="preview">
-        <iframe width="100%" height="100%" :src="model.url"></iframe>
+        <iframe :src="model.url" height="100%" width="100%"></iframe>
       </div>
       <div class="form">
         <el-form ref="formRef" :model="model" :rules="rules">
@@ -36,17 +36,17 @@
               <el-tag
                 v-for="(tag, index) in model.entities"
                 :key="index"
-                @click="copyToClipboard(tag)"
                 style="margin-top: 10px; margin-right: 10px; cursor: pointer"
+                @click="copyToClipboard(tag)"
                 >{{ tag }}
               </el-tag>
             </div>
           </el-row>
           <el-divider content-position="left">表单输入</el-divider>
           <div style="margin-bottom: 5px">
-            <el-text v-if="model.caseLawyer" type="primary" size="small"
-              >办案律师：{{ model.caseLawyer }}
-            </el-text>
+            <el-text v-if="model.caseLawyer" size="small" type="primary"
+              >办案律师：{{ model.caseLawyer }}</el-text
+            >
           </div>
           <el-row :gutter="20">
             <el-col :span="12">
@@ -59,20 +59,20 @@
                 >
                   <template #prefix>
                     <div
-                      class="el-form-item__info"
                       v-show="
                         model.caseId &&
                         caseLoadingStatus === LoadingStatus.END &&
                         !model.hasCaseDetail
                       "
+                      class="el-form-item__info"
                     >
                       未查询到对应案件ID的信息，请手动输入后续表单信息
                     </div>
                   </template>
                   <template #suffix>
                     <el-icon
-                      :size="16"
                       v-if="caseLoadingStatus === LoadingStatus.START"
+                      :size="16"
                     >
                       <Loading />
                     </el-icon>
@@ -115,10 +115,10 @@
               <el-form-item label="承办人身份" prop="executorIdentity">
                 <el-select
                   v-model="model.executorIdentity"
+                  class="!w-[200px]"
                   filterable
                   fit-input-width
                   placeholder="请选择身份类型"
-                  class="!w-[200px]"
                 >
                   <el-option
                     v-for="item in IDENTITY_TYPE"
@@ -139,7 +139,7 @@
             </el-col>
           </el-row>
           <el-row :gutter="20">
-            <el-col :span="hasperm_confirm ? 14 : 12">
+            <el-col :span="hasperm_confirm ? 13 : 12">
               <el-form-item
                 :label="hasperm_confirm ? '缴费状态' : '需要缴费？'"
                 prop="isFeePayed"
@@ -156,34 +156,15 @@
                 <el-switch
                   v-else
                   v-model="model.isFeePayed"
-                  inline-prompt
                   active-text="是"
                   active-value="待缴费"
                   inactive-text="否"
                   inactive-value="忽略"
+                  inline-prompt
                 />
               </el-form-item>
             </el-col>
-            <el-col :span="hasperm_confirm ? 10 : 12">
-              <el-form-item label="缴费原因" prop="feeType">
-                <el-select
-                  v-model="model.feeType"
-                  filterable
-                  fit-input-width
-                  placeholder="请选择缴费类型"
-                >
-                  <el-option
-                    v-for="item in FEE_TYPE"
-                    :key="item"
-                    :label="item"
-                    :value="item"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="12">
+            <el-col :span="hasperm_confirm ? 11 : 12">
               <el-form-item label="缴费金额" prop="feeAmount">
                 <el-input
                   v-model="model.feeAmount"
@@ -192,27 +173,27 @@
                 />
               </el-form-item>
             </el-col>
+          </el-row>
+          <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="开庭时间" prop="courtTime">
                 <el-date-picker
                   v-model="model.courtTime"
-                  type="datetime"
-                  placeholder="请选择开庭时间"
                   format="YYYY-MM-DD HH:mm"
+                  placeholder="请选择开庭时间"
+                  type="datetime"
                   value-format="YYYY-MM-DD HH:mm"
                 />
               </el-form-item>
             </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="24">
+            <el-col :span="12">
               <el-form-item label="文书类型" prop="docTypes">
                 <el-select
+                  v-model="model.docTypes"
                   filterable
                   fit-input-width
                   multiple
                   placeholder="请选择文书类型"
-                  v-model="model.docTypes"
                   style="margin-bottom: 5px"
                 >
                   <el-option
@@ -229,9 +210,9 @@
             <el-col :span="24">
               <el-form-item label="备注" prop="remark">
                 <el-input
-                  type="textarea"
                   v-model="model.remark"
                   placeholder="请输入备注"
+                  type="textarea"
                 />
               </el-form-item>
             </el-col>
@@ -243,9 +224,9 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button
+          :disabled="submiting"
           type="primary"
           @click="handleSubmit(false)"
-          :disabled="submiting"
           >确 定
         </el-button>
         <el-button @click="handleSubmit(true)">待 定</el-button>
@@ -256,14 +237,14 @@
   </el-dialog>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import { reactive, ref, watch } from "vue";
 import type { FormInstance } from "element-plus";
 import { IFileInfo } from "@/api/case/scan-doc/types";
 import { updateRecord } from "@/api/case/scan-doc";
-import { getCaseInfo } from "@/api/case/main/index";
+import { getCaseInfo } from "@/api/case/main";
 import { debounce } from "lodash-es";
-import { Loading, Document, CirclePlus, Delete } from "@element-plus/icons-vue";
+import { Loading } from "@element-plus/icons-vue";
 import { hasPermission } from "@/common";
 
 interface EditDialogProp {
@@ -283,7 +264,6 @@ enum LoadingStatus {
 const props = defineProps<EditDialogProp>();
 const formRef = ref<FormInstance>();
 const hasperm_confirm = hasPermission(["case:scan_doc:confirm"]);
-const cacheIsFeePayed = ref(null);
 
 // 承办人身份类型
 const IDENTITY_TYPE = ["调解员", "审判法官", "执行法官", "其他"];
@@ -325,15 +305,6 @@ const rules = reactive({
   ],
 });
 
-function clearValue(event: any) {
-  if (event.target.innerText == cacheIsFeePayed.value) {
-    model.value.isFeePayed = undefined;
-  } else {
-    model.value.isFeePayed = event.target.innerText;
-  }
-  cacheIsFeePayed.value = event.target.innerText;
-}
-
 function validateFeeAmount(rule: any, feeAmount: string, callback: any) {
   if (model.value.isFeePayed == "已缴费" && !feeAmount) {
     return false;
@@ -358,6 +329,7 @@ let visibleState = computed({
 
 // 案件ID信息查询状态
 const caseLoadingStatus = ref<LoadingStatus>(LoadingStatus.DEFAULT);
+const cacheIsFeePayed = ref(null);
 
 // 监听props的变化
 let model = ref<IFileInfo>({
@@ -379,11 +351,23 @@ watch(
           handleCaseInput(model.value.caseId);
         }
       }
+      cacheIsFeePayed.value = model.value.isFeePayed;
 
       submiting.value = false;
     }
   }
 );
+
+function clearValue(event: any) {
+  console.log(cacheIsFeePayed.value);
+  if (event.target.innerText == cacheIsFeePayed.value) {
+    model.value.isFeePayed = null;
+    cacheIsFeePayed.value = null;
+  } else {
+    model.value.isFeePayed = event.target.innerText;
+    cacheIsFeePayed.value = event.target.innerText;
+  }
+}
 
 // 案件ID输入，debounce 500ms后执行查询
 const handleCaseInput = debounce((value: string | number) => {

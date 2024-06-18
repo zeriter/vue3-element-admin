@@ -56,7 +56,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
           // target: "http://weilin.faxinai.cn",
           // 开发接口地址
           //target: "http://localhost:8989",
-          target: "http://192.168.48.55:8989",
+          target: "http://192.168.50.59:8989",
           rewrite: (path) =>
             path.replace(new RegExp("^" + env.VITE_APP_BASE_API), ""),
         },

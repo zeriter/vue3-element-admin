@@ -45,7 +45,9 @@ export interface FeePaymentForm {
   defendantName?: string;
   hasCaseDetail?: boolean;
   attachments?: attachments | any;
+  feeAttachments?: any;
   value?: any;
+  isEdit?: boolean | undefined;
 }
 
 export interface attachments {

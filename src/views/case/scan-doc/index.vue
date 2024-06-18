@@ -99,22 +99,6 @@
             @change="handleQuery()"
           />
         </el-form-item>
-        <!--        <el-form-item label="缴费原因" prop="opsFeeType">
-                  <el-select
-                    v-model="searchFormData.feeType"
-                    clearable
-                    fit-input-width
-                    placeholder="全部"
-                    class="!w-[120px]"
-                    @change="handleQuery"
-                  >
-                    <el-option key="`未设置`" label="未设置" value="未设置" />
-                    <el-option key="`受理费`" label="受理费" value="受理费" />
-                    <el-option key="`保全费`" label="保全费" value="保全费" />
-                    <el-option key="`公告费`" label="公告费" value="公告费" />
-                    <el-option key="`其他`" label="其他" value="其他" />
-                  </el-select>
-                </el-form-item>-->
         <el-form-item label="是否缴费" prop="isFeePayed">
           <el-select
             v-model="searchFormData.isFeePayed"
@@ -382,18 +366,18 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch, onMounted, nextTick } from "vue";
-import { IFileSearch, IFileInfo } from "@/api/case/scan-doc/types";
-import { batchConfirmRecords, getList } from "@/api/case/scan-doc";
+import { nextTick, onMounted, reactive, ref, watch } from "vue";
+import { IFileInfo, IFileSearch } from "@/api/case/scan-doc/types";
+import {
+  batchConfirmRecords,
+  createUserNameDistribution,
+  getList,
+  lastEditUserNameDistribution,
+  resetRecord,
+} from "@/api/case/scan-doc";
 import EditDialog from "./components/edit-dialog.vue";
 import { Document } from "@element-plus/icons-vue";
 import { OptionVO } from "@/api/case/misc/types";
-import {
-  resetRecord,
-  updateRecord,
-  createUserNameDistribution,
-  lastEditUserNameDistribution,
-} from "@/api/case/scan-doc";
 // import {tableHeight} from '@/hooks/tableHeight.vue'
 // 搜索数据
 const searchFormRef = ref(ElForm);
@@ -644,12 +628,5 @@ onMounted(() => {
   font-size: 12px;
   text-overflow: ellipsis;
   cursor: pointer; /* 设置鼠标指针为手型 */
-}
-
-.custom_tooltip {
-  max-width: 500px;
-  max-height: 800px; /* 设置 Tooltip 的最大高度 */
-  overflow: auto; /* 启用垂直滚动 */
-  word-wrap: break-word; /* 允许单词换行 */
 }
 </style>
