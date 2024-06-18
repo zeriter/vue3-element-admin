@@ -26,13 +26,10 @@ export function phoneNameDistribution(
   });
 }
 
-export function createUserNameDistribution(
-  queryParams: IMessageSearch
-): AxiosPromise<OptionVO[]> {
+export function createUserNameDistribution(): AxiosPromise<OptionVO[]> {
   return request({
     url: root_path + "createUserNameDistribution",
     method: "get",
-    params: queryParams,
   });
 }
 

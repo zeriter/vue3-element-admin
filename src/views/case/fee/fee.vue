@@ -162,7 +162,7 @@ function handleDelete(id?: number) {
 }
 
 function updateStatistics() {
-  createUserNameDistribution({ pageNum: 1, pageSize: 10 }).then(({ data }) => {
+  createUserNameDistribution().then(({ data }) => {
     createUserNameOptions.value = data;
   });
 }
@@ -332,7 +332,6 @@ onMounted(() => {
         v-loading="loading"
         :data="pageData"
         :height="tableHeight"
-        :row-style="{ height: '40px' }"
         sticky
         @selection-change="handleSelectionChange"
       >
