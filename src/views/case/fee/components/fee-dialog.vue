@@ -251,7 +251,7 @@ interface FeeDialogProp {
   visible: boolean;
   title: string;
   record: FeePaymentForm | null;
-  selectOptions: any;
+  selectOptions?: any;
   disableCaseInput?: boolean;
   handleSuccess?: (record: FeePaymentForm | null) => void;
   handleClose?: () => void;

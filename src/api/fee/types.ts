@@ -32,7 +32,7 @@ export interface FeePaymentVO {
 export interface FeePaymentForm {
   id?: number;
   caseId?: number;
-  feeStatus?: string;
+  feeStatus?: any;
   feeLabel?: string;
   infoSource?: string;
   feePaymentDate?: string;

@@ -10,7 +10,7 @@ export interface IFileSearch extends PageQuery {
   hasCaseNumber?: string;
   hasCaseId?: string;
   feeType?: string;
-  isFeePayed?: string | undefined;
+  isFeePayed?: any;
   docTypes?: any;
   state?: string;
   createUserName?: string | undefined;
@@ -53,7 +53,7 @@ export interface IFileForm {
   executorIdentity?: string;
   executorPhone?: string;
   feeType?: string;
-  isFeePayed?: string;
+  isFeePayed?: any;
   feeAmount?: number;
   courtTime?: string;
   remark?: string;

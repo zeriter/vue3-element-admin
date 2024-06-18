@@ -99,7 +99,7 @@
             @change="handleQuery()"
           />
         </el-form-item>
-        <el-form-item label="是否缴费" prop="isFeePayed">
+        <el-form-item label="缴费状态" prop="isFeePayed">
           <el-select
             v-model="searchFormData.isFeePayed"
             clearable
@@ -108,8 +108,8 @@
             class="!w-[120px]"
             @change="handleQuery"
           >
-            <el-option key="`待缴费`" label="待缴费" value="待缴费" />
             <el-option key="`忽略`" label="忽略" value="忽略" />
+            <el-option key="`待缴费`" label="待缴费" value="待缴费" />
             <el-option key="`已缴费`" label="已缴费" value="已缴费" />
           </el-select>
         </el-form-item>
@@ -275,12 +275,18 @@
           label="处理状态"
           align="center"
           prop="state"
-          width="150"
+          width="80"
         >
           <template #default="scope">
             <span>{{ scope.row.state || "未处理" }}</span>
           </template>
         </el-table-column>
+        <el-table-column
+          label="缴费状态"
+          align="center"
+          prop="isFeePayed"
+          width="80"
+        />
         <el-table-column
           label="文书类型"
           align="center"
