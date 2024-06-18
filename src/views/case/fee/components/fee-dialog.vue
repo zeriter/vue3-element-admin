@@ -214,6 +214,7 @@
                   <span style="margin-left: 5px">{{ file.name }}</span>
                 </el-link>
                 <i-ep-close
+                  v-if="model.isEdit"
                   style="margin-left: 15px; cursor: pointer"
                   @click="fileUpLoad.onFileRemove(file)"
                 />
