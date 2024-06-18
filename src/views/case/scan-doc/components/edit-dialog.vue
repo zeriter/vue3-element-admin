@@ -329,7 +329,7 @@ let visibleState = computed({
 
 // 案件ID信息查询状态
 const caseLoadingStatus = ref<LoadingStatus>(LoadingStatus.DEFAULT);
-const cacheIsFeePayed = ref(null);
+const cacheIsFeePayed = ref<any>(null);
 
 // 监听props的变化
 let model = ref<IFileInfo>({
@@ -340,10 +340,6 @@ watch(
   (newVal: IFileInfo | null) => {
     if (newVal) {
       model.value = reactive<IFileInfo>({ ...newVal });
-
-      if (!model.value.isFeePayed) {
-        model.value.isFeePayed = "忽略";
-      }
       if (!model.value.caseId) {
         model.value.caseId = model.value.ocrPredictedCaseId;
         model.value.caseNumber = model.value.ocrCaseNumber;

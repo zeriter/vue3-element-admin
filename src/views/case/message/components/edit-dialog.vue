@@ -130,7 +130,7 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-row :gutter="20" style="margin-bottom: 20px">
+      <el-row :gutter="20">
         <el-col :span="6">
           <el-form-item label="案号" prop="opsCaseNumber">
             <el-input
@@ -507,9 +507,9 @@ watch(
         });
       }
 
-      if (!model.value.isFeePayed) {
+      /*if (!model.value.isFeePayed) {
         model.value.isFeePayed = "忽略";
-      }
+      }*/
 
       if (model.value.caseId) {
         updateFeepayment(model.value.caseId);

@@ -232,9 +232,10 @@
         </div>
       </template>
       <el-table
+        ref="tableRef"
         v-loading="loading"
         :data="pageData"
-        max-height="800"
+        :height="tableHeight"
         @selection-change="handleSelectionChange"
         fixed
       >
@@ -399,12 +400,18 @@
           label="处理状态"
           align="center"
           prop="state"
-          width="150"
+          width="80"
         >
           <template #default="scope">
             <span>{{ scope.row.state || "未处理" }}</span>
           </template>
         </el-table-column>
+        <el-table-column
+          label="缴费状态"
+          align="center"
+          prop="isFeePayed"
+          width="80"
+        />
         <el-table-column
           label="处理人"
           align="center"
@@ -762,7 +769,16 @@ function highlightKeywords(text: string, keyword: string) {
   );
 }
 
+const tableHeight = ref(550);
+const tableRef = ref<any>({});
 onMounted(() => {
   handleQuery();
+  tableHeight.value =
+    window.innerHeight - tableRef.value.$el.offsetTop - 85 - 40 - 56;
+  // 监听浏览器高度变化
+  window.onresize = () => {
+    tableHeight.value =
+      window.innerHeight - tableRef.value.$el.offsetTop - 85 - 40 - 56;
+  };
 });
 </script>

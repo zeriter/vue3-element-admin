@@ -40,7 +40,7 @@ const infoSourceOptions = [
   { label: "文书", value: "文书" },
 ];
 
-const querySelect = reactive({
+const querySelect = reactive<any>({
   feeLabelOption: [],
   infoSourceOption: [
     { label: "案件", value: "案件" },
