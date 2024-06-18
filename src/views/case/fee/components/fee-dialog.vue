@@ -11,9 +11,9 @@
           <el-form-item label="缴费日期" prop="feePaymentDate">
             <el-date-picker
               v-model="model.feePaymentDate"
-              type="date"
-              placeholder="选择日期"
               :default-value="new Date()"
+              placeholder="选择日期"
+              type="date"
               value-format="YYYY-MM-DD"
             />
           </el-form-item>
@@ -65,10 +65,10 @@
           <el-form-item label="特殊缴费标签" prop="feeLabel">
             <el-select
               v-model="model.feeLabel"
-              filterable
-              clearable
               allow-create
+              clearable
               default-first-option
+              filterable
             >
               <el-option
                 v-for="item in pageSelectOptions.feeLabelOption"
@@ -92,10 +92,10 @@
           <el-form-item label="缴费截至日">
             <el-date-picker
               v-model="model.cutOffDateTime"
-              type="datetime"
+              end-placeholder="截止时间"
               range-separator="~"
               start-placeholder="开始时间"
-              end-placeholder="截止时间"
+              type="datetime"
               value-format="YYYY-MM-DD hh:mm:ss"
             />
           </el-form-item>
@@ -103,10 +103,10 @@
       </el-row>
       <el-form-item label="备注" prop="remarks">
         <el-input
-          type="textarea"
           v-model="model.remarks"
+          placeholder="输入备注"
           rows="2"
-          placeholder="输入备注（短信）"
+          type="textarea"
         />
       </el-form-item>
       <el-row :gutter="20">
@@ -120,20 +120,20 @@
             >
               <template #prefix>
                 <div
-                  class="el-form-item__info"
                   v-show="
                     model.caseId &&
                     caseLoadingStatus === LoadingStatus.END &&
                     !model.hasCaseDetail
                   "
+                  class="el-form-item__info"
                 >
                   未查询到对应案件ID的信息，请重新输入；或者手动录入被告，律师助理，委案批次等信息
                 </div>
               </template>
               <template #suffix>
                 <el-icon
-                  :size="16"
                   v-if="caseLoadingStatus === LoadingStatus.START"
+                  :size="16"
                 >
                   <Loading />
                 </el-icon>
@@ -163,14 +163,14 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item label="上传附件" v-if="model.infoSource">
+      <el-form-item v-if="model.infoSource" label="上传附件">
         <div class="flex-column">
           <el-select
+            v-model="fileUpLoad.fileType"
+            class="!w-[200px]"
             filterable
             fit-input-width
             placeholder="请选择文书类型"
-            class="!w-[200px]"
-            v-model="fileUpLoad.fileType"
             style="margin-bottom: 5px"
           >
             <el-option
@@ -183,37 +183,37 @@
           <el-upload
             ref="uploadFileRef"
             v-model:file-list="model.attachments"
-            :limit="20"
-            multiple
-            accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx"
             :action="uploadPath"
             :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
+            :limit="20"
+            :on-error="fileUpLoad.onFileUploadError"
+            :on-remove="(file) => fileUpLoad.onFileRemove(file)"
             :on-success="
               (response, uploadFile, fileList) =>
                 fileUpLoad.onFileUploadSuccess(response, uploadFile, fileList)
             "
-            :on-remove="(file) => fileUpLoad.onFileRemove(file)"
-            :on-error="fileUpLoad.onFileUploadError"
+            accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx"
+            multiple
           >
             <el-button
-              type="primary"
               :disabled="!fileUpLoad.fileType || model.isEdit === false"
+              type="primary"
             >
-              <!--              || !model.isEdit-->
               选择文件并上传
             </el-button>
             <template #file="{ file }">
               <div style="display: flex; align-items: center">
                 <el-link
-                  style="white-space: nowrap"
-                  :icon="Document"
-                  type="primary"
-                  target="_blank"
                   :href="file.url"
+                  :icon="Document"
+                  style="white-space: nowrap"
+                  target="_blank"
+                  type="primary"
                 >
                   <span style="margin-left: 5px">{{ file.name }}</span>
                 </el-link>
                 <i-ep-close
+                  v-if="model.isEdit || !model.id"
                   style="margin-left: 15px; cursor: pointer"
                   @click="fileUpLoad.onFileRemove(file)"
                 />
@@ -233,7 +233,7 @@
   </el-dialog>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import { reactive, ref, watch } from "vue";
 import type { FormInstance } from "element-plus";
 import { UploadFile } from "element-plus";
@@ -361,6 +361,7 @@ let visibleState = computed({
 });
 
 const initModel = {
+  id: "",
   feePaymentDate: formatDate(),
   feeAmount: 0,
   feeType: "",
