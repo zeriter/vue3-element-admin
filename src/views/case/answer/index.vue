@@ -1,14 +1,13 @@
 <script lang="ts" setup>
 import { nextTick, reactive, ref } from "vue";
-import { AnswerForm, AnswerPageQuery, AnswerVO } from "@/api/answer/types";
+import { AnswerForm, AnswerPageQuery, AnswerVO } from "@/api/case/answer/types";
 import { createUserNameDistribution } from "@/api/case/message";
 import {
   doDelete,
   getDetail,
   getLabelOption,
   getList,
-  getPushUserIdOption,
-} from "@/api/answer";
+} from "@/api/case/answer";
 import editDialog from "./components/edit-dialog.vue";
 import { listAllCaseLawyers } from "@/api/case/misc";
 // import mySelectForm from "@/components/SelectForm.vue"
@@ -97,10 +96,7 @@ const selectOptions = reactive<any>({
       this.UserNameOption = data;
     });
   },
-  getPushUserIdOption: function () {
-    // getPushUserIdOption().then(({data}) => {
-    //   this.pushUserIdOption = data
-    // });
+  getPushUserIdOptionFun: function () {
     listAllCaseLawyers().then(({ data }) => {
       this.pushUserIdOption = data;
     });
@@ -108,7 +104,7 @@ const selectOptions = reactive<any>({
   getAll: function () {
     this.getLabelOptionFun();
     this.getUserNameOptionsFun();
-    this.getPushUserIdOption();
+    this.getPushUserIdOptionFun();
   },
 });
 

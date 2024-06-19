@@ -169,8 +169,8 @@ import { addFeePayment, updateFeePayment } from "@/api/fee";
 import { FeePaymentForm } from "@/api/fee/types";
 import { Document, Loading } from "@element-plus/icons-vue";
 import { keyToValue } from "@/utils";
-import { AnswerForm } from "@/api/answer/types";
-import { doCreate, doEdit } from "@/api/answer";
+import { AnswerForm } from "@/api/case/answer/types";
+import { doCreate, doEdit } from "@/api/case/answer";
 
 interface FeeDialogProp {
   visible: boolean;
