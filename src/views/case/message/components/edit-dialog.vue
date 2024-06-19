@@ -437,7 +437,7 @@ const rules = reactive({
   ],
 });
 
-const feePaymentVOs = ref<FeePaymentVO[]>();
+const feePaymentVOs = ref<FeePaymentVO>();
 
 function updateFeepayment(caseId: number | string) {
   listCaseFeePayments(caseId).then(({ data }) => {
@@ -506,10 +506,6 @@ watch(
           attachment.name = attachment.type;
         });
       }
-
-      /*if (!model.value.isFeePayed) {
-        model.value.isFeePayed = "忽略";
-      }*/
 
       if (model.value.caseId) {
         updateFeepayment(model.value.caseId);
@@ -586,7 +582,7 @@ function handleDialogClose() {
   visibleState.value = false;
   feePaymentVOs.value = undefined;
   // 通知父组件
-  props.handleClose && props.handleClose();
+  // props.handleClose && props.handleClose();
 }
 
 function handleSubmit(state: string) {

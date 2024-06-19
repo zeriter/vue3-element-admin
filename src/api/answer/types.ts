@@ -54,6 +54,7 @@ export interface AnswerForm {
   spvName?: string;
   type?: string;
   hasCaseDetail?: boolean;
-  ifPushCaseManage?: boolean;
+  ifPushCaseManage?: boolean | number;
   recordUrl?: "";
+  ifPush?: number;
 }

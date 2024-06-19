@@ -152,7 +152,8 @@
     <!-- 弹窗底部操作按钮 -->
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" @click="handleSubmit">确 定</el-button>
+        <el-button type="info" @click="handleSubmit(1)">推 送</el-button>
+        <el-button type="primary" @click="handleSubmit(0)">确 定</el-button>
         <el-button @click="handleDialogClose">取 消</el-button>
       </div>
     </template>
@@ -235,10 +236,11 @@ const initModel = {
   answerUserId: 0,
   answerUserName: "",
   label: "",
-  pushUserIds: "",
+  pushUserIds: [],
   type: "",
   hasCaseDetail: false,
   recordUrl: "",
+  ifPushCaseManage: 0,
 };
 // 监听props的变化
 const model = reactive<AnswerForm>({ ...props.record });
@@ -333,7 +335,7 @@ function handleDialogClose() {
   props.handleClose && props.handleClose();
 }
 
-function handleSubmit() {
+function handleSubmit(push: number) {
   formRef.value?.validate((valid: any) => {
     if (valid && model) {
       let submitAction;
@@ -343,9 +345,10 @@ function handleSubmit() {
         submitAction = doCreate;
         model.type = "人工生成";
       }
+      if (!model.pushUserIds.length) model.ifPushCaseManage = 1;
+      model.ifPush = push ? 1 : 0;
       submitAction(model as any as AnswerForm).then(() => {
         ElMessage.success("操作成功");
-
         // 关闭弹窗
         handleDialogClose();
         // 通知父组件

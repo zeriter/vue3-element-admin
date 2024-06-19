@@ -49,15 +49,6 @@ export function getDetail(ticketId: number | undefined) {
   });
 }
 
-// 推送工单到企微
-export function postWx(data: { id: number }) {
-  return request({
-    url: root_path + "push",
-    method: "post",
-    data: data,
-  });
-}
-
 // 筛选项
 //自定义标签
 export function getLabelOption() {

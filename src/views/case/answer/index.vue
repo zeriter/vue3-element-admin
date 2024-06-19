@@ -34,23 +34,12 @@ const state = reactive<any>({
   dataField: [
     { prop: "callTime", label: "来电时间", width: 160 },
     { prop: "callPhone", label: "来电号码", width: 110 },
-    {
-      prop: "callType",
-      label: "来电类型",
-      /*formatter: (row) => {
-        return selectOptions.callTypeOption.find(item => (item.value === row.callType)).label
-      }*/
-    },
+    { prop: "callType", label: "来电类型" },
     { prop: "type", label: "录入类型" },
     { prop: "callName", label: "来电人姓名" },
-    { prop: "callDemands", label: "来电诉求" },
-    // {prop: 'caseId', label: '案件ID'},
-    // {prop: 'defendantName', label: '被告'},
-    // {prop: 'plaintiff', label: '原告'},
-    // {prop: 'opsCourtName', label: '法院'},
+    { prop: "callDemands", label: "来电诉求", slot: "callDemands" },
     { prop: "lawyerName", label: "律师" },
     { prop: "answerUserName", label: "接听人" },
-    // {prop: 'pushUserIds', label: '推送对象'},
     { prop: "label", label: "自定义标签" },
     { prop: "duration", label: "接听时长" },
   ],
@@ -343,7 +332,20 @@ onMounted(() => {
           :key="i.prop"
           align="center"
           v-bind="i"
-        />
+        >
+          <template v-if="!!i.slot" #default="{ row }">
+            <el-tooltip
+              v-if="i.slot == 'callDemands'"
+              :content="row.callDemands"
+              effect="dark"
+              placement="left"
+              popper-class="custom_tooltip"
+              trigger="click"
+            >
+              <div class="text-ellipsis">{{ row.callDemands }}</div>
+            </el-tooltip>
+          </template>
+        </el-table-column>
         <el-table-column align="center" fixed="right" label="操作" width="150">
           <template #default="scope">
             <el-button

@@ -1,12 +1,12 @@
 <template>
   <div class="app-container">
     <div class="search-container">
-      <el-form ref="searchFormRef" :model="searchFormData" :inline="true">
+      <el-form ref="searchFormRef" :inline="true" :model="searchFormData">
         <el-form-item label="关键字" prop="keywords">
           <el-input
             v-model="searchFormData.keywords"
-            placeholder="短信内容"
             clearable
+            placeholder="短信内容"
             style="width: 250px"
             @keyup.enter="handleQuery"
           />
@@ -15,16 +15,16 @@
           <span>从</span>
           <el-input
             v-model="searchFormData.idStart"
-            placeholder="id"
             clearable
+            placeholder="id"
             style="width: 80px; margin-right: 5px; margin-left: 5px"
             @keyup.enter="handleQuery"
           />
           <span>到</span>
           <el-input
             v-model="searchFormData.idEnd"
-            placeholder="id"
             clearable
+            placeholder="id"
             style="width: 80px; margin-right: 5px; margin-left: 5px"
             @keyup.enter="handleQuery"
           />
@@ -53,11 +53,11 @@
         <el-form-item label="接收手机" prop="phoneName">
           <el-select
             v-model="searchFormData.phoneName"
-            filterable
+            class="!w-[200px]"
             clearable
+            filterable
             placeholder="全部"
             @change="handleQuery"
-            class="!w-[200px]"
           >
             <el-option
               v-for="item in phoneNameOptions"
@@ -70,11 +70,11 @@
         <el-form-item label="处理人" prop="createUserName">
           <el-select
             v-model="searchFormData.createUserName"
-            filterable
+            class="!w-[200px]"
             clearable
+            filterable
             placeholder="全部"
             @change="handleQuery"
-            class="!w-[200px]"
           >
             <el-option
               v-for="item in createUserNameOptions"
@@ -87,11 +87,11 @@
         <el-form-item label="审核人" prop="lastEditUserName">
           <el-select
             v-model="searchFormData.lastEditUserName"
-            filterable
+            class="!w-[200px]"
             clearable
+            filterable
             placeholder="全部"
             @change="handleQuery"
-            class="!w-[200px]"
           >
             <el-option
               v-for="item in lastEditUserNameOptions"
@@ -103,24 +103,24 @@
         </el-form-item>
         <el-form-item label="接收时间">
           <el-date-picker
-            class="!w-[240px]"
             v-model="dateTimeRange"
-            type="daterange"
+            class="!w-[240px]"
+            end-placeholder="截止时间"
             range-separator="~"
             start-placeholder="开始时间"
-            end-placeholder="截止时间"
+            type="daterange"
             value-format="YYYY-MM-DD"
             @change="handleQuery()"
           />
         </el-form-item>
         <el-form-item label="处理时间">
           <el-date-picker
-            class="!w-[300px]"
             v-model="updateTimeRange"
-            type="daterange"
+            class="!w-[300px]"
+            end-placeholder="截止时间"
             range-separator="~"
             start-placeholder="开始时间"
-            end-placeholder="截止时间"
+            type="daterange"
             value-format="YYYY-MM-DD"
             @change="handleQuery()"
           />
@@ -128,10 +128,10 @@
         <el-form-item label="包含链接" prop="hasUrl">
           <el-select
             v-model="searchFormData.hasUrl"
+            class="!w-[120px]"
             clearable
             fit-input-width
             placeholder="全部"
-            class="!w-[120px]"
             @change="handleQuery"
           >
             <el-option key="`是`" label="是" value="是" />
@@ -141,10 +141,10 @@
         <el-form-item label="包含案号" prop="hasCaseNumber">
           <el-select
             v-model="searchFormData.hasCaseNumber"
+            class="!w-[120px]"
             clearable
             fit-input-width
             placeholder="全部"
-            class="!w-[120px]"
             @change="handleQuery"
           >
             <el-option key="`是`" label="是" value="是" />
@@ -154,10 +154,10 @@
         <el-form-item label="已关联案件" prop="hasCaseId">
           <el-select
             v-model="searchFormData.hasCaseId"
+            class="!w-[120px]"
             clearable
             fit-input-width
             placeholder="全部"
-            class="!w-[120px]"
             @change="handleQuery"
           >
             <el-option key="`是`" label="是" value="是" />
@@ -168,10 +168,10 @@
         <el-form-item label="缴费原因" prop="opsFeeType">
           <el-select
             v-model="searchFormData.opsFeeType"
+            class="!w-[120px]"
             clearable
             fit-input-width
             placeholder="全部"
-            class="!w-[120px]"
             @change="handleQuery"
           >
             <el-option key="`未设置`" label="未设置" value="未设置" />
@@ -184,10 +184,10 @@
         <el-form-item label="缴费状态" prop="isFeePayed">
           <el-select
             v-model="searchFormData.isFeePayed"
+            class="!w-[120px]"
             clearable
             fit-input-width
             placeholder="全部"
-            class="!w-[120px]"
             @change="handleQuery"
           >
             <el-option key="`已缴费`" label="已缴费" value="已缴费" />
@@ -208,21 +208,21 @@
       </el-form>
     </div>
 
-    <el-card shadow="never" class="table-container">
+    <el-card class="table-container" shadow="never">
       <template #header>
         <div v-hasPerm="['case:message:handle']" class="flex justify-between">
           <div>
             <el-button
-              type="warning"
               :disabled="items.length === 0"
+              type="warning"
               @click="handleBatchIgnore()"
             >
               <i-ep-remove />
               忽略
             </el-button>
             <el-button
-              type="warning"
               :disabled="items.length === 0"
+              type="warning"
               @click="handleBatchConfirm()"
             >
               <i-ep-success-filled />
@@ -236,32 +236,32 @@
         v-loading="loading"
         :data="pageData"
         :height="tableHeight"
-        @selection-change="handleSelectionChange"
         fixed
+        @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" width="30" align="center" />
+        <el-table-column align="center" type="selection" width="30" />
         <el-table-column
           key="smsId"
-          label="ID"
           align="center"
-          prop="smsId"
-          min-width="100"
           fixed="left"
+          label="ID"
+          min-width="100"
+          prop="smsId"
         />
         <el-table-column
           key="processType"
-          label="认领状态"
           align="center"
-          prop="processType"
-          min-width="100"
           fixed="left"
+          label="认领状态"
+          min-width="100"
+          prop="processType"
         />
         <el-table-column
-          label="接收手机"
           align="center"
+          fixed="left"
+          label="接收手机"
           prop="phoneNumber"
           width="150"
-          fixed="left"
         >
           <template #default="scope">
             {{
@@ -269,11 +269,11 @@
             }}
             <br />
             <el-popover
+              :content="scope.row.phoneNumber"
+              :width="200"
               placement="top-start"
               title="完整手机号"
-              :width="200"
               trigger="hover"
-              :content="scope.row.phoneNumber"
             >
               <template #reference>
                 <el-text
@@ -296,22 +296,22 @@
           </template>
         </el-table-column>
         <el-table-column
-          label="接收时间"
           align="center"
-          prop="receiveTime"
+          label="接收时间"
           min-width="100"
+          prop="receiveTime"
         />
         <el-table-column
-          label="内容"
-          min-width="600"
-          max-height="200px"
           align="left"
+          label="内容"
+          max-height="200px"
+          min-width="600"
           prop="content"
         />
         <el-table-column
+          align="center"
           label="自动匹配结果"
           min-width="150"
-          align="center"
           prop="predictedCaseId"
         >
           <template #default="scope">
@@ -339,9 +339,9 @@
           </template>
         </el-table-column>
         <el-table-column
+          align="center"
           label="已关联案件"
           min-width="150"
-          align="center"
           prop="caseId"
         >
           <template #default="scope">
@@ -366,24 +366,24 @@
           </template>
         </el-table-column>
         <el-table-column
-          label="文书"
           align="center"
-          prop="attachments"
+          label="文书"
           min-width="100"
+          prop="attachments"
         >
           <template #default="scope">
-            <div style="max-height: 200px" align="left">
+            <div align="left" style="max-height: 200px">
               <div
-                style="display: block"
                 v-for="attachment in scope.row.attachments"
                 :key="attachment.id"
+                style="display: block"
               >
                 <el-link
-                  style="white-space: nowrap"
-                  :icon="Document"
-                  type="primary"
-                  target="_blank"
                   :href="attachment.url"
+                  :icon="Document"
+                  style="white-space: nowrap"
+                  target="_blank"
+                  type="primary"
                   >{{ attachment.type }}
                 </el-link>
               </div>
@@ -391,14 +391,14 @@
           </template>
         </el-table-column>
         <el-table-column
-          label="发送号码"
           align="center"
-          prop="sendPhoneNumber"
+          label="发送号码"
           min-width="100"
+          prop="sendPhoneNumber"
         />
         <el-table-column
-          label="处理状态"
           align="center"
+          label="处理状态"
           prop="state"
           width="80"
         >
@@ -407,57 +407,57 @@
           </template>
         </el-table-column>
         <el-table-column
-          label="缴费状态"
           align="center"
+          label="缴费状态"
           prop="isFeePayed"
           width="80"
         />
         <el-table-column
+          align="center"
           label="处理人"
-          align="center"
+          min-width="100"
           prop="createUserName"
-          min-width="100"
         />
         <el-table-column
+          align="center"
           label="审核人"
-          align="center"
+          min-width="100"
           prop="lastEditUserName"
-          min-width="100"
         />
         <el-table-column
+          align="center"
           label="处理时间"
-          align="center"
-          prop="updateTime"
           min-width="100"
+          prop="updateTime"
         />
         <el-table-column
-          label="备注"
           align="center"
-          prop="opsRemark"
+          label="备注"
           min-width="100"
+          prop="opsRemark"
         />
         <el-table-column
           v-hasPerm="['case:message:handle']"
-          label="操作"
           align="center"
           fixed="right"
+          label="操作"
           width="150"
         >
           <template #default="scope">
             <div>
               <el-button
-                type="primary"
                 link
                 size="small"
+                type="primary"
                 @click="openDialog(scope.row)"
               >
                 <i-ep-edit />
                 处理
               </el-button>
               <el-button
-                type="primary"
                 link
                 size="small"
+                type="primary"
                 @click="handleIgnore(scope.row)"
               >
                 <i-ep-remove />
@@ -466,18 +466,18 @@
             </div>
             <div>
               <el-button
-                type="primary"
                 link
                 size="small"
+                type="primary"
                 @click="handlePending(scope.row)"
               >
                 <i-ep-promotion />
                 待定
               </el-button>
               <el-button
-                type="primary"
                 link
                 size="small"
+                type="primary"
                 @click="handleDelete(scope.row)"
               >
                 <i-ep-delete />
@@ -490,10 +490,10 @@
 
       <pagination
         v-if="total > 0"
+        v-model:limit="searchFormData.pageSize"
+        v-model:page="searchFormData.pageNum"
         v-model:total="total"
         :page-sizes="[10, 20, 50, 100]"
-        v-model:page="searchFormData.pageNum"
-        v-model:limit="searchFormData.pageSize"
         @pagination="handleQuery"
       />
     </el-card>
@@ -501,15 +501,15 @@
     <!-- 弹窗 -->
     <edit-dialog
       v-model:visible="dialog.visible"
-      :title="dialog.title"
-      :record="dialog.record"
-      :handleSuccess="handleDialogSuccess"
       :handleClose="handleDialogClose"
+      :handleSuccess="handleDialogSuccess"
+      :record="dialog.record"
+      :title="dialog.title"
     />
   </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import { reactive, ref, watch, onMounted } from "vue";
 import { IMessageSearch, IMessageInfo } from "@/api/case/message/types";
 import { getList } from "@/api/case/message";
@@ -743,7 +743,7 @@ function openDialog(row?: IMessageInfo) {
   if (row) {
     dialog.visible = true;
     dialog.title = "短信录入";
-    dialog.record = row;
+    dialog.record = Object.assign({}, row);
   }
 }
 
