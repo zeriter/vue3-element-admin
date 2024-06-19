@@ -1788,7 +1788,7 @@ onMounted(() => {
         >
           <div
             v-show="viewPanel.some((item) => ['分案'].includes(item))"
-            style=" display: inline-block;margin-right: 12px"
+            style="display: inline-block; margin-right: 12px"
           >
             <el-button
               type="primary"
@@ -2339,9 +2339,10 @@ onMounted(() => {
                       type="primary"
                       @click="openFeeDialog(scope.row, fee)"
                     >
-                      {{
-                        `[${fee.feeType}]-[${fee.feePaymentDate}]-[${fee.feeAmount}元]`
-                      }}
+                      {{ `[${fee.feeType}]-[${fee.feePaymentDate}]` }}
+                      <span v-if="fee.feeStatus == '已缴费'">{{
+                        `-[${fee.feeAmount}元]`
+                      }}</span>
                     </el-text>
                     <el-button
                       type="danger"

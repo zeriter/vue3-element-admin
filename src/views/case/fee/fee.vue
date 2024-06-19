@@ -122,6 +122,7 @@ function handleQuery() {
 function resetQuery() {
   queryFormRef.value.resetFields();
   dateTimeRange.value = "";
+  cutDateTimeRange.value = "";
   queryParams.pageNum = 1;
   nextTick(() => {
     handleQuery();

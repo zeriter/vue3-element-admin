@@ -98,9 +98,6 @@ const selectOptions = reactive<any>({
     });
   },
   getPushUserIdOption: function () {
-    // getPushUserIdOption().then(({data}) => {
-    //   this.pushUserIdOption = data
-    // });
     listAllCaseLawyers().then(({ data }) => {
       this.pushUserIdOption = data;
     });
@@ -149,7 +146,6 @@ function openFeeDialog(row?: AnswerVO) {
     feeDialog.title = "修改接听登记";
     getDetail(row.id).then(({ data }) => {
       feeDialog.record = Object.assign({}, feeDialog.record, row, data);
-      // feeDialog.record = Object.assign({}, feeDialog.record, row);
     });
   } else {
     feeDialog.title = "录入接听登记";
@@ -197,6 +193,16 @@ onMounted(() => {
       window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 56;
   };
   state.handleQuery();
+  let openId =
+    getCurrentInstance()?.appContext.config.globalProperties.$route.query
+      .openId;
+  if (!!openId) {
+    getDetail(Number(openId)).then(({ data }) => {
+      feeDialog.record = Object.assign({}, feeDialog.record, data);
+      feeDialog.title = "修改接听登记";
+      feeDialog.visible = true;
+    });
+  }
 });
 </script>
 
