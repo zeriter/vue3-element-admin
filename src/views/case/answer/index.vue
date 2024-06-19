@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { nextTick, reactive, ref } from "vue";
 import { AnswerForm, AnswerPageQuery, AnswerVO } from "@/api/answer/types";
-import { createUserNameDistribution } from "@/api/case/message";
 import {
   doDelete,
+  getAnswerUserIdOption,
   getDetail,
   getLabelOption,
   getList,
@@ -92,8 +92,8 @@ const selectOptions = reactive<any>({
       }));
     });
   },
-  getUserNameOptionsFun: function () {
-    createUserNameDistribution(queryParams).then(({ data }) => {
+  getAnswerUserIdOptionFun: function () {
+    getAnswerUserIdOption(queryParams).then(({ data }) => {
       this.UserNameOption = data;
     });
   },
@@ -104,7 +104,7 @@ const selectOptions = reactive<any>({
   },
   getAll: function () {
     this.getLabelOptionFun();
-    this.getUserNameOptionsFun();
+    this.getAnswerUserIdOptionFun();
     this.getPushUserIdOption();
   },
 });
