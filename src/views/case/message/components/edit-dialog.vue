@@ -2,8 +2,9 @@
   <el-dialog
     v-model="visibleState"
     :title="title"
-    width="1000px"
+    width="1200px"
     @close="handleDialogClose"
+    :close-on-click-modal="false"
   >
     <template #header>
       <div class="flex-row">

@@ -59,3 +59,19 @@ export function listFeeLabel() {
     method: "get",
   });
 }
+
+export function getCreateUserNameOption(queryParams: FeePaymentPageQuery) {
+  return request({
+    url: root_path + "createUserNameDistribution",
+    method: "get",
+    params: queryParams,
+  });
+}
+
+export function getLastEditUserNameOption(queryParams: FeePaymentPageQuery) {
+  return request({
+    url: root_path + "lastEditUserNameDistribution",
+    method: "get",
+    params: queryParams,
+  });
+}

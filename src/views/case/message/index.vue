@@ -607,7 +607,7 @@ function handleQuery() {
 
   copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.createUserName = undefined;
-  createUserNameDistribution().then(({ data }) => {
+  createUserNameDistribution(copiedQueryParams).then(({ data }) => {
     createUserNameOptions.value = data;
   });
 

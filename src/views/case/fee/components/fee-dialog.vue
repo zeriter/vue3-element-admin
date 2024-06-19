@@ -210,7 +210,9 @@
                   target="_blank"
                   type="primary"
                 >
-                  <span style="margin-left: 5px">{{ file.name }}</span>
+                  <span style="margin-left: 5px"
+                    >{{ file.name }}（{{ file.type }}）</span
+                  >
                 </el-link>
                 <i-ep-close
                   v-if="model.isEdit || !model.id"

@@ -103,7 +103,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         dirs: ["src/components", "src/**/components"],
         // 配置文件位置 (false:关闭自动生成)
         dts: resolve(pathSrc, "typings", "components.d.ts"), // 指定自动导入组件TS类型声明文件路径
-        directoryAsNamespace: true,
+        // directoryAsNamespace: true,
       }),
 
       Icons({
