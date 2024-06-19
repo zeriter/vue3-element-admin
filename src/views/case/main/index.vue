@@ -1788,7 +1788,7 @@ onMounted(() => {
         >
           <div
             v-show="viewPanel.some((item) => ['分案'].includes(item))"
-            style=" display: inline-block;margin-right: 12px"
+            style="display: inline-block; margin-right: 12px"
           >
             <el-button
               type="primary"
