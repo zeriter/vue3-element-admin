@@ -91,7 +91,12 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="原告" prop="plaintiffId">
-            <el-select v-model="model.plaintiffId" clearable filterable>
+            <el-select
+              v-model="model.plaintiffId"
+              clearable
+              filterable
+              @change="(value)=>{model.plaintiffName = pageSelectOptions.plaintiffNameOption.find((item:any)=>item.id === value).name}"
+            >
               <el-option
                 v-for="item in pageSelectOptions.plaintiffNameOption"
                 :key="item.id"
@@ -102,8 +107,13 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="批次" prop="batchIds">
-            <el-select v-model="model.batchIds" clearable filterable>
+          <el-form-item label="批次" prop="batchId">
+            <el-select
+              v-model="model.batchId"
+              clearable
+              filterable
+              @change="(value)=>{model.batchName = pageSelectOptions.batchNameOption.find((item:any)=>item.id === value).name}"
+            >
               <el-option
                 v-for="item in pageSelectOptions.batchNameOption"
                 :key="item.id"
@@ -117,7 +127,12 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="绑定立案人" prop="lawyerId">
-            <el-select v-model="model.lawyerId" clearable filterable>
+            <el-select
+              v-model="model.lawyerId"
+              clearable
+              filterable
+              @change="(value)=>{model.lawyerName = pageSelectOptions.lawyerNameOption.find((item:any)=>item.id === value).name}"
+            >
               <el-option
                 v-for="item in pageSelectOptions.lawyerNameOption"
                 :key="item.id"
@@ -232,7 +247,7 @@ const initModel = {
   phoneModel: "",
   phoneUses: 0,
   plaintiffId: 0,
-  batchIds: 0,
+  batchId: 0,
   lawyerId: 0,
   balance: 0,
   checkDate: "",
@@ -257,7 +272,7 @@ const rules = reactive({
   phoneUses: [{ required: true, message: "用途必填", trigger: "blur" }],
   phoneModel: [{ required: true, message: "手机型号必填", trigger: "blur" }],
   plaintiffId: [{ required: true, message: "原告必填", trigger: "blur" }],
-  batchIds: [{ required: true, message: "批次必填", trigger: "blur" }],
+  batchId: [{ required: true, message: "批次必填", trigger: "blur" }],
   lawyerId: [{ required: true, message: "绑定立案人必填", trigger: "blur" }],
   checkDate: [{ required: true, message: "巡检时间必填", trigger: "blur" }],
   balance: [

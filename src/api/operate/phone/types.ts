@@ -41,8 +41,11 @@ export interface PhoneForm {
   phoneModel: string;
   storagePoint?: string;
   plaintiffId: number;
-  batchIds: number;
+  plaintiffName?: string;
+  batchId: number;
+  batchName?: string;
   lawyerId: number;
+  lawyerName?: string;
   wxData?: string;
   checkDate: Date;
   balance: number;
