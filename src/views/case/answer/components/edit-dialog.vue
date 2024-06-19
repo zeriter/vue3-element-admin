@@ -345,7 +345,7 @@ function handleSubmit(push: number) {
         submitAction = doCreate;
         model.type = "人工生成";
       }
-      if (!model.pushUserIds.length) model.ifPushCaseManage = 1;
+      if (!model.pushUserIds?.length) model.ifPushCaseManage = 1;
       model.ifPush = push ? 1 : 0;
       submitAction(model as any as AnswerForm).then(() => {
         ElMessage.success("操作成功");

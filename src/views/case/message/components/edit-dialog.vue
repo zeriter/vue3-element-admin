@@ -437,7 +437,7 @@ const rules = reactive({
   ],
 });
 
-const feePaymentVOs = ref<FeePaymentVO>();
+const feePaymentVOs = ref<FeePaymentVO[]>();
 
 function updateFeepayment(caseId: number | string) {
   listCaseFeePayments(caseId).then(({ data }) => {
