@@ -65,3 +65,12 @@ export function getPushUserIdOption() {
     method: "get",
   });
 }
+
+//接听人
+export function getAnswerUserIdOption(queryParams: AnswerPageQuery) {
+  return request({
+    url: root_path + "listAnswerUserId",
+    method: "get",
+    params: queryParams,
+  });
+}

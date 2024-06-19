@@ -203,7 +203,6 @@ watch(
   () => props.selectOptions,
   (newVal: any) => {
     keyToValue(pageSelectOptions, newVal);
-    console.log(pageSelectOptions);
   },
   { deep: true }
 );
@@ -325,7 +324,12 @@ const handleCaseInput = debounce((value: string | number) => {
   }
 }, 500);
 
+const instance = getCurrentInstance()?.appContext.config.globalProperties;
 function handleDialogClose() {
+  if (!!instance?.$route) {
+    instance.$router.push({ path: "/case/answer" });
+    // return
+  }
   // 重置form
   formRef.value?.resetFields();
   Object.assign(model, initModel);

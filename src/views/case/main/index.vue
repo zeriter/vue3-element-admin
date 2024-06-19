@@ -2339,9 +2339,10 @@ onMounted(() => {
                       type="primary"
                       @click="openFeeDialog(scope.row, fee)"
                     >
-                      {{
-                        `[${fee.feeType}]-[${fee.feePaymentDate}]-[${fee.feeAmount}元]`
-                      }}
+                      {{ `[${fee.feeType}]-[${fee.feePaymentDate}]` }}
+                      <span v-if="fee.feeStatus == '已缴费'">{{
+                        `-[${fee.feeAmount}元]`
+                      }}</span>
                     </el-text>
                     <el-button
                       type="danger"

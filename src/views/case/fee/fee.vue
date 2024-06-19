@@ -2,6 +2,8 @@
 import { nextTick, reactive, ref } from "vue";
 import {
   deleteFeePayments,
+  getCreateUserNameOption,
+  getLastEditUserNameOption,
   listFeeLabel,
   listFeePayments,
 } from "@/api/fee/index";
@@ -28,17 +30,13 @@ const removeIds = ref([]);
 const queryParams = reactive<FeePaymentPageQuery>({
   pageNum: 1,
   pageSize: 10,
+  infoSource: "案件",
 });
 const dateTimeRange = ref("");
 const cutDateTimeRange = ref("");
 const total = ref(0); // 数据总数
 
-const createUserNameOptions = ref<OptionVO[]>();
-const infoSourceOptions = [
-  { label: "案件", value: "案件" },
-  { label: "短信", value: "短信" },
-  { label: "文书", value: "文书" },
-];
+// const createUserNameOptions = ref<OptionVO[]>();
 
 const querySelect = reactive<any>({
   feeLabelOption: [],
@@ -47,6 +45,8 @@ const querySelect = reactive<any>({
     { label: "短信", value: "短信" },
     { label: "文书", value: "文书" },
   ],
+  createUserNameOption: [],
+  lastEditUserNameOption: [],
   getFeeLabelOption: function () {
     listFeeLabel().then((res) => {
       this.feeLabelOption = res.data.map((item: any) => ({
@@ -55,8 +55,20 @@ const querySelect = reactive<any>({
       }));
     });
   },
+  getCreateUserNameOptionFun: function () {
+    getCreateUserNameOption(queryParams).then(({ data }) => {
+      this.createUserNameOption = data;
+    });
+  },
+  getLastEditUserNameOptionFun: function () {
+    getLastEditUserNameOption(queryParams).then(({ data }) => {
+      this.lastEditUserNameOption = data;
+    });
+  },
   getAll: function () {
     this.getFeeLabelOption();
+    this.getCreateUserNameOptionFun();
+    this.getLastEditUserNameOptionFun();
   },
 });
 
@@ -110,6 +122,7 @@ function handleQuery() {
 function resetQuery() {
   queryFormRef.value.resetFields();
   dateTimeRange.value = "";
+  cutDateTimeRange.value = "";
   queryParams.pageNum = 1;
   nextTick(() => {
     handleQuery();
@@ -161,11 +174,11 @@ function handleDelete(id?: number) {
   });
 }
 
-function updateStatistics() {
-  createUserNameDistribution().then(({ data }) => {
+/*function updateStatistics() {
+  createUserNameDistribution(queryParams).then(({data}) => {
     createUserNameOptions.value = data;
   });
-}
+}*/
 
 const tableHeight = ref(550);
 const dataTableRef = ref(ElForm);
@@ -178,7 +191,7 @@ onMounted(() => {
     tableHeight.value =
       window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 56;
   };
-  updateStatistics();
+  // updateStatistics();
   handleQuery();
 });
 </script>
@@ -218,7 +231,7 @@ onMounted(() => {
             placeholder="全部"
           >
             <el-option
-              v-for="item in createUserNameOptions"
+              v-for="item in querySelect.createUserNameOption"
               :key="item.name"
               :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
               :value="item.name ? item.name : '未设置'"
@@ -234,7 +247,7 @@ onMounted(() => {
             placeholder="全部"
           >
             <el-option
-              v-for="item in createUserNameOptions"
+              v-for="item in querySelect.lastEditUserNameOption"
               :key="item.name"
               :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
               :value="item.name ? item.name : '未设置'"
@@ -437,7 +450,7 @@ onMounted(() => {
                   style="white-space: nowrap"
                   target="_blank"
                   type="primary"
-                  >{{ material.name }}
+                  >{{ material.type }}
                 </el-link>
               </div>
             </div>

@@ -41,11 +41,8 @@
             :label="hasperm_confirm ? '缴费状态' : '需要缴费？'"
             prop="feeStatus"
           >
-            <el-radio-group
-              v-if="hasperm_confirm"
-              v-model="model.feeStatus"
-              @click.prevent="clearValue"
-            >
+            <!--            @click.prevent="clearValue"-->
+            <el-radio-group v-if="hasperm_confirm" v-model="model.feeStatus">
               <el-radio-button label="忽略" value="忽略" />
               <el-radio-button label="待缴费" value="待缴费" />
               <el-radio-button label="已缴费" value="已缴费" />
@@ -85,7 +82,7 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="金额" prop="feeAmount">
-            <el-input v-model="model.feeAmount" placeholder="缴费金额" />
+            <el-input-number v-model="model.feeAmount" placeholder="缴费金额" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -210,7 +207,9 @@
                   target="_blank"
                   type="primary"
                 >
-                  <span style="margin-left: 5px">{{ file.name }}</span>
+                  <span style="margin-left: 5px"
+                    >{{ file.name }}（{{ file.type }}）</span
+                  >
                 </el-link>
                 <i-ep-close
                   v-if="model.isEdit || !model.id"
@@ -393,7 +392,7 @@ watch(
   }
 );
 
-function clearValue(event: any) {
+/*function clearValue(event: any) {
   if (event.target.innerText == cachefeeStatus.value) {
     model.feeStatus = null;
     cachefeeStatus.value = null;
@@ -401,7 +400,7 @@ function clearValue(event: any) {
     model.feeStatus = event.target.innerText;
     cachefeeStatus.value = event.target.innerText;
   }
-}
+}*/
 
 // 校验规则
 const rules = reactive({

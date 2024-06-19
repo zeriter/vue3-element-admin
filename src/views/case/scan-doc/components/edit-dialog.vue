@@ -165,6 +165,25 @@
               </el-form-item>
             </el-col>
             <el-col :span="hasperm_confirm ? 11 : 12">
+              <el-form-item label="缴费原因" prop="opsFeeType">
+                <el-select
+                  v-model="model.opsFeeType"
+                  filterable
+                  fit-input-width
+                  placeholder="请选择缴费原因"
+                >
+                  <el-option
+                    v-for="item in FEE_TYPE"
+                    :key="item"
+                    :label="item"
+                    :value="item"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
               <el-form-item label="缴费金额" prop="feeAmount">
                 <el-input
                   v-model="model.feeAmount"
@@ -173,8 +192,6 @@
                 />
               </el-form-item>
             </el-col>
-          </el-row>
-          <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="开庭时间" prop="courtTime">
                 <el-date-picker
@@ -186,37 +203,31 @@
                 />
               </el-form-item>
             </el-col>
-            <el-col :span="12">
-              <el-form-item label="文书类型" prop="docTypes">
-                <el-select
-                  v-model="model.docTypes"
-                  filterable
-                  fit-input-width
-                  multiple
-                  placeholder="请选择文书类型"
-                  style="margin-bottom: 5px"
-                >
-                  <el-option
-                    v-for="item in FILE_TYPE"
-                    :key="item"
-                    :label="item"
-                    :value="item"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
           </el-row>
-          <el-row :gutter="20">
-            <el-col :span="24">
-              <el-form-item label="备注" prop="remark">
-                <el-input
-                  v-model="model.remark"
-                  placeholder="请输入备注"
-                  type="textarea"
-                />
-              </el-form-item>
-            </el-col>
-          </el-row>
+          <el-form-item label="文书类型" prop="docTypes">
+            <el-select
+              v-model="model.docTypes"
+              filterable
+              fit-input-width
+              multiple
+              placeholder="请选择文书类型"
+              style="margin-bottom: 5px"
+            >
+              <el-option
+                v-for="item in FILE_TYPE"
+                :key="item"
+                :label="item"
+                :value="item"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="备注" prop="remark">
+            <el-input
+              v-model="model.remark"
+              placeholder="请输入备注"
+              type="textarea"
+            />
+          </el-form-item>
         </el-form>
       </div>
     </div>

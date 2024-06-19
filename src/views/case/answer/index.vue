@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { nextTick, reactive, ref } from "vue";
 import { AnswerForm, AnswerPageQuery, AnswerVO } from "@/api/answer/types";
-import { createUserNameDistribution } from "@/api/case/message";
 import {
   doDelete,
+  getAnswerUserIdOption,
   getDetail,
   getLabelOption,
   getList,
@@ -92,22 +92,19 @@ const selectOptions = reactive<any>({
       }));
     });
   },
-  getUserNameOptionsFun: function () {
-    createUserNameDistribution().then(({ data }) => {
+  getAnswerUserIdOptionFun: function () {
+    getAnswerUserIdOption(queryParams).then(({ data }) => {
       this.UserNameOption = data;
     });
   },
   getPushUserIdOption: function () {
-    // getPushUserIdOption().then(({data}) => {
-    //   this.pushUserIdOption = data
-    // });
     listAllCaseLawyers().then(({ data }) => {
       this.pushUserIdOption = data;
     });
   },
   getAll: function () {
     this.getLabelOptionFun();
-    this.getUserNameOptionsFun();
+    this.getAnswerUserIdOptionFun();
     this.getPushUserIdOption();
   },
 });
@@ -149,7 +146,6 @@ function openFeeDialog(row?: AnswerVO) {
     feeDialog.title = "修改接听登记";
     getDetail(row.id).then(({ data }) => {
       feeDialog.record = Object.assign({}, feeDialog.record, row, data);
-      // feeDialog.record = Object.assign({}, feeDialog.record, row);
     });
   } else {
     feeDialog.title = "录入接听登记";
@@ -197,6 +193,16 @@ onMounted(() => {
       window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 56;
   };
   state.handleQuery();
+  let openId =
+    getCurrentInstance()?.appContext.config.globalProperties.$route.query
+      .openId;
+  if (!!openId) {
+    getDetail(Number(openId)).then(({ data }) => {
+      feeDialog.record = Object.assign({}, feeDialog.record, data);
+      feeDialog.title = "修改接听登记";
+      feeDialog.visible = true;
+    });
+  }
 });
 </script>
 
