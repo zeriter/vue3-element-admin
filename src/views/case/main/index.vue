@@ -2010,9 +2010,9 @@ onMounted(() => {
                     <div
                       style="
                         position: absolute;
-                        top: 0;
-                        right: 20px;
-                        padding: 0;
+                        top: 1px;
+                        left: 155px;
+                        cursor: pointer;
                       "
                       v-if="
                         viewPanel.includes('标注') && isLogHovering === item.id
@@ -2197,13 +2197,13 @@ onMounted(() => {
         <el-table-column
           label="证据材料"
           prop="caseMaterials"
-          min-width="200"
+          width="340"
           align="center"
           v-if="!viewPanel.includes('简洁')"
         >
           <template #default="scope">
             <div
-              style="max-height: 150px; overflow: scroll"
+              style="max-height: 150px; padding: 10px; overflow: auto"
               align="left"
               v-element-visibility="
                 (state:any) => handleMaterialsVisibility(state, scope)
@@ -2300,7 +2300,11 @@ onMounted(() => {
           v-if="!viewPanel.includes('简洁')"
         >
           <template #default="scope">
-            <div style="max-height: 150px; overflow: scroll" align="left">
+            <div
+              v-if="scope.row.caseAttachments?.length"
+              style="max-height: 150px; overflow: auto"
+              align="left"
+            >
               <div
                 style="display: block"
                 v-for="material in scope.row.caseAttachments"
@@ -2316,6 +2320,7 @@ onMounted(() => {
                 </el-link>
               </div>
             </div>
+            <div v-else>-</div>
           </template>
         </el-table-column>
         <el-table-column

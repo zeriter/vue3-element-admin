@@ -261,7 +261,7 @@
           fixed="left"
           label="接收手机"
           prop="phoneNumber"
-          width="150"
+          width="170"
         >
           <template #default="scope">
             {{

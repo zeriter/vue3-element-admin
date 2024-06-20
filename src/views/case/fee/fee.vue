@@ -272,18 +272,17 @@ onMounted(() => {
         </el-form-item>
         <el-form-item label="特殊缴费标签" prop="feeLabel">
           <el-select
-            v-model="queryParams.feeLabel"
+            v-model.trim="queryParams.feeLabel"
             allow-create
             class="!w-[150px]"
             clearable
-            default-first-option
             filterable
             placeholder="全部"
           >
             <el-option
               v-for="item in querySelect.feeLabelOption"
               :key="item.name"
-              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
+              :label="`${item.name ? item.name : '未设置'}`"
               :value="item.name ? item.name : '未设置'"
             />
           </el-select>
@@ -431,14 +430,14 @@ onMounted(() => {
         <el-table-column
           align="center"
           label="案件附件"
-          min-width="200"
+          min-width="220"
           prop="feeAttachments"
         >
           <template #default="scope">
             <div
               v-if="scope.row.feeAttachments?.length"
               align="left"
-              style="max-height: 150px; overflow: scroll"
+              style="max-height: 150px; padding: 10px; overflow: auto"
             >
               <div
                 v-for="material in scope.row.feeAttachments"
