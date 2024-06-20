@@ -263,18 +263,15 @@ onMounted(() => {
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="角色名称" prop="name" min-width="100" />
-        <el-table-column label="角色编码" prop="code" width="150" />
-
-        <el-table-column label="状态" align="center" width="100">
+        <el-table-column label="角色名称" prop="name" />
+        <el-table-column label="角色编码" prop="code" width="220" />
+        <el-table-column label="状态" align="center">
           <template #default="scope">
             <el-tag v-if="scope.row.status === 1" type="success">正常</el-tag>
             <el-tag v-else type="info">禁用</el-tag>
           </template>
         </el-table-column>
-
         <el-table-column label="排序" align="center" width="80" prop="sort" />
-
         <el-table-column fixed="right" label="操作" width="220">
           <template #default="scope">
             <el-button

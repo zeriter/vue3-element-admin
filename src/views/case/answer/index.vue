@@ -251,24 +251,24 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="接听人" prop="answerUserIds">
+        <el-form-item label="接听人" prop="answerUserId">
           <el-select
-            v-model="queryParams.answerUserIds"
+            v-model="queryParams.answerUserId"
             class="!w-[150px]"
             clearable
             filterable
           >
             <el-option
               v-for="item in selectOptions.UserNameOption"
-              :key="item.name"
-              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
-              :value="item.name ? item.name : '未设置'"
+              :key="item.id"
+              :label="`${item.name ? item.name : '未设置'}`"
+              :value="item.id"
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="推送对象" prop="pushUserIds">
+        <el-form-item label="推送对象" prop="pushUserId">
           <el-select
-            v-model="queryParams.pushUserIds"
+            v-model="queryParams.pushUserId"
             class="!w-[150px]"
             clearable
             filterable
@@ -291,7 +291,7 @@ onMounted(() => {
             <el-option
               v-for="item in selectOptions.labelOption"
               :key="item.id"
-              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
+              :label="`${item.name ? item.name : '未设置'}`"
               :value="item.name"
             />
           </el-select>

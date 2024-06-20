@@ -1286,7 +1286,7 @@ onMounted(() => {
               clearable
               multiple
               placement="right-start"
-              class="!w-[150px]"
+              class="!w-[120px]"
               @change="delayedHandleQuery"
             >
               <el-option
@@ -1309,7 +1309,7 @@ onMounted(() => {
               clearable
               multiple
               placement="right-start"
-              class="!w-[150px]"
+              class="!w-[120px]"
               @change="delayedHandleQuery"
             >
               <el-option
@@ -1333,7 +1333,7 @@ onMounted(() => {
               placement="right-start"
               placeholder="全部"
               @change="delayedHandleQuery"
-              class="!w-[150px]"
+              class="!w-[120px]"
             >
               <el-option
                 v-for="item in lawyerList"
@@ -1358,7 +1358,7 @@ onMounted(() => {
               placement="right-start"
               @change="delayedHandleQuery"
               placeholder="全部"
-              class="!w-[200px]"
+              class="!w-[120px]"
             >
               <el-option
                 v-for="item in courtList"
@@ -1379,7 +1379,7 @@ onMounted(() => {
               clearable
               @change="handleQuery"
               placeholder="全部"
-              class="!w-[150px]"
+              class="!w-[120px]"
             >
               <el-option key="是" label="是" value="是" />
               <el-option key="否" label="否" value="否" />

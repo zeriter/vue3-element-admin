@@ -9,7 +9,7 @@ const route = useRoute();
     <iframe
       v-if="!!route.meta.externalUrl"
       width="100%"
-      height="1080"
+      height="840"
       seamless
       :src="route.meta.externalUrl"
     ></iframe>

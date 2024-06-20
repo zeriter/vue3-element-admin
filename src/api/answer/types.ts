@@ -3,8 +3,8 @@ export interface AnswerPageQuery extends PageQuery {
   startTime?: string;
   endTime?: string;
   callType?: string;
-  answerUserIds?: string;
-  pushUserIds?: string;
+  answerUserId?: string;
+  pushUserId?: string;
   label?: string;
   callTimeRange?: string;
 }
@@ -46,10 +46,10 @@ export interface AnswerForm {
   courtName?: string;
   lawyerId?: number;
   lawyerName?: string;
-  pushUserId?: string;
   answerUserId?: number;
   answerUserName?: string;
   label?: string;
+  pushUserId?: string;
   pushUserIds?: string[];
   spvName?: string;
   type?: string;

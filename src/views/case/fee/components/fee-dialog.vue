@@ -191,9 +191,8 @@
           >
             <el-button
               :disabled="
-                !fileUpLoad.fileType ||
-                model.isEdit === false ||
-                !model.infoSource
+                !fileUpLoad.fileType || (model.isEdit === false && !!model.id)
+                //当没有选择文书类型或者（修改文件权限为禁用和当前是修改状态时）禁用上传附件
               "
               type="primary"
             >
@@ -213,7 +212,7 @@
                   >
                 </el-link>
                 <i-ep-close
-                  v-if="model.isEdit || !model.id || !model.infoSource"
+                  v-if="model.isEdit || !model.id"
                   style="margin-left: 15px; cursor: pointer"
                   @click="fileUpLoad.onFileRemove(file)"
                 />
@@ -415,7 +414,6 @@ const rules = reactive({
   feeAmount: [
     {
       required: true,
-      // pattern: /\d+(\.\d+)?/,
       validator: (rule: any, value: number, callback: any) => {
         if (!value || value <= 0) {
           callback(new Error("数量必须大于0"));
@@ -431,6 +429,13 @@ const rules = reactive({
     {
       required: true,
       message: "请选择缴费类型",
+      trigger: "blur",
+    },
+  ],
+  feeStatus: [
+    {
+      required: true,
+      message: "请选择缴费状态",
       trigger: "blur",
     },
   ],
@@ -475,6 +480,7 @@ function handleDialogClose() {
   // 重置form
   formRef.value?.resetFields();
   Object.assign(model, initModel);
+  model.attachments = [];
   fileUpLoad.fileType = "";
   // 关闭弹窗
   visibleState.value = false;

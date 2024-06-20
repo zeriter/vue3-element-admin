@@ -102,9 +102,7 @@
               <el-option
                 v-for="item in pageSelectOptions.labelOption"
                 :key="item.id"
-                :label="`${item.name ? item.name : '未设置'}（${
-                  item.count
-                }案）`"
+                :label="`${item.name ? item.name : '未设置'}`"
                 :value="item.name ? item.name : '未设置'"
               />
             </el-select>
@@ -134,7 +132,7 @@
           inactive-text="否"
         />
       </el-form-item>
-      <el-form-item label="录音回放" prop="recordUrl">
+      <el-form-item label="录音回放" prop="recordUrl" v-if="!!model.recordUrl">
         <el-link
           :href="model.recordUrl"
           :icon="Document"
@@ -217,7 +215,7 @@ const initModel = {
   callTime: "",
   callPhone: "",
   calleePhone: "",
-  callType: "",
+  callType: 0,
   callName: "",
   callDemands: "",
   caseId: 0,
@@ -227,7 +225,6 @@ const initModel = {
   courtName: "",
   lawyerId: 0,
   lawyerName: "",
-  pushUserId: "",
   answerUserId: 0,
   answerUserName: "",
   label: "",
