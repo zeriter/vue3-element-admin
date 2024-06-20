@@ -274,7 +274,7 @@ enum LoadingStatus {
 
 const props = defineProps<EditDialogProp>();
 const formRef = ref<FormInstance>();
-const hasperm_confirm = hasPermission(["case:scan_doc:confirm"]);
+const hasperm_confirm = hasPermission(["case:message:pay-fee"]);
 
 // 承办人身份类型
 const IDENTITY_TYPE = ["调解员", "审判法官", "执行法官", "其他"];

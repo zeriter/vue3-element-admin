@@ -30,7 +30,6 @@ const removeIds = ref([]);
 const queryParams = reactive<FeePaymentPageQuery>({
   pageNum: 1,
   pageSize: 10,
-  infoSource: "案件",
 });
 const dateTimeRange = ref("");
 const cutDateTimeRange = ref("");
@@ -71,9 +70,6 @@ const querySelect = reactive<any>({
     this.getLastEditUserNameOptionFun();
   },
 });
-
-// querySelect.getFeeLabelOption();
-querySelect.getAll();
 
 watch(dateTimeRange, (newVal) => {
   if (newVal) {
@@ -116,6 +112,7 @@ function handleQuery() {
     .finally(() => {
       loading.value = false;
     });
+  querySelect.getAll();
 }
 
 /** 重置查询 */
