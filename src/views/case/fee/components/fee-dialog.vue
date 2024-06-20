@@ -61,18 +61,15 @@
         <el-col :span="12">
           <el-form-item label="特殊缴费标签" prop="feeLabel">
             <el-select
-              v-model="model.feeLabel"
+              v-model.trim="model.feeLabel"
               allow-create
               clearable
-              default-first-option
               filterable
             >
               <el-option
                 v-for="item in pageSelectOptions.feeLabelOption"
                 :key="item.name"
-                :label="`${item.name ? item.name : '未设置'}（${
-                  item.count
-                }案）`"
+                :label="`${item.name ? item.name : '未设置'}`"
                 :value="item.name ? item.name : '未设置'"
               />
             </el-select>
@@ -160,7 +157,7 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item v-if="model.infoSource" label="上传附件">
+      <el-form-item label="上传附件">
         <div class="flex-column">
           <el-select
             v-model="fileUpLoad.fileType"
@@ -193,7 +190,11 @@
             multiple
           >
             <el-button
-              :disabled="!fileUpLoad.fileType || model.isEdit === false"
+              :disabled="
+                !fileUpLoad.fileType ||
+                model.isEdit === false ||
+                !model.infoSource
+              "
               type="primary"
             >
               选择文件并上传
@@ -212,7 +213,7 @@
                   >
                 </el-link>
                 <i-ep-close
-                  v-if="model.isEdit || !model.id"
+                  v-if="model.isEdit || !model.id || !model.infoSource"
                   style="margin-left: 15px; cursor: pointer"
                   @click="fileUpLoad.onFileRemove(file)"
                 />

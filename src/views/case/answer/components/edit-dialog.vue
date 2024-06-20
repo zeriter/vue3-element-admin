@@ -10,21 +10,17 @@
       <el-row :gutter="20">
         <el-col :span="8">
           <el-form-item label="接听号码" prop="calleePhone">
-            <el-input v-model="model.calleePhone" :disabled="!!model.id" />
+            <el-input v-model="model.calleePhone" />
           </el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="来电号码" prop="callPhone">
-            <el-input v-model="model.callPhone" :disabled="!!model.id" />
+            <el-input v-model="model.callPhone" />
           </el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="来电类型" prop="callType">
-            <el-select
-              v-model="model.callType"
-              :disabled="!!model.id"
-              clearable
-            >
+            <el-select v-model="model.callType" clearable>
               <el-option
                 v-for="item in pageSelectOptions.callTypeOption"
                 :key="item.value"
@@ -102,10 +98,10 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="自定义标签" prop="label">
-            <el-select v-model="model.label" clearable filterable>
+            <el-select v-model="model.label" allow-create clearable filterable>
               <el-option
                 v-for="item in pageSelectOptions.labelOption"
-                :key="item.name"
+                :key="item.id"
                 :label="`${item.name ? item.name : '未设置'}（${
                   item.count
                 }案）`"

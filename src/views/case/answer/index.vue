@@ -33,15 +33,29 @@ const state = reactive<any>({
   total: 0,
   dataField: [
     { prop: "callTime", label: "来电时间", width: 160 },
-    { prop: "callPhone", label: "来电号码", width: 110 },
+    { prop: "callPhone", label: "来电号码", width: 120 },
     { prop: "callType", label: "来电类型" },
     { prop: "type", label: "录入类型" },
     { prop: "callName", label: "来电人姓名" },
     { prop: "callDemands", label: "来电诉求", slot: "callDemands" },
-    { prop: "lawyerName", label: "律师" },
+    { prop: "caseInfo", label: "案件信息", slot: "caseInfo" },
     { prop: "answerUserName", label: "接听人" },
+    { prop: "calleePhone", label: "接听号码", width: 120 },
     { prop: "label", label: "自定义标签" },
-    { prop: "duration", label: "接听时长" },
+    {
+      prop: "duration",
+      label: "接听时长",
+      formatter: (row: any) => {
+        let hh = Math.floor((Number(row.duration) / 60 / 60) % 24);
+        let mm = Math.floor((Number(row.duration) / 60) % 60);
+        let ss = Math.floor(Number(row.duration) % 60);
+        //如果小于10 则在前边进行补零 如果大于10 则不需要补零
+        let h = hh < 10 ? "0" + hh : hh;
+        let m = mm < 10 ? "0" + mm : mm;
+        let s = ss < 10 ? "0" + ss : ss;
+        return `${h}:${m}:${s}`;
+      },
+    },
   ],
   data: [],
   handleQuery: function () {
@@ -276,7 +290,7 @@ onMounted(() => {
           >
             <el-option
               v-for="item in selectOptions.labelOption"
-              :key="item.name"
+              :key="item.id"
               :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
               :value="item.name"
             />
@@ -350,6 +364,24 @@ onMounted(() => {
             >
               <div class="text-ellipsis">{{ row.callDemands }}</div>
             </el-tooltip>
+            <el-popover
+              v-else-if="i.slot == 'caseInfo'"
+              placement="bottom"
+              :width="300"
+              trigger="click"
+            >
+              <div>原告：{{ row.plaintiffName }}</div>
+              <div>法院：{{ row.courtName }}</div>
+              <div>律师：{{ row.lawyerName }}</div>
+              <template #reference>
+                <el-button
+                  text
+                  size="small"
+                  style="color: #409eff; cursor: pointer"
+                  >查看</el-button
+                >
+              </template>
+            </el-popover>
           </template>
         </el-table-column>
         <el-table-column align="center" fixed="right" label="操作" width="150">
