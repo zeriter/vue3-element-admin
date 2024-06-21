@@ -40,7 +40,7 @@ const state = reactive<any>({
     { prop: "caseInfo", label: "案件信息", slot: "caseInfo" },
     { prop: "answerUserName", label: "接听人" },
     { prop: "calleePhone", label: "接听号码", width: 120 },
-    // { prop: "calleePhone", label: "接听号码归属" },
+    { prop: "attrPerson", label: "接听号码归属" },
     { prop: "label", label: "自定义标签" },
     {
       prop: "duration",
@@ -303,7 +303,8 @@ onMounted(() => {
             range-separator="~"
             start-placeholder="开始时间"
             type="datetimerange"
-            value-format="YYYY-MM-DD hh:mm"
+            format="YYYY-MM-DD HH:mm"
+            value-format="YYYY-MM-DD HH:mm"
           />
         </el-form-item>
         <el-form-item>
