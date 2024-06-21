@@ -1,10 +1,11 @@
 import router from "@/router";
-import { useUserStoreHook } from "@/store/modules/user";
+import { useUserStore, useUserStoreHook } from "@/store/modules/user";
 import { usePermissionStoreHook } from "@/store/modules/permission";
 import defaultSettings from "@/settings";
 
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
+import { useRoute } from "vue-router";
 
 NProgress.configure({ showSpinner: false }); // 进度条
 
@@ -48,10 +49,15 @@ router.beforeEach(async (to, from, next) => {
       }
     }
   } else {
+    // console.log(window.location.hash.indexOf('token')!==-1)
     // 未登录可以访问白名单页面
     if (whiteList.indexOf(to.path) !== -1) {
       next();
     } else {
+      /*else if(to.path==='/case/answer'&&window.location.hash.indexOf('token')!==-1){
+      console.log('/case/answer')
+      // useUserStore.token =
+    } */
       next(`/login?redirect=${to.path}`);
       NProgress.done();
     }

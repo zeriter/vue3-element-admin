@@ -402,6 +402,12 @@ onMounted(() => {
         />
         <el-table-column
           align="center"
+          label="来源ID"
+          min-width="150"
+          prop="infoId"
+        />
+        <el-table-column
+          align="center"
           label="来源渠道"
           min-width="150"
           prop="infoSource"
@@ -432,23 +438,43 @@ onMounted(() => {
         >
           <template #default="scope">
             <div
-              v-if="scope.row.feeAttachments?.length"
+              v-if="
+                scope.row.feeAttachments?.length ||
+                scope.row.otherAttachments?.length
+              "
               align="left"
               style="max-height: 150px; padding: 10px; overflow: auto"
             >
-              <div
-                v-for="material in scope.row.feeAttachments"
-                :key="material.id"
-              >
-                <el-link
-                  :href="material.url"
-                  :icon="Document"
-                  style="white-space: nowrap"
-                  target="_blank"
-                  type="primary"
-                  >{{ material.type }}
-                </el-link>
-              </div>
+              <template v-if="scope.row.feeAttachments?.length">
+                <div
+                  v-for="material in scope.row.feeAttachments"
+                  :key="material.id"
+                >
+                  <el-link
+                    :href="material.url"
+                    :icon="Document"
+                    style="white-space: nowrap"
+                    target="_blank"
+                    type="primary"
+                    >{{ material.type }}
+                  </el-link>
+                </div>
+              </template>
+              <template v-if="scope.row.otherAttachments?.length">
+                <div
+                  v-for="material in scope.row.otherAttachments"
+                  :key="material.id"
+                >
+                  <el-link
+                    :href="material.url"
+                    :icon="Document"
+                    style="white-space: nowrap"
+                    target="_blank"
+                    type="primary"
+                    >{{ material.type }}
+                  </el-link>
+                </div>
+              </template>
             </div>
             <div v-else>-</div>
           </template>

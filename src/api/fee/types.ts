@@ -34,6 +34,7 @@ export interface FeePaymentForm {
   caseId?: number;
   feeStatus?: any;
   feeLabel?: string;
+  infoId?: number;
   infoSource?: string;
   feePaymentDate?: string;
   feeType?: string;
@@ -45,6 +46,7 @@ export interface FeePaymentForm {
   defendantName?: string;
   hasCaseDetail?: boolean;
   attachments?: attachments | any;
+  otherAttachments?: any;
   feeAttachments?: any;
   value?: any;
   isEdit?: boolean | undefined;

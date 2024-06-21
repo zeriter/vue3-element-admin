@@ -2301,24 +2301,45 @@ onMounted(() => {
         >
           <template #default="scope">
             <div
-              v-if="scope.row.caseAttachments?.length"
+              v-if="
+                scope.row.caseAttachments?.length ||
+                scope.row.otherAttachments?.length
+              "
               style="max-height: 150px; overflow: auto"
               align="left"
             >
-              <div
-                style="display: block"
-                v-for="material in scope.row.caseAttachments"
-                :key="material.id"
-              >
-                <el-link
-                  style="white-space: nowrap"
-                  :icon="Document"
-                  type="primary"
-                  target="_blank"
-                  :href="material.fullpath"
-                  >{{ material.filename }}
-                </el-link>
-              </div>
+              <template v-if="scope.row.caseAttachments?.length">
+                <div
+                  style="display: block"
+                  v-for="material in scope.row.caseAttachments"
+                  :key="material.id"
+                >
+                  <el-link
+                    style="white-space: nowrap"
+                    :icon="Document"
+                    type="primary"
+                    target="_blank"
+                    :href="material.fullpath"
+                    >{{ material.filename }}
+                  </el-link>
+                </div>
+              </template>
+              <template v-if="scope.row.otherAttachments?.length">
+                <div
+                  style="display: block"
+                  v-for="material2 in scope.row.otherAttachments"
+                  :key="material2.id"
+                >
+                  <el-link
+                    style="white-space: nowrap"
+                    :icon="Document"
+                    type="primary"
+                    target="_blank"
+                    :href="material2.url"
+                    >{{ material2.type }}
+                  </el-link>
+                </div>
+              </template>
             </div>
             <div v-else>-</div>
           </template>

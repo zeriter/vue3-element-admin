@@ -5,8 +5,7 @@
     width="800px"
     @close="handleDialogClose"
   >
-    <el-form ref="formRef" :model="model" :rules="rules" label-width="90px">
-      <el-divider content-position="left">自动关联区域</el-divider>
+    <el-form ref="formRef" :model="model" :rules="rules" label-width="100px">
       <el-row :gutter="20">
         <el-col :span="8">
           <el-form-item label="接听号码" prop="calleePhone">
@@ -67,12 +66,12 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="被告" prop="borrowerName">
-            <el-input v-model="model.borrowerName" disabled />
+            <el-input v-model="model.borrowerName" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="原告" prop="plaintiffName">
-            <el-input v-model="model.plaintiffName" disabled />
+            <el-input v-model="model.plaintiffName" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -80,16 +79,15 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="法院" prop="courtName">
-            <el-input v-model="model.courtName" disabled />
+            <el-input v-model="model.courtName" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="律师" prop="lawyerName">
-            <el-input v-model="model.lawyerName" disabled />
+            <el-input v-model="model.lawyerName" />
           </el-form-item>
         </el-col>
       </el-row>
-      <el-divider content-position="left">信息登记区域</el-divider>
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="来电人姓名" prop="callName">
@@ -112,7 +110,6 @@
       <el-form-item label="来电诉求" prop="callDemands">
         <el-input v-model="model.callDemands" rows="2" type="textarea" />
       </el-form-item>
-      <el-divider content-position="left">信息推送操作区域</el-divider>
       <el-form-item label="推送对象" prop="pushUserIds">
         <el-select v-model="model.pushUserIds" clearable filterable multiple>
           <el-option
@@ -146,9 +143,9 @@
     <!-- 弹窗底部操作按钮 -->
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="info" @click="handleSubmit(1)">推 送</el-button>
-        <el-button type="primary" @click="handleSubmit(0)">确 定</el-button>
-        <el-button @click="handleDialogClose">取 消</el-button>
+        <el-button type="success" @click="handleSubmit(1)">推 送</el-button>
+        <el-button type="primary" @click="handleSubmit(0)">保 存</el-button>
+        <el-button @click="visibleState = false">取 消</el-button>
       </div>
     </template>
   </el-dialog>
@@ -159,8 +156,6 @@ import { reactive, ref, watch } from "vue";
 import type { FormInstance } from "element-plus";
 import { debounce } from "lodash-es";
 import { getCaseInfo } from "@/api/case/main";
-import { addFeePayment, updateFeePayment } from "@/api/fee";
-import { FeePaymentForm } from "@/api/fee/types";
 import { Document, Loading } from "@element-plus/icons-vue";
 import { keyToValue } from "@/utils";
 import { AnswerForm } from "@/api/answer/types";
@@ -169,10 +164,10 @@ import { doCreate, doEdit } from "@/api/answer";
 interface FeeDialogProp {
   visible: boolean;
   title: string;
-  record: FeePaymentForm | null;
+  record: AnswerForm | null;
   selectOptions: any;
   disableCaseInput?: boolean;
-  handleSuccess: (record: FeePaymentForm | null) => void;
+  handleSuccess: (record: AnswerForm | null) => void;
   handleClose: () => void;
 }
 
@@ -215,7 +210,7 @@ const initModel = {
   callTime: "",
   callPhone: "",
   calleePhone: "",
-  callType: 0,
+  callType: "",
   callName: "",
   callDemands: "",
   caseId: 0,
@@ -247,35 +242,16 @@ watch(
 
 // 校验规则
 const rules = reactive({
-  feePaymentDate: [
-    {
-      required: true,
-      message: "请输入正确的日期",
-      trigger: "blur",
-    },
-  ],
-  feeAmount: [
-    {
-      required: true,
-      // pattern: /\d+(\.\d+)?/,
-      validator: (rule: any, value: number, callback: any) => {
-        if (!value || value <= 0) {
-          callback(new Error("数量必须大于0"));
-        } else {
-          callback();
-        }
-      },
-      message: "请输入正确的金额",
-      trigger: "blur",
-    },
-  ],
-  feeType: [
-    {
-      required: true,
-      message: "请选择缴费类型",
-      trigger: "blur",
-    },
-  ],
+  calleePhone: [{ required: true, message: "接听号码必填", trigger: "blur" }],
+  callPhone: [{ required: true, message: "来电号码必填", trigger: "blur" }],
+  callType: [{ required: true, message: "来电类型必填", trigger: "blur" }],
+  caseId: [{ required: true, message: "案件ID必填", trigger: "blur" }],
+  borrowerName: [{ required: true, message: "被告必填", trigger: "blur" }],
+  plaintiffName: [{ required: true, message: "原告必填", trigger: "blur" }],
+  courtName: [{ required: true, message: "法院必填", trigger: "blur" }],
+  lawyerName: [{ required: true, message: "律师必填", trigger: "blur" }],
+  callName: [{ required: true, message: "来电人姓名必填", trigger: "blur" }],
+  callDemands: [{ required: true, message: "来电诉求必填", trigger: "blur" }],
 });
 
 function formatDate(date: Date) {
@@ -318,18 +294,19 @@ const handleCaseInput = debounce((value: string | number) => {
 }, 500);
 
 const instance = getCurrentInstance()?.appContext.config.globalProperties;
+
 function handleDialogClose() {
-  if (!!instance?.$route) {
-    instance.$router.push({ path: "/case/answer" });
-    // return
+  console.log(instance?.$route.query);
+  if (instance?.$route.query.hasOwnProperty("openId")) {
+    console.log("清空query");
+    instance?.$router.push({ path: "/case/answer" });
+    return;
   }
   // 重置form
   formRef.value?.resetFields();
   Object.assign(model, initModel);
-  // 关闭弹窗
-  visibleState.value = false;
   // 通知父组件
-  props.handleClose && props.handleClose();
+  // props.handleClose && props.handleClose();
 }
 
 function handleSubmit(push: number) {
@@ -342,15 +319,35 @@ function handleSubmit(push: number) {
         submitAction = doCreate;
         model.type = "人工生成";
       }
-      if (!model.pushUserIds?.length) model.ifPushCaseManage = 1;
+
       model.ifPush = push ? 1 : 0;
-      submitAction(model as any as AnswerForm).then(() => {
-        ElMessage.success("操作成功");
-        // 关闭弹窗
-        handleDialogClose();
-        // 通知父组件
-        props.handleSuccess && props.handleSuccess(model);
-      });
+      if (
+        model.ifPush &&
+        !model.pushUserIds?.length &&
+        model.ifPushCaseManage === 0
+      ) {
+        ElMessageBox.confirm("推送对象和推送案管必选其一，点确定推送案管", {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning",
+          title: "警告",
+        }).then(function () {
+          model.ifPushCaseManage = 1;
+          submitAction(model as any as AnswerForm).then(() => {
+            ElMessage.success("操作成功");
+            visibleState.value = false;
+            // 通知父组件
+            props.handleSuccess && props.handleSuccess(model);
+          });
+        });
+      } else {
+        submitAction(model as any as AnswerForm).then(() => {
+          ElMessage.success("操作成功");
+          visibleState.value = false;
+          // 通知父组件
+          props.handleSuccess && props.handleSuccess(model);
+        });
+      }
     }
   });
 }

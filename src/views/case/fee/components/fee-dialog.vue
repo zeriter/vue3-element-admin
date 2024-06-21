@@ -157,70 +157,104 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item label="上传附件">
-        <div class="flex-column">
-          <el-select
-            v-model="fileUpLoad.fileType"
-            class="!w-[200px]"
-            filterable
-            fit-input-width
-            placeholder="请选择文书类型"
-            style="margin-bottom: 5px"
-          >
-            <el-option
-              v-for="item in fileUpLoad.FILE_TYPE"
-              :key="item"
-              :label="item"
-              :value="item"
-            />
-          </el-select>
-          <el-upload
-            ref="uploadFileRef"
-            v-model:file-list="model.attachments"
-            :action="uploadPath"
-            :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
-            :limit="20"
-            :on-error="fileUpLoad.onFileUploadError"
-            :on-remove="(file) => fileUpLoad.onFileRemove(file)"
-            :on-success="
-              (response, uploadFile, fileList) =>
-                fileUpLoad.onFileUploadSuccess(response, uploadFile, fileList)
-            "
-            accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx"
-            multiple
-          >
-            <el-button
-              :disabled="
-                !fileUpLoad.fileType || (model.isEdit === false && !!model.id)
-                //当没有选择文书类型或者（修改文件权限为禁用和当前是修改状态时）禁用上传附件
-              "
-              type="primary"
+      <el-divider />
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <div class="flex-column" style="margin-left: 33px">
+            <el-select
+              v-model="fileUpLoad.fileType"
+              class="!w-[200px]"
+              filterable
+              fit-input-width
+              placeholder="请选择附件类型"
+              style=" display: inline-block;margin-bottom: 5px"
             >
-              选择文件并上传
-            </el-button>
-            <template #file="{ file }">
-              <div style="display: flex; align-items: center">
-                <el-link
-                  :href="file.url"
-                  :icon="Document"
-                  style="white-space: nowrap"
-                  target="_blank"
-                  type="primary"
-                >
-                  <span style="margin-left: 5px"
-                    >{{ file.name }}（{{ file.type }}）</span
+              <el-option
+                v-for="item in fileUpLoad.FILE_TYPE"
+                :key="item"
+                :label="item"
+                :value="item"
+              />
+            </el-select>
+            <el-upload
+              ref="uploadFileRef"
+              v-model:file-list="model.attachments"
+              :action="uploadPath"
+              :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
+              :limit="20"
+              :on-error="fileUpLoad.onFileUploadError"
+              :on-remove="(file) => fileUpLoad.onFileRemove(file)"
+              :on-success="
+                (response, uploadFile, fileList) =>
+                  fileUpLoad.onFileUploadSuccess(response, uploadFile, fileList)
+              "
+              accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx"
+              multiple
+            >
+              <el-button :disabled="!fileUpLoad.fileType" type="primary">
+                上传附件
+              </el-button>
+              <template #file="{ file }">
+                <div style="display: flex; align-items: center">
+                  <!--                    <el-link
+                                        :href="file.url"
+                                        :icon="Document"
+                                        style="white-space: nowrap;width: 200px;"
+                                        target="_blank"
+                                        type="primary"
+                                      >
+                                    <span style="margin-left: 5px"
+                                    >{{ file.name }}（{{ file.type }}）</span
+                                    >
+                                      </el-link>-->
+                  <a
+                    style="
+                      width: 300px;
+                      overflow: hidden;
+                      color: #409eff;
+                      text-overflow: ellipsis;
+                      white-space: nowrap;
+                    "
+                    :href="file.url"
+                    >{{ file.type }}（{{ file.name }}）</a
                   >
-                </el-link>
-                <i-ep-close
-                  v-if="model.isEdit || !model.id"
-                  style="margin-left: 15px; cursor: pointer"
-                  @click="fileUpLoad.onFileRemove(file)"
-                />
-              </div>
-            </template>
-          </el-upload>
-        </div>
-      </el-form-item>
+                  <i-ep-close
+                    style="margin-left: 15px; cursor: pointer"
+                    @click="fileUpLoad.onFileRemove(file)"
+                  />
+                </div>
+              </template>
+            </el-upload>
+          </div>
+        </el-col>
+        <el-col :span="12">
+          <el-table :data="model.otherAttachments" border>
+            <el-table-column
+              prop="infoId"
+              label="来源ID"
+              width="80"
+              align="center"
+            >
+              <template #default>{{ model.infoId }}</template>
+            </el-table-column>
+            <el-table-column
+              prop="infoSource"
+              label="来源渠道"
+              width="100"
+              align="center"
+            >
+              <template #default>{{ model.infoSource }}</template>
+            </el-table-column>
+            <el-table-column prop="type" label="文书链接" align="center">
+              <template #default="{ row }">
+                <a :href="row.url" target="_blank" style="color: #409eff">{{
+                  row.type
+                }}</a>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-col>
+      </el-row>
     </el-form>
     <!-- 弹窗底部操作按钮 -->
     <template #footer>
@@ -372,6 +406,7 @@ const initModel = {
   lawyerName: "",
   batchName: "",
   attachments: [],
+  otherAttachments: [],
   isEdit: "",
 };
 const cachefeeStatus = ref<any>({});
@@ -391,16 +426,6 @@ watch(
     }
   }
 );
-
-/*function clearValue(event: any) {
-  if (event.target.innerText == cachefeeStatus.value) {
-    model.feeStatus = null;
-    cachefeeStatus.value = null;
-  } else {
-    model.feeStatus = event.target.innerText;
-    cachefeeStatus.value = event.target.innerText;
-  }
-}*/
 
 // 校验规则
 const rules = reactive({
@@ -481,6 +506,7 @@ function handleDialogClose() {
   formRef.value?.resetFields();
   Object.assign(model, initModel);
   model.attachments = [];
+  model.otherAttachments = [];
   fileUpLoad.fileType = "";
   // 关闭弹窗
   visibleState.value = false;
