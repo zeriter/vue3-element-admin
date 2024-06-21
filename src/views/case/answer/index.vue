@@ -129,8 +129,8 @@ watch(
   () => selectOptions.callTimeRange,
   (newVal) => {
     if (newVal) {
-      queryParams.startTime = newVal[0];
-      queryParams.endTime = newVal[1];
+      queryParams.startTime = newVal[0] + ":00";
+      queryParams.endTime = newVal[1] + ":00";
     } else {
       queryParams.startTime = "";
       queryParams.endTime = "";
@@ -303,7 +303,7 @@ onMounted(() => {
             range-separator="~"
             start-placeholder="开始时间"
             type="datetimerange"
-            value-format="YYYY-MM-DD hh:mm:ss"
+            value-format="YYYY-MM-DD hh:mm"
           />
         </el-form-item>
         <el-form-item>
@@ -378,8 +378,8 @@ onMounted(() => {
                   text
                   size="small"
                   style="color: #409eff; cursor: pointer"
-                  >查看</el-button
-                >
+                  >查看
+                </el-button>
               </template>
             </el-popover>
           </template>

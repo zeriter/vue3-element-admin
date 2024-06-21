@@ -41,7 +41,7 @@
             >
               <template #prefix>
                 <div
-                  v-show="
+                  v-if="
                     model.caseId &&
                     caseLoadingStatus === LoadingStatus.END &&
                     !model.hasCaseDetail
@@ -66,12 +66,15 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="被告" prop="borrowerName">
-            <el-input v-model="model.borrowerName" />
+            <el-input v-model="model.borrowerName" :disabled="!!model.caseId" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="原告" prop="plaintiffName">
-            <el-input v-model="model.plaintiffName" />
+            <el-input
+              v-model="model.plaintiffName"
+              :disabled="!!model.caseId"
+            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -79,12 +82,12 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="法院" prop="courtName">
-            <el-input v-model="model.courtName" />
+            <el-input v-model="model.courtName" :disabled="!!model.caseId" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="律师" prop="lawyerName">
-            <el-input v-model="model.lawyerName" />
+            <el-input v-model="model.lawyerName" :disabled="!!model.caseId" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -235,7 +238,9 @@ watch(
   () => props.record,
   (newVal: AnswerForm | null) => {
     if (newVal) {
+      caseLoadingStatus.value = LoadingStatus.START;
       Object.assign(model, newVal);
+      handleCaseInput(model.caseId);
     }
   }
 );
@@ -245,27 +250,17 @@ const rules = reactive({
   calleePhone: [{ required: true, message: "接听号码必填", trigger: "blur" }],
   callPhone: [{ required: true, message: "来电号码必填", trigger: "blur" }],
   callType: [{ required: true, message: "来电类型必填", trigger: "blur" }],
-  caseId: [{ required: true, message: "案件ID必填", trigger: "blur" }],
-  borrowerName: [{ required: true, message: "被告必填", trigger: "blur" }],
-  plaintiffName: [{ required: true, message: "原告必填", trigger: "blur" }],
-  courtName: [{ required: true, message: "法院必填", trigger: "blur" }],
-  lawyerName: [{ required: true, message: "律师必填", trigger: "blur" }],
-  callName: [{ required: true, message: "来电人姓名必填", trigger: "blur" }],
-  callDemands: [{ required: true, message: "来电诉求必填", trigger: "blur" }],
+  // caseId: [{ required: true, message: "案件ID必填", trigger: "blur" }],
+  // borrowerName: [{ required: true, message: "被告必填", trigger: "blur" }],
+  // plaintiffName: [{ required: true, message: "原告必填", trigger: "blur" }],
+  // courtName: [{ required: true, message: "法院必填", trigger: "blur" }],
+  // lawyerName: [{ required: true, message: "律师必填", trigger: "blur" }],
+  // callName: [{ required: true, message: "来电人姓名必填", trigger: "blur" }],
+  // callDemands: [{ required: true, message: "来电诉求必填", trigger: "blur" }],
 });
 
-function formatDate(date: Date) {
-  date = date || new Date();
-  const year: number = date.getFullYear();
-  const month: number = date.getMonth() + 1;
-  const day: number = date.getDate();
-  return `${year}-${month.toString().padStart(2, "0")}-${day
-    .toString()
-    .padStart(2, "0")}`;
-}
-
 // 案件ID输入，debounce 500ms后执行查询
-const handleCaseInput = debounce((value: string | number) => {
+const handleCaseInput = debounce((value: string | number | undefined) => {
   if (value) {
     caseLoadingStatus.value = LoadingStatus.START;
     getCaseInfo(String(value))
@@ -290,6 +285,8 @@ const handleCaseInput = debounce((value: string | number) => {
       .finally(() => {
         caseLoadingStatus.value = LoadingStatus.END;
       });
+  } else {
+    caseLoadingStatus.value = LoadingStatus.END;
   }
 }, 500);
 
@@ -312,8 +309,10 @@ function handleDialogClose() {
 function handleSubmit(push: number) {
   formRef.value?.validate((valid: any) => {
     if (valid && model) {
-      let submitAction = doEdit;
-      if (!model.id) {
+      let submitAction: any;
+      if (model.id) {
+        submitAction = doEdit;
+      } else {
         submitAction = doCreate;
         model.type = "人工生成";
       }
