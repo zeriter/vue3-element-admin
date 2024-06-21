@@ -165,9 +165,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="hasperm_confirm ? 11 : 12">
-              <el-form-item label="缴费原因" prop="opsFeeType">
+              <el-form-item label="缴费原因" prop="feeType">
                 <el-select
-                  v-model="model.opsFeeType"
+                  v-model="model.feeType"
                   filterable
                   fit-input-width
                   placeholder="请选择缴费原因"
@@ -274,7 +274,7 @@ enum LoadingStatus {
 
 const props = defineProps<EditDialogProp>();
 const formRef = ref<FormInstance>();
-const hasperm_confirm = hasPermission(["case:message:pay-fee"]);
+const hasperm_confirm = hasPermission(["case:fee:confirm"]);
 
 // 承办人身份类型
 const IDENTITY_TYPE = ["调解员", "审判法官", "执行法官", "其他"];
