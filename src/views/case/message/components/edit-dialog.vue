@@ -173,12 +173,12 @@
       <el-row :gutter="20">
         <el-col :span="6">
           <el-form-item
-            :label="hasPermission(['case:message:pay-fee']) ? '' : '需要缴费？'"
+            :label="hasPermission(['case:fee:confirm']) ? '' : '需要缴费？'"
             prop="isFeePayed"
           >
             <el-radio-group
               v-model="model.isFeePayed"
-              v-if="hasPermission(['case:message:pay-fee'])"
+              v-if="hasPermission(['case:fee:confirm'])"
             >
               <el-radio-button label="忽略" value="忽略" />
               <el-radio-button label="待缴费" value="待缴费" />

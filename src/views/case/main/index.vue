@@ -2345,11 +2345,11 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column
+          v-hasPerm="['case:fee:view']"
           label="缴费录入"
           align="center"
           prop="fees"
           min-width="300"
-          v-hasPerm="['case:message:pay-fee']"
           v-if="!viewPanel.includes('简洁')"
         >
           <template #default="scope">
@@ -2371,6 +2371,7 @@ onMounted(() => {
                       }}</span>
                     </el-text>
                     <el-button
+                      v-hasPerm="['case:fee:delete']"
                       type="danger"
                       :icon="Delete"
                       link
@@ -2384,6 +2385,7 @@ onMounted(() => {
                 :icon="CirclePlus"
                 size="small"
                 class="fee-add-btn"
+                v-hasPerm="['case:fee:add']"
                 @click="openFeeDialog(scope.row)"
                 >新增
               </el-button>

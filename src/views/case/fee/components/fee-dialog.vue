@@ -295,7 +295,7 @@ enum LoadingStatus {
   END = "end",
 }
 
-const hasperm_confirm = hasPermission(["case:scan_doc:confirm"]);
+const hasperm_confirm = hasPermission(["case:fee:confirm"]);
 
 const props = defineProps<FeeDialogProp>();
 const formRef = ref<FormInstance>();
