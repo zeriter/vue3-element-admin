@@ -167,7 +167,7 @@
               filterable
               fit-input-width
               placeholder="请选择附件类型"
-              style=" display: inline-block;margin-bottom: 5px"
+              style="display: inline-block; margin-bottom: 5px"
             >
               <el-option
                 v-for="item in fileUpLoad.FILE_TYPE"
@@ -216,6 +216,7 @@
                       white-space: nowrap;
                     "
                     :href="file.url"
+                    target="_blank"
                     >{{ file.type }}（{{ file.name }}）</a
                   >
                   <i-ep-close
