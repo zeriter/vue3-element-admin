@@ -312,10 +312,8 @@ function handleDialogClose() {
 function handleSubmit(push: number) {
   formRef.value?.validate((valid: any) => {
     if (valid && model) {
-      let submitAction;
-      if (model.id) {
-        submitAction = doEdit;
-      } else {
+      let submitAction = doEdit;
+      if (!model.id) {
         submitAction = doCreate;
         model.type = "人工生成";
       }
