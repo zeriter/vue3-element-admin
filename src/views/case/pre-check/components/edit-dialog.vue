@@ -162,10 +162,10 @@ import { Document } from "@element-plus/icons-vue";
 interface FeeDialogProp {
   visible: boolean;
   title: string;
-  record: FeePaymentForm | null;
+  record: any | null;
   selectOptions: any;
   disableCaseInput?: boolean;
-  handleSuccess: (record: FeePaymentForm | null) => void;
+  handleSuccess: (record: any | null) => void;
   handleClose: () => void;
 }
 

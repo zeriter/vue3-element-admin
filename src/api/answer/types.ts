@@ -39,7 +39,7 @@ export interface AnswerForm {
   callType?: string;
   callName?: string;
   callDemands?: string;
-  caseId?: number;
+  caseId?: number | string;
   plaintiffName?: string;
   borrowerName?: string;
   courtId?: number;
