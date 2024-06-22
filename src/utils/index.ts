@@ -58,3 +58,41 @@ export function valueToKey(obj: any, keyObj: any) {
     obj[i] = keyObj[i];
   }
 }
+
+// 获取url中的所有参数值
+export function getUrlParams(url: string) {
+  url = url || window.location.hash;
+  const paramsObj: Record<string, any> = {};
+  const regExp = /[?&]([^=&]+)(?:=([^&]+))?/g;
+  let match;
+  while ((match = regExp.exec(url))) {
+    if (match && match.length > 0) {
+      paramsObj[match[1] as string] = match[2]
+        ? decodeURIComponent(match[2])
+        : "";
+    }
+  }
+  return paramsObj;
+}
+
+// 获取url中的某个参数值
+export function getUrlParamsByKey(url: string, key: string) {
+  const paramsObj = getUrlParams(url);
+  return paramsObj[key] || "";
+}
+
+// 移除url中的某个参数以及对应值
+export function removeUrlParameter(url: string, key: string) {
+  if (!url) return "";
+  // 正则表达式，匹配参数名称后面跟随的等号和值，以及前面的问号或者和分隔符
+  const pattern = new RegExp(`[?&]${key}=[^&]*`);
+
+  // 替换掉匹配到的参数及其值
+  const newUrl = url.replace(pattern, function (match) {
+    // 如果匹配到的是URL的最后一部分，则直接去掉问号或者&
+    return match.endsWith("&") ? match.slice(0, -1) : "";
+  });
+
+  // 如果参数是URL的第一个参数，也需要去掉前面的问号或者&
+  return newUrl.replace(/^&/, "?");
+}

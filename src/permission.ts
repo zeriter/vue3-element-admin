@@ -1,14 +1,16 @@
 import router from "@/router";
 import { useUserStore, useUserStoreHook } from "@/store/modules/user";
 import { usePermissionStoreHook } from "@/store/modules/permission";
+import { useStorage } from "@vueuse/core";
 import defaultSettings from "@/settings";
+import { getUrlParamsByKey, removeUrlParameter } from "./utils/index";
 
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
-import { useRoute } from "vue-router";
 
 NProgress.configure({ showSpinner: false }); // 进度条
-
+// 免密登录的url参数key
+const TOKEN_PARAM = "token";
 const permissionStore = usePermissionStoreHook();
 
 // 白名单路由
@@ -16,6 +18,7 @@ const whiteList = ["/login"];
 
 router.beforeEach(async (to, from, next) => {
   NProgress.start();
+  ssoLoginWithRoute(to);
   const hasToken = localStorage.getItem("accessToken");
   if (hasToken) {
     if (to.path === "/login") {
@@ -30,6 +33,8 @@ router.beforeEach(async (to, from, next) => {
         if (to.matched.length === 0) {
           from.name ? next({ name: from.name }) : next("/404");
         } else {
+          // 清除url上的token
+          removeUrlToken();
           next();
         }
       } else {
@@ -52,6 +57,8 @@ router.beforeEach(async (to, from, next) => {
     // console.log(window.location.hash.indexOf('token')!==-1)
     // 未登录可以访问白名单页面
     if (whiteList.indexOf(to.path) !== -1) {
+      // 清除url上的token
+      removeUrlToken();
       next();
     } else {
       /*else if(to.path==='/case/answer'&&window.location.hash.indexOf('token')!==-1){
@@ -74,3 +81,40 @@ router.afterEach((route) => {
 
   NProgress.done();
 });
+
+// 处理免登录
+function ssoLoginWithRoute(route: any) {
+  if (!route) return;
+  const urlToken = getUrlParamsByKey(window.location.hash, TOKEN_PARAM);
+  if (!urlToken) return;
+
+  const token = useStorage("accessToken", "");
+  // 如果是登录页，则不用设置token，否则当token失效时会死循环
+  if (route.path !== "/login") {
+    // 覆盖token值
+    token.value = urlToken;
+  }
+
+  // 消费过后移除路由中的token相关信息
+  if (route.query && route.query[TOKEN_PARAM]) {
+    delete route.query[TOKEN_PARAM];
+  }
+  if (route.fullPath && getUrlParamsByKey(route.fullPath, TOKEN_PARAM)) {
+    route.fullPath = removeUrlParameter(route.fullPath, TOKEN_PARAM);
+  }
+  if (route.href && getUrlParamsByKey(route.href, TOKEN_PARAM)) {
+    route.href = removeUrlParameter(route.href, TOKEN_PARAM);
+  }
+}
+
+// 移除url中的token
+function removeUrlToken() {
+  // 清除url上的token
+  if (getUrlParamsByKey(window.location.href, TOKEN_PARAM)) {
+    history.replaceState(
+      {},
+      document.title,
+      removeUrlParameter(window.location.href, TOKEN_PARAM)
+    );
+  }
+}
