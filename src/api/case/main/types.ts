@@ -121,6 +121,7 @@ export interface RpaCaseVO {
 }
 
 export interface AsyncLoadedData {
+  followRecords?: any;
   caseMaterials: CaseMaterialVO[];
   caseAttachments: CaseMaterialVO[];
   fees: FeePaymentVO[];

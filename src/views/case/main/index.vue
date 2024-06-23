@@ -444,96 +444,92 @@ function renewOptionList(
   }
 }
 
-function updateStatistics() {
+async function updateStatistics() {
   const json_query_params = JSON.stringify(queryParams);
   let copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.clientIds = undefined;
-  listClients(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.clientIds, clientList);
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.spvIds = undefined;
-  listSpvs(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.spvIds, spvsList);
-  });
 
   copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.lawyerIds = undefined;
-  listCaseLawyers(copiedQueryParams).then(({ data }) => {
+  await listCaseLawyers(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.lawyerIds, lawyerList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.lawyerAccountIds = undefined;
-  listLawyerAccounts(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.lawyerAccountIds, lawyerAccountList);
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.fromLawyerIds = undefined;
-  listFromLawyers(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.fromLawyerIds, fromLawyerList);
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.courtIds = undefined;
-  listCaseCourts(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.courtIds, courtList);
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.stateIds = undefined;
-  listCaseStates(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.stateIds, caseStateList);
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.sueTplIds = undefined;
-  listSueTpls(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.sueTplIds, sueTplList);
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.labelKeys = undefined;
-  listLabelKeys(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.labelKeys, labelKeyQueryList);
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.labelValues = undefined;
-  listLabelValues(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.labelValues, labelValueQueryList);
+  copiedQueryParams.batchIds = undefined;
+  await listBatches(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.batchIds, batchList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.provinces = undefined;
-  listProvinces(copiedQueryParams).then(({ data }) => {
+  await listProvinces(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.provinces, provinceList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.areaCodes = undefined;
-  listAreaCodes(copiedQueryParams).then(({ data }) => {
+  await listAreaCodes(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.areaCodes, areaCodeList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.courtIds = undefined;
+  await listCaseCourts(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.courtIds, courtList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.spvIds = undefined;
+  await listSpvs(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.spvIds, spvsList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.clientIds = undefined;
+  await listClients(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.clientIds, clientList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.lawyerAccountIds = undefined;
+  await listLawyerAccounts(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.lawyerAccountIds, lawyerAccountList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.stateIds = undefined;
+  await listCaseStates(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.stateIds, caseStateList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.sueTplIds = undefined;
+  await listSueTpls(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.sueTplIds, sueTplList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.labelKeys = undefined;
+  await listLabelKeys(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.labelKeys, labelKeyQueryList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.labelValues = undefined;
+  await listLabelValues(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.labelValues, labelValueQueryList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.submitStates = undefined;
-  listSubmitStates(copiedQueryParams).then(({ data }) => {
+  await listSubmitStates(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.submitStates, submitStateList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.platformStates = undefined;
-  listPlatformStates(copiedQueryParams).then(({ data }) => {
+  await listPlatformStates(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.platformStates, platformStateList);
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.batchIds = undefined;
-  listBatches(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.batchIds, batchList);
   });
 }
 
@@ -552,6 +548,7 @@ function loadDocs(item: CasePageVO) {
     };
 
     getAsyncData(item.id).then(({ data }) => {
+      item.followRecords = data.followRecords;
       item.caseMaterials = data.caseMaterials;
       item.caseAttachments = data.caseAttachments;
       item.fees = data.fees;
@@ -567,7 +564,12 @@ function handleMaterialsVisibility(state: boolean, scope: any) {
 
   if (caseList.value) {
     const item = caseList.value[scope.$index];
-    if (item.caseMaterials || item.caseAttachments || item.fees) {
+    if (
+      item.followRecords ||
+      item.caseMaterials ||
+      item.caseAttachments ||
+      item.fees
+    ) {
       return;
     }
     loadDocs(item);
@@ -1508,32 +1510,6 @@ onMounted(() => {
             </el-select>
           </el-form-item>
           <el-form-item
-            label="交接律师"
-            v-hasPerm="['case:query:fromLawyerIds']"
-            prop="fromLawyerIds"
-            v-if="viewPanel.includes('分案')"
-          >
-            <el-select
-              v-model="queryParams.fromLawyerIds"
-              filterable
-              clearable
-              multiple
-              fit-input-width
-              placeholder="全部"
-              @change="delayedHandleQuery"
-              class="!w-[180px]"
-            >
-              <el-option
-                v-for="item in fromLawyerList"
-                :key="item.id"
-                :label="`${item.name ? item.name : '未设置'}（${
-                  item.count
-                }案）`"
-                :value="item.id ? item.id : -1"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item
             label="批次模板"
             v-hasPerm="['case:query:sueTplIds']"
             prop="sueTplIds"
@@ -1982,11 +1958,17 @@ onMounted(() => {
             </el-tooltip>
           </template>
           <template #default="scope">
+            <span
+              v-element-visibility="
+                (state:any) => handleMaterialsVisibility(state, scope)
+              "
+            ></span>
             <div
               v-if="scope.row.followRecords"
               style="max-height: 150px; overflow: auto"
               align="left"
             >
+              <div v-if="scope.row.followRecords.length == 0">无跟进记录</div>
               <el-timeline :item-spacing="5">
                 <el-timeline-item
                   v-for="item in scope.row.followRecords"
@@ -2030,7 +2012,7 @@ onMounted(() => {
                 </el-timeline-item>
               </el-timeline>
             </div>
-            <div v-else>无跟进记录</div>
+            <div v-else>加载中...</div>
           </template>
         </el-table-column>
         <el-table-column
@@ -2205,9 +2187,6 @@ onMounted(() => {
             <div
               style="max-height: 150px; padding: 10px; overflow: auto"
               align="left"
-              v-element-visibility="
-                (state:any) => handleMaterialsVisibility(state, scope)
-              "
             >
               <div v-if="scope.row.caseMaterials">
                 <div

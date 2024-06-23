@@ -16,7 +16,7 @@ const root_path = "/api/v1/case/misc/";
  * 获取案源方
  *
  */
-export function listClients(
+export async function listClients(
   pageQuery?: CasePageQuery
 ): AxiosPromise<ClientVO[]> {
   return request({
@@ -33,7 +33,7 @@ export function listClients(
  * 获取案源方
  *
  */
-export function listBatches(
+export async function listBatches(
   pageQuery?: CasePageQuery
 ): AxiosPromise<OptionVO[]> {
   return request({
@@ -46,7 +46,7 @@ export function listBatches(
   });
 }
 
-export function listCaseLawyers(
+export async function listCaseLawyers(
   pageQuery?: CasePageQuery
 ): AxiosPromise<LawyerVO[]> {
   return request({
@@ -59,7 +59,7 @@ export function listCaseLawyers(
   });
 }
 
-export function listLawyerAccounts(
+export async function listLawyerAccounts(
   pageQuery?: CasePageQuery
 ): AxiosPromise<OptionVO[]> {
   return request({
@@ -72,14 +72,14 @@ export function listLawyerAccounts(
   });
 }
 
-export function listAllCaseLawyers(): AxiosPromise<LawyerVO[]> {
+export async function listAllCaseLawyers(): AxiosPromise<LawyerVO[]> {
   return request({
     url: root_path + "listAllCaseLawyers",
     method: "get",
   });
 }
 
-export function listCaseCourts(
+export async function listCaseCourts(
   pageQuery?: CasePageQuery
 ): AxiosPromise<CourtVO[]> {
   return request({
@@ -96,7 +96,7 @@ export function listCaseCourts(
  * 获取所有案件状态
  *
  */
-export function listCaseStates(
+export async function listCaseStates(
   pageQuery?: CasePageQuery
 ): AxiosPromise<CaseStateVO[]> {
   return request({
@@ -113,7 +113,7 @@ export function listCaseStates(
  * 获取所有模板
  *
  */
-export function listSueTpls(
+export async function listSueTpls(
   pageQuery?: CasePageQuery
 ): AxiosPromise<SueTplVO[]> {
   return request({
@@ -130,7 +130,7 @@ export function listSueTpls(
  * 获取所有模板
  *
  */
-export function listLabelKeys(
+export async function listLabelKeys(
   pageQuery?: CasePageQuery
 ): AxiosPromise<OptionVO[]> {
   return request({
@@ -143,7 +143,7 @@ export function listLabelKeys(
   });
 }
 
-export function listLabelValues(
+export async function listLabelValues(
   pageQuery?: CasePageQuery
 ): AxiosPromise<OptionVO[]> {
   return request({
@@ -156,7 +156,7 @@ export function listLabelValues(
   });
 }
 
-export function listProvinces(
+export async function listProvinces(
   pageQuery?: CasePageQuery
 ): AxiosPromise<OptionVO[]> {
   return request({
@@ -169,7 +169,7 @@ export function listProvinces(
   });
 }
 
-export function listAreaCodes(
+export async function listAreaCodes(
   pageQuery?: CasePageQuery
 ): AxiosPromise<OptionVO[]> {
   return request({
@@ -182,7 +182,7 @@ export function listAreaCodes(
   });
 }
 
-export function listSubmitStates(
+export async function listSubmitStates(
   pageQuery?: CasePageQuery
 ): AxiosPromise<OptionVO[]> {
   return request({
@@ -195,7 +195,7 @@ export function listSubmitStates(
   });
 }
 
-export function listPlatformStates(
+export async function listPlatformStates(
   pageQuery?: CasePageQuery
 ): AxiosPromise<OptionVO[]> {
   return request({
@@ -208,7 +208,7 @@ export function listPlatformStates(
   });
 }
 
-export function listFromLawyers(
+export async function listFromLawyers(
   pageQuery?: CasePageQuery
 ): AxiosPromise<OptionVO[]> {
   return request({
@@ -221,7 +221,7 @@ export function listFromLawyers(
   });
 }
 
-export function listOriginalStates(): AxiosPromise<OptionVO[]> {
+export async function listOriginalStates(): AxiosPromise<OptionVO[]> {
   return request({
     url: root_path + "listOriginalStates",
     method: "get",
@@ -229,7 +229,9 @@ export function listOriginalStates(): AxiosPromise<OptionVO[]> {
 }
 
 // 原告列表
-export function listSpvs(pageQuery?: CasePageQuery): AxiosPromise<OptionVO[]> {
+export async function listSpvs(
+  pageQuery?: CasePageQuery
+): AxiosPromise<OptionVO[]> {
   return request({
     url: root_path + "listSpvs",
     method: "get",
