@@ -95,8 +95,6 @@ onMounted(() => {
         :data="state.data"
         :height="tableHeight"
       >
-        <!--        show-summary-->
-        <!--        :summary-method="summaryMethod"-->
         <el-table-column
           v-for="i in state.dataField"
           :key="i.prop"
