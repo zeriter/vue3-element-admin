@@ -26,3 +26,11 @@ export function getBreakPerformedList(): AxiosPromise {
     method: "get",
   });
 }
+
+// 获取违约回款列表
+export function getKpiList(): AxiosPromise {
+  return request({
+    url: root_path + "listKpiDataReport",
+    method: "get",
+  });
+}

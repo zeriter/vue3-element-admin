@@ -84,7 +84,6 @@ router.afterEach((route) => {
   } else if (route.meta?.title) {
     document.title = route.meta?.title; // 将路由的name作为页面标题
   }
-
   NProgress.done();
 });
 
@@ -95,9 +94,10 @@ async function ssoLoginWithRoute(route: any) {
   const urlCode = getUrlParamsByKey(window.location.hash, "code");
   const search = window.location.search;
   const code = search.split("&")[0].replace("?code=", "");
-
+  // console.log('urlCode',urlCode)
   const token = useStorage("accessToken", "");
   if ((!urlToken && !urlCode && !code) || token.value) return;
+  // console.log('222')
   // 如果是登录页，则不用设置token，否则当token失效时会死循环
   if (route.path !== "/login" && !urlCode) {
     // 覆盖token值

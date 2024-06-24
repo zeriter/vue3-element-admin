@@ -41,6 +41,31 @@ const state = reactive<any>({
   },
 });
 
+function summaryMethod(param: any) {
+  const { columns, data } = param;
+  const sums: (string | VNode)[] = [];
+  columns.forEach((column: any, index: any) => {
+    if (index === 0) {
+      sums[index] = "总计";
+      return;
+    } else if (column.property !== "repayAmount") return;
+    const values = data.map((item: any) => Number(item[column.property]));
+    if (!values.every((value: any) => Number.isNaN(value))) {
+      sums[index] = `${values.reduce((prev: any, curr: any) => {
+        const value = Number(curr);
+        if (!Number.isNaN(value)) {
+          return Number((prev + curr).toFixed(2));
+        } else {
+          return Number(prev.toFixed(2));
+        }
+      }, 0)}`;
+    } else {
+      sums[index] = "";
+    }
+  });
+  return sums;
+}
+
 const tableHeight = ref(550);
 const dataTableRef = ref(ElForm);
 onMounted(() => {
@@ -65,6 +90,8 @@ onMounted(() => {
         :data="state.data"
         :height="tableHeight"
         :default-sort="{ prop: 'repayDate', order: 'ascending' }"
+        show-summary
+        :summary-method="summaryMethod"
       >
         <el-table-column
           v-for="i in state.dataField"
