@@ -79,7 +79,6 @@ export function getUrlParams(url: string) {
 // 获取url中的某个参数值
 export function getUrlParamsByKey(url: string, key: string) {
   const paramsObj = getUrlParams(url);
-  console.log("paramsObj[key]", paramsObj[key]);
   return paramsObj[key] || "";
 }
 

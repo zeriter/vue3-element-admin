@@ -21,9 +21,9 @@ router.beforeEach(async (to, from, next) => {
   NProgress.start();
   await ssoLoginWithRoute(to);
   const hasToken = localStorage.getItem("accessToken");
-  console.log("5", hasToken);
+  // console.log("5", hasToken);
   if (hasToken) {
-    console.log("6", to.path);
+    // console.log("6", to.path);
     if (to.path === "/login") {
       // 如果已登录，跳转首页
       next({ path: "/" });
@@ -31,7 +31,7 @@ router.beforeEach(async (to, from, next) => {
     } else {
       const userStore = useUserStoreHook();
       const hasRoles = userStore.user.roles && userStore.user.roles.length > 0;
-      console.log("7", hasRoles);
+      // console.log("7", hasRoles);
       if (hasRoles) {
         // 未匹配到任何路由，跳转404
         if (to.matched.length === 0) {
@@ -43,9 +43,9 @@ router.beforeEach(async (to, from, next) => {
         }
       } else {
         try {
-          console.log("08");
+          // console.log("08");
           const { roles } = await userStore.getUserInfo();
-          console.log(8, roles);
+          // console.log(8, roles);
           const accessRoutes = await permissionStore.generateRoutes(roles);
           accessRoutes.forEach((route) => {
             router.addRoute(route);
@@ -103,15 +103,15 @@ async function ssoLoginWithRoute(route: any) {
     // 覆盖token值
     token.value = urlToken;
   } else if (urlCode || code) {
-    console.log("04", code);
+    // console.log("04", code);
     await wxLoginApi(code || urlCode)
       .then(({ data }) => {
-        console.log("api");
         token.value = data.accessToken;
-        console.log("4", token.value);
+        // console.log("4", token.value);
       })
       .catch(() => {
-        console.log("接口错误，重定向");
+        // console.log("接口错误，重定向");
+        alert("接口错误，重定向");
         window.location.replace(
           "http://" + window.location.host + "/" + window.location.hash
         );
