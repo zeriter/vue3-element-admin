@@ -47,8 +47,7 @@ export function getCaptchaApi(): AxiosPromise<CaptchaResult> {
 //企微code登录
 export function wxLoginApi(code: string): AxiosPromise<LoginResult> {
   return request({
-    url: "/api/v1/auth/login/wxcode/" + code,
-    // url: "/api/v1/auth/login/wxcode/",
+    url: "/api/v1/auth/login/wxCode/" + code,
     method: "post",
     data: {
       wxCode: code,

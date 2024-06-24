@@ -111,6 +111,7 @@ async function ssoLoginWithRoute(route: any) {
         console.log("4", token.value);
       })
       .catch(() => {
+        console.log("接口错误，重定向");
         window.location.replace(
           "http://" + window.location.host + "/" + window.location.hash
         );
