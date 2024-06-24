@@ -7,6 +7,7 @@ import { getUrlParamsByKey, removeUrlParameter } from "./utils/index";
 
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
+import { wxLoginApi } from "@/api/auth";
 
 NProgress.configure({ showSpinner: false }); // 进度条
 // 免密登录的url参数key
@@ -18,9 +19,11 @@ const whiteList = ["/login"];
 
 router.beforeEach(async (to, from, next) => {
   NProgress.start();
-  ssoLoginWithRoute(to);
+  await ssoLoginWithRoute(to);
   const hasToken = localStorage.getItem("accessToken");
+  console.log("5", hasToken);
   if (hasToken) {
+    console.log("6", to.path);
     if (to.path === "/login") {
       // 如果已登录，跳转首页
       next({ path: "/" });
@@ -28,6 +31,7 @@ router.beforeEach(async (to, from, next) => {
     } else {
       const userStore = useUserStoreHook();
       const hasRoles = userStore.user.roles && userStore.user.roles.length > 0;
+      console.log("7", hasRoles);
       if (hasRoles) {
         // 未匹配到任何路由，跳转404
         if (to.matched.length === 0) {
@@ -39,7 +43,9 @@ router.beforeEach(async (to, from, next) => {
         }
       } else {
         try {
+          console.log("08");
           const { roles } = await userStore.getUserInfo();
+          console.log(8, roles);
           const accessRoutes = await permissionStore.generateRoutes(roles);
           accessRoutes.forEach((route) => {
             router.addRoute(route);
@@ -83,16 +89,32 @@ router.afterEach((route) => {
 });
 
 // 处理免登录
-function ssoLoginWithRoute(route: any) {
+async function ssoLoginWithRoute(route: any) {
   if (!route) return;
   const urlToken = getUrlParamsByKey(window.location.hash, TOKEN_PARAM);
-  if (!urlToken) return;
+  const urlCode = getUrlParamsByKey(window.location.hash, "code");
+  const search = window.location.search;
+  const code = search.split("&")[0].replace("?code=", "");
 
   const token = useStorage("accessToken", "");
+  if ((!urlToken && !urlCode && !code) || token.value) return;
   // 如果是登录页，则不用设置token，否则当token失效时会死循环
-  if (route.path !== "/login") {
+  if (route.path !== "/login" && !urlCode) {
     // 覆盖token值
     token.value = urlToken;
+  } else if (urlCode || code) {
+    console.log("04", code);
+    await wxLoginApi(code || urlCode)
+      .then(({ data }) => {
+        console.log("api");
+        token.value = data.accessToken;
+        console.log("4", token.value);
+      })
+      .catch(() => {
+        window.location.replace(
+          "http://" + window.location.host + "/" + window.location.hash
+        );
+      });
   }
 
   // 消费过后移除路由中的token相关信息

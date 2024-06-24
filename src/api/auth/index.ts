@@ -43,3 +43,18 @@ export function getCaptchaApi(): AxiosPromise<CaptchaResult> {
     method: "get",
   });
 }
+
+//企微code登录
+export function wxLoginApi(code: string): AxiosPromise<LoginResult> {
+  return request({
+    url: "/api/v1/auth/login/wxcode/" + code,
+    // url: "/api/v1/auth/login/wxcode/",
+    method: "post",
+    data: {
+      wxCode: code,
+    },
+    /*headers: {
+      "Content-Type": "multipart/form-data",
+    },*/
+  });
+}
