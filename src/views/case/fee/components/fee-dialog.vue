@@ -168,14 +168,15 @@
         </el-col>
       </el-row>
       <el-form-item label="缴费记录" prop="lishi">
-        <div v-for="feePayment of model.lishi" :key="feePayment.id">
-          <el-text>
+        <!-- 空div不要删，用于数据换行 -->
+        <div>
+          <div v-for="feePayment of model.lishi" :key="feePayment.id">
             {{ feePayment.feePaymentDate }}
             <span class="fengefu">|</span>
             {{ feePayment.feeType }}
             <span class="fengefu">|</span>
             {{ feePayment.feeAmount }} 元
-          </el-text>
+          </div>
         </div>
       </el-form-item>
 
@@ -237,7 +238,7 @@
                 <a
                   :href="i.url"
                   target="_blank"
-                  style=" display: block;color: #409eff"
+                  style="display: block; color: #409eff"
                   >{{ i.type }}</a
                 >
               </template>
@@ -555,14 +556,6 @@ function handleSubmit() {
 }
 </script>
 <style lang="scss">
-.a-ellipsis {
-  max-width: 590px;
-  overflow: hidden;
-  color: #409eff;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .fengefu {
   margin-right: 5px;
   margin-left: 5px;

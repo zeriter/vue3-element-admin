@@ -65,6 +65,7 @@
               filterable
               multiple
               clearable
+              default-first-option
             >
               <el-option
                 v-for="item in pageSelectOptions.phoneUsesOption"
@@ -100,7 +101,7 @@
               <el-option
                 v-for="item in pageSelectOptions.plaintiffNameOption"
                 :key="item.id"
-                :label="`${item.name}（${item.count}案）`"
+                :label="item.name"
                 :value="item.id"
               />
             </el-select>
@@ -117,7 +118,7 @@
               <el-option
                 v-for="item in pageSelectOptions.batchNameOption"
                 :key="item.id"
-                :label="`${item.name}（${item.count}案）`"
+                :label="item.name"
                 :value="item.id"
               />
             </el-select>
@@ -136,7 +137,7 @@
               <el-option
                 v-for="item in pageSelectOptions.lawyerNameOption"
                 :key="item.id"
-                :label="`${item.name}（${item.count}案）`"
+                :label="item.name"
                 :value="item.id"
               />
             </el-select>

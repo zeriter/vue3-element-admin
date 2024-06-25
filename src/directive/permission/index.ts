@@ -54,8 +54,12 @@ export const hasPerm: Directive = {
  */
 export const hasRole: Directive = {
   mounted(el: HTMLElement, binding: DirectiveBinding) {
+    // 「超级管理员」拥有所有的按钮权限
+    const { roles, perms } = useUserStoreHook().user;
+    if (roles.includes("ROOT")) {
+      return true;
+    }
     const { value } = binding;
-
     if (value) {
       const requiredRoles = value; // DOM绑定需要的角色编码
       const { roles } = useUserStoreHook().user;

@@ -380,7 +380,7 @@ onMounted(() => {
               v-if="
                 row.feeAttachments?.length ||
                 row.otherAttachments?.length ||
-                row.links?.length
+                (row.links?.length && row.links[0] !== '')
               "
               align="left"
               style="max-height: 150px; padding: 10px; overflow: auto"
@@ -412,7 +412,7 @@ onMounted(() => {
                   </el-link>
                 </div>
               </template>
-              <template v-if="row.links?.length">
+              <template v-if="row.links?.length && row.links[0] !== ''">
                 <div v-for="material3 in row.links" :key="material3">
                   <el-link
                     :href="material3"

@@ -17,4 +17,12 @@ const appStore = useAppStore();
   overflow: auto; /* 启用垂直滚动 */
   word-wrap: break-word; /* 允许单词换行 */
 }
+
+.a-ellipsis {
+  max-width: 590px;
+  overflow: hidden;
+  color: #409eff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 </style>
