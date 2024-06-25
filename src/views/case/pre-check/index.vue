@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import { nextTick, reactive, ref } from "vue";
-import { AnswerForm, AnswerPageQuery, AnswerVO } from "@/api/answer/types";
+import { AnswerForm, AnswerPageQuery, AnswerVO } from "@/api/case/answer/types";
 import {
   doDelete,
   getAnswerUserIdOption,
   getDetail,
   getLabelOption,
   getList,
-} from "@/api/answer";
+} from "@/api/case/answer";
 import editDialog from "./components/edit-dialog.vue";
 
 defineOptions({

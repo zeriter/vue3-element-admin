@@ -154,8 +154,8 @@ import type { FormInstance } from "element-plus";
 import { UploadFile } from "element-plus";
 import { FeePaymentForm } from "@/api/fee/types";
 import { keyToValue } from "@/utils";
-import { AnswerForm } from "@/api/answer/types";
-import { doCreate, doEdit } from "@/api/answer";
+import { AnswerForm } from "@/api/case/answer/types";
+import { doCreate, doEdit } from "@/api/case/answer";
 import { uploadPath } from "@/api/case/message";
 import { Document } from "@element-plus/icons-vue";
 
