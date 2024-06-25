@@ -32,13 +32,14 @@ const state = reactive<any>({
   total: 0,
   dataField: [
     { prop: "callTime", label: "来电时间", width: 160 },
-    { prop: "callPhone", label: "来电号码", width: 110 },
+    { prop: "callPhone", label: "来电号码", width: 120 },
     { prop: "callType", label: "来电类型" },
+    { prop: "caseInfo", label: "关联信息栏", slot: "caseInfo" },
     { prop: "type", label: "录入类型" },
     { prop: "callName", label: "来电人姓名" },
     { prop: "callDemands", label: "来电诉求", slot: "callDemands" },
     { prop: "lawyerName", label: "律师" },
-    { prop: "answerUserName", label: "接听人" },
+    { prop: "answerUserName", label: "接听号码", slot: "answerUserName" },
     { prop: "label", label: "自定义标签" },
     { prop: "duration", label: "接听时长" },
   ],
@@ -301,14 +302,6 @@ onMounted(() => {
             <i-ep-plus />
             录入
           </el-button>
-          <el-button
-            :disabled="state.removeIds.length === 0"
-            type="danger"
-            @click="handleDelete()"
-          >
-            <i-ep-delete />
-            删除
-          </el-button>
         </div>
       </template>
 
@@ -322,7 +315,6 @@ onMounted(() => {
           (selection) => state.handleSelectionChange(selection)
         "
       >
-        <el-table-column align="center" type="selection" width="50" />
         <el-table-column
           v-for="i in state.dataField"
           :key="i.prop"
@@ -340,6 +332,28 @@ onMounted(() => {
             >
               <div class="text-ellipsis">{{ row.callDemands }}</div>
             </el-tooltip>
+            <div v-else-if="i.slot === 'answerUserName'">
+              <div>{{ row.answerUserName }}</div>
+              <div>{{ row.calleePhone }}</div>
+            </div>
+            <el-popover
+              v-else-if="i.slot == 'caseInfo'"
+              placement="bottom"
+              :width="300"
+              trigger="click"
+            >
+              <div>原告：{{ row.plaintiffName }}</div>
+              <div>法院：{{ row.courtName }}</div>
+              <div>律师：{{ row.lawyerName }}</div>
+              <template #reference>
+                <el-button
+                  text
+                  size="small"
+                  style="color: #409eff; cursor: pointer"
+                  >查看</el-button
+                >
+              </template>
+            </el-popover>
           </template>
         </el-table-column>
         <el-table-column align="center" fixed="right" label="操作" width="150">

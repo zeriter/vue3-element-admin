@@ -267,7 +267,7 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="特殊缴费标签" prop="feeLabel">
+        <el-form-item label="缴费标签" prop="feeLabel">
           <el-select
             v-model.trim="queryParams.feeLabel"
             allow-create
@@ -325,14 +325,6 @@ onMounted(() => {
             <i-ep-plus />
             新增
           </el-button>
-          <el-button
-            :disabled="removeIds.length === 0"
-            type="danger"
-            @click="handleDelete()"
-          >
-            <i-ep-delete />
-            删除
-          </el-button>
         </div>
       </template>
 
@@ -344,80 +336,27 @@ onMounted(() => {
         sticky
         @selection-change="handleSelectionChange"
       >
-        <el-table-column align="center" type="selection" width="50" />
-        <el-table-column
-          key="id"
-          align="center"
-          label="被告"
-          prop="defendantName"
-          width="80"
-        />
-        <el-table-column
-          align="center"
-          label="缴费日期"
-          prop="feePaymentDate"
-          width="100"
-        />
-        <el-table-column
-          align="center"
-          label="缴费类型"
-          prop="feeType"
-          width="100"
-        />
-        <el-table-column
-          align="center"
-          label="缴费状态"
-          min-width="120"
-          prop="feeStatus"
-        />
-        <el-table-column
-          align="center"
-          label="特殊缴费标签"
-          min-width="120"
-          prop="feeLabel"
-        />
-        <el-table-column
-          align="center"
-          label="缴费金额"
-          prop="feeAmount"
-          width="80"
-        />
         <el-table-column
           align="center"
           label="案件ID"
-          min-width="120"
           prop="caseId"
-        />
-        <el-table-column
-          align="center"
-          label="律师助理"
-          prop="lawyerName"
           width="100"
         />
-        <el-table-column
-          align="center"
-          label="委案批次"
-          min-width="200"
-          prop="batchName"
-        />
-        <el-table-column
-          align="center"
-          label="来源ID"
-          min-width="150"
-          prop="infoId"
-        />
-        <el-table-column
-          align="center"
-          label="来源渠道"
-          min-width="150"
-          prop="infoSource"
-        />
-        <el-table-column
-          align="center"
-          label="文书内容"
-          min-width="200"
-          prop="content"
-        >
+        <el-table-column align="center" label="被告" prop="defendantName">
+          <template #default="{ row }">
+            <div>ID:{{ row.defendantId }}</div>
+            姓名:{{ row.defendantName }}
+          </template>
+        </el-table-column>
+        <el-table-column align="center" label="缴费状态" prop="feeStatus" />
+        <el-table-column align="center" label="缴费金额" prop="feeAmount" />
+        <el-table-column align="center" label="来源" prop="form">
+          <template #default="{ row }">
+            <div>ID：{{ row.infoId }}</div>
+            <div>渠道：{{ row.infoSource }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column align="center" label="文书内容" prop="content">
           <template #default="scope">
             <el-tooltip
               :content="scope.row.content"
@@ -432,24 +371,22 @@ onMounted(() => {
         </el-table-column>
         <el-table-column
           align="center"
-          label="案件附件"
-          min-width="220"
+          label="缴费信息"
           prop="feeAttachments"
+          width="140"
         >
-          <template #default="scope">
+          <template #default="{ row }">
             <div
               v-if="
-                scope.row.feeAttachments?.length ||
-                scope.row.otherAttachments?.length
+                row.feeAttachments?.length ||
+                row.otherAttachments?.length ||
+                row.links?.length
               "
               align="left"
               style="max-height: 150px; padding: 10px; overflow: auto"
             >
-              <template v-if="scope.row.feeAttachments?.length">
-                <div
-                  v-for="material in scope.row.feeAttachments"
-                  :key="material.id"
-                >
+              <template v-if="row.feeAttachments?.length">
+                <div v-for="material in row.feeAttachments" :key="material.id">
                   <el-link
                     :href="material.url"
                     :icon="Document"
@@ -460,18 +397,30 @@ onMounted(() => {
                   </el-link>
                 </div>
               </template>
-              <template v-if="scope.row.otherAttachments?.length">
+              <template v-if="row.otherAttachments?.length">
                 <div
-                  v-for="material in scope.row.otherAttachments"
-                  :key="material.id"
+                  v-for="material2 in row.otherAttachments"
+                  :key="material2.id"
                 >
                   <el-link
-                    :href="material.url"
+                    :href="material2.url"
                     :icon="Document"
                     style="white-space: nowrap"
                     target="_blank"
                     type="primary"
-                    >{{ material.type }}
+                    >{{ material2.type }}
+                  </el-link>
+                </div>
+              </template>
+              <template v-if="row.links?.length">
+                <div v-for="material3 in row.links" :key="material3">
+                  <el-link
+                    :href="material3"
+                    :icon="Document"
+                    style="white-space: nowrap"
+                    target="_blank"
+                    type="primary"
+                    >{{ material3 }}
                   </el-link>
                 </div>
               </template>
@@ -479,36 +428,13 @@ onMounted(() => {
             <div v-else>-</div>
           </template>
         </el-table-column>
-        <el-table-column
-          align="center"
-          label="创建时间"
-          min-width="180"
-          prop="createTime"
-        />
-        <el-table-column
-          align="center"
-          label="缴费截至日"
-          min-width="180"
-          prop="cutOffDateTime"
-        />
-        <el-table-column
-          align="center"
-          label="创建人"
-          min-width="180"
-          prop="createUserName"
-        />
-        <el-table-column
-          align="center"
-          label="备注"
-          min-width="150"
-          prop="remarks"
-        />
-        <el-table-column
-          align="center"
-          fixed="right"
-          label="操作"
-          min-width="150"
-        >
+        <el-table-column align="center" label="缴费标签" prop="feeLabel" />
+        <el-table-column align="center" label="截至日" prop="cutOffDateTime" />
+        <el-table-column align="center" label="律师" prop="lawyerName" />
+        <el-table-column align="center" label="创建人" prop="createUserName" />
+        <el-table-column align="center" label="处理人" prop="updateUserName" />
+        <el-table-column align="center" label="备注" prop="remarks" />
+        <el-table-column align="center" fixed="right" label="操作" width="130">
           <template #default="scope">
             <el-button
               link

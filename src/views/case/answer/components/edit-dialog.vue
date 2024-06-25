@@ -330,20 +330,55 @@ function handleSubmit(push: number) {
           title: "警告",
         }).then(function () {
           model.ifPushCaseManage = 1;
-          submitAction(model as any as AnswerForm).then(() => {
-            ElMessage.success("操作成功");
-            visibleState.value = false;
-            // 通知父组件
-            props.handleSuccess && props.handleSuccess(model);
-          });
+          submitAction(model as any as AnswerForm)
+            .then((res: any) => {
+              ElMessage.success("操作成功");
+              visibleState.value = false;
+              ElNotification({
+                title: "推送成功",
+                message: res.msg,
+                duration: 0,
+                type: "success",
+              });
+              // 通知父组件
+              props.handleSuccess && props.handleSuccess(model);
+            })
+            .catch((res2: any) => {
+              ElNotification({
+                title: "推送失败",
+                message: res2.msg,
+                duration: 0,
+                type: "error",
+              });
+            });
         });
       } else {
-        submitAction(model as any as AnswerForm).then(() => {
-          ElMessage.success("操作成功");
-          visibleState.value = false;
-          // 通知父组件
-          props.handleSuccess && props.handleSuccess(model);
-        });
+        submitAction(model as any as AnswerForm)
+          .then((res: any) => {
+            ElMessage.success("操作成功");
+            visibleState.value = false;
+            if (model.ifPush) {
+              ElNotification({
+                title: "推送成功",
+                message: res.msg,
+                duration: 0,
+                type: "success",
+              });
+            }
+
+            // 通知父组件
+            props.handleSuccess && props.handleSuccess(model);
+          })
+          .catch((res2: any) => {
+            if (model.ifPush) {
+              ElNotification({
+                title: "推送失败",
+                message: res2.msg,
+                duration: 0,
+                type: "error",
+              });
+            }
+          });
       }
     }
   });

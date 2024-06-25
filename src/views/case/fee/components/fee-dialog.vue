@@ -13,6 +13,7 @@
               v-model="model.feePaymentDate"
               :default-value="new Date()"
               placeholder="选择日期"
+              class="!w-[274px]"
               type="date"
               value-format="YYYY-MM-DD"
             />
@@ -41,8 +42,11 @@
             :label="hasperm_confirm ? '缴费状态' : '需要缴费？'"
             prop="feeStatus"
           >
-            <!--            @click.prevent="clearValue"-->
-            <el-radio-group v-if="hasperm_confirm" v-model="model.feeStatus">
+            <el-radio-group
+              v-if="hasperm_confirm"
+              v-model="model.feeStatus"
+              style="width: 274px"
+            >
               <el-radio-button label="忽略" value="忽略" />
               <el-radio-button label="待缴费" value="待缴费" />
               <el-radio-button label="已缴费" value="已缴费" />
@@ -79,13 +83,19 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="金额" prop="feeAmount">
-            <el-input-number v-model="model.feeAmount" placeholder="缴费金额" />
+            <el-input-number
+              v-model="model.feeAmount"
+              class="!w-[274px]"
+              :controls="false"
+              placeholder="缴费金额"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="缴费截至日">
             <el-date-picker
               v-model="model.cutOffDateTime"
+              class="!w-[274px]"
               end-placeholder="截止时间"
               range-separator="~"
               start-placeholder="开始时间"
@@ -139,7 +149,7 @@
           <el-form-item label="被告" prop="defendantName">
             <el-input
               v-model="model.defendantName"
-              :disabled="true"
+              disabled
               laceholder="被告"
             />
           </el-form-item>
@@ -148,22 +158,33 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="律师助理" prop="lawyer">
-            <el-input v-model="model.lawyerName" :disabled="true" />
+            <el-input v-model="model.lawyerName" disabled />
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="委案批次" prop="batchName">
-            <el-input v-model="model.batchName" :disabled="true" />
+            <el-input v-model="model.batchName" disabled />
           </el-form-item>
         </el-col>
       </el-row>
-      <el-divider />
+      <el-form-item label="缴费记录" prop="lishi">
+        <div v-for="feePayment of model.lishi" :key="feePayment.id">
+          <el-text>
+            {{ feePayment.feePaymentDate }}
+            <span class="fengefu">|</span>
+            {{ feePayment.feeType }}
+            <span class="fengefu">|</span>
+            {{ feePayment.feeAmount }} 元
+          </el-text>
+        </div>
+      </el-form-item>
+
       <el-row :gutter="20">
         <el-col :span="12">
-          <div class="flex-column" style="margin-left: 33px">
+          <el-form-item label="附件展示" prop="attachments">
             <el-select
               v-model="fileUpLoad.fileType"
-              class="!w-[200px]"
+              class="!w-[274px]"
               filterable
               fit-input-width
               placeholder="请选择附件类型"
@@ -196,27 +217,7 @@
               </el-button>
               <template #file="{ file }">
                 <div style="display: flex; align-items: center">
-                  <!--                    <el-link
-                                        :href="file.url"
-                                        :icon="Document"
-                                        style="white-space: nowrap;width: 200px;"
-                                        target="_blank"
-                                        type="primary"
-                                      >
-                                    <span style="margin-left: 5px"
-                                    >{{ file.name }}（{{ file.type }}）</span
-                                    >
-                                      </el-link>-->
-                  <a
-                    style="
-                      width: 300px;
-                      overflow: hidden;
-                      color: #409eff;
-                      text-overflow: ellipsis;
-                      white-space: nowrap;
-                    "
-                    :href="file.url"
-                    target="_blank"
+                  <a class="a-ellipsis" :href="file.url" target="_blank"
                     >{{ file.type }}（{{ file.name }}）</a
                   >
                   <i-ep-close
@@ -226,38 +227,41 @@
                 </div>
               </template>
             </el-upload>
-          </div>
+          </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-table :data="model.otherAttachments" border>
-            <el-table-column
-              prop="infoId"
-              label="来源ID"
-              width="80"
-              align="center"
-            >
-              <template #default>{{ model.infoId }}</template>
-            </el-table-column>
-            <el-table-column
-              prop="infoSource"
-              label="来源渠道"
-              width="100"
-              align="center"
-            >
-              <template #default>{{ model.infoSource }}</template>
-            </el-table-column>
-            <el-table-column prop="type" label="文书链接" align="center">
-              <template #default="{ row }">
-                <a :href="row.url" target="_blank" style="color: #409eff">{{
-                  row.type
-                }}</a>
+          <el-form-item label="来源信息" prop="infoSource">
+            <div>
+              <div>ID：{{ model.infoId }}，渠道：{{ model.infoSource }}</div>
+              <template v-for="i in model.otherAttachments" :key="i.url">
+                <a
+                  :href="i.url"
+                  target="_blank"
+                  style=" display: block;color: #409eff"
+                  >{{ i.type }}</a
+                >
               </template>
-            </el-table-column>
-          </el-table>
+            </div>
+          </el-form-item>
         </el-col>
       </el-row>
+      <el-form-item
+        label="短信内容"
+        prop="content"
+        v-if="model.infoSource === '短信'"
+      >
+        <el-input type="textarea" v-model="model.content" readonly />
+        缴费链接：
+        <a
+          v-if="model.links[0]"
+          :href="model.links[0]"
+          class="a-ellipsis"
+          target="_blank"
+          >{{ model.links[0] }}
+        </a>
+      </el-form-item>
     </el-form>
-    <!-- 弹窗底部操作按钮 -->
+
     <template #footer>
       <div class="dialog-footer">
         <el-button type="primary" @click="handleSubmit">确 定</el-button>
@@ -273,7 +277,11 @@ import type { FormInstance } from "element-plus";
 import { UploadFile } from "element-plus";
 import { debounce } from "lodash-es";
 import { getCaseInfo } from "@/api/case/main";
-import { addFeePayment, updateFeePayment } from "@/api/fee";
+import {
+  addFeePayment,
+  listCaseFeePayments,
+  updateFeePayment,
+} from "@/api/fee";
 import { FeePaymentForm } from "@/api/fee/types";
 import { Document, Loading } from "@element-plus/icons-vue";
 import { deleteAttachment, uploadPath } from "@/api/case/message";
@@ -424,6 +432,7 @@ watch(
       model.feePaymentDate = newVal.feePaymentDate ?? formatDate();
       cachefeeStatus.value = newVal.feeStatus;
       model.attachments = model.feeAttachments || [];
+      updateFeepayment(model.caseId);
     }
   }
 );
@@ -477,12 +486,26 @@ function formatDate(date?: Date) {
     .padStart(2, "0")}`;
 }
 
+function updateFeepayment(caseId: number | string | undefined) {
+  if (!caseId) return;
+  listCaseFeePayments(caseId).then(({ data }) => {
+    model.lishi = data.map((item) => {
+      return {
+        feePaymentDate: item.feePaymentDate,
+        feeType: item.feeType,
+        feeAmount: item.feeAmount,
+      };
+    });
+  });
+}
+
 // 案件ID输入，debounce 500ms后执行查询
 const handleCaseInput = debounce((value: string | number) => {
   if (value) {
     caseLoadingStatus.value = LoadingStatus.START;
     getCaseInfo(String(value))
       .then(({ data }) => {
+        updateFeepayment(value);
         if (data) {
           const detail = data;
           model.hasCaseDetail = true;
@@ -531,3 +554,18 @@ function handleSubmit() {
   });
 }
 </script>
+<style lang="scss">
+.a-ellipsis {
+  max-width: 590px;
+  overflow: hidden;
+  color: #409eff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fengefu {
+  margin-right: 5px;
+  margin-left: 5px;
+  font-weight: lighter;
+}
+</style>

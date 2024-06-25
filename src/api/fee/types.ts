@@ -50,6 +50,9 @@ export interface FeePaymentForm {
   feeAttachments?: any;
   value?: any;
   isEdit?: boolean | undefined;
+  lishi?: any;
+  content?: string;
+  links?: any;
 }
 
 export interface attachments {

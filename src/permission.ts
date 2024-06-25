@@ -107,11 +107,17 @@ async function ssoLoginWithRoute(route: any) {
     await wxLoginApi(code || urlCode)
       .then(({ data }) => {
         token.value = data.accessToken;
+        delete route.query["code"];
+        if (route.fullPath && getUrlParamsByKey(route.fullPath, "code")) {
+          route.fullPath = removeUrlParameter(route.fullPath, "code");
+        }
+        if (route.href && getUrlParamsByKey(route.href, "code")) {
+          route.href = removeUrlParameter(route.href, "code");
+        }
         // console.log("4", token.value);
       })
       .catch(() => {
-        // console.log("接口错误，重定向");
-        alert("接口错误，重定向");
+        alert("token过期或报错，即将重定向");
         window.location.replace(
           "http://" + window.location.host + "/" + window.location.hash
         );

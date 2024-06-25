@@ -54,8 +54,10 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
           changeOrigin: true,
           // 线上接口地址
           // target: "http://weilin.faxinai.cn",
-          // 开发接口地址
+          // 后端本地
           target: "http://192.168.51.226:8989",
+          // 测试环境
+          // target: "http://39.102.209.230:8080",
           rewrite: (path) =>
             path.replace(new RegExp("^" + env.VITE_APP_BASE_API), ""),
         },
@@ -102,7 +104,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         dirs: ["src/components", "src/**/components"],
         // 配置文件位置 (false:关闭自动生成)
         dts: resolve(pathSrc, "typings", "components.d.ts"), // 指定自动导入组件TS类型声明文件路径
-        directoryAsNamespace: true,
+        // directoryAsNamespace: true,
       }),
 
       Icons({
