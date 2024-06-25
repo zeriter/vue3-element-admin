@@ -1,6 +1,6 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
-import { AnswerForm, AnswerPageQuery, AnswerVO } from "@/api/answer/types";
+import { AnswerForm, AnswerPageQuery, AnswerVO } from "@/api/case/answer/types";
 
 const root_path = "/api/v1/answerAndRegisterTickets/";
 

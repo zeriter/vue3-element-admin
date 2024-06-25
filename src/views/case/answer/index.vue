@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import { nextTick, reactive, ref } from "vue";
-import { AnswerForm, AnswerPageQuery, AnswerVO } from "@/api/answer/types";
+import { AnswerForm, AnswerPageQuery, AnswerVO } from "@/api/case/answer/types";
+import { createUserNameDistribution } from "@/api/case/message";
 import {
   doDelete,
-  getAnswerUserIdOption,
   getDetail,
   getLabelOption,
   getList,
-} from "@/api/answer";
+} from "@/api/case/answer";
 import editDialog from "./components/edit-dialog.vue";
 import { listAllCaseLawyers } from "@/api/case/misc";
 // import mySelectForm from "@/components/SelectForm.vue"
@@ -32,30 +32,15 @@ const state = reactive<any>({
   total: 0,
   dataField: [
     { prop: "callTime", label: "来电时间", width: 160 },
-    { prop: "callPhone", label: "来电号码", width: 120 },
+    { prop: "callPhone", label: "来电号码", width: 110 },
     { prop: "callType", label: "来电类型" },
     { prop: "type", label: "录入类型" },
     { prop: "callName", label: "来电人姓名" },
     { prop: "callDemands", label: "来电诉求", slot: "callDemands" },
-    { prop: "caseInfo", label: "案件信息", slot: "caseInfo" },
+    { prop: "lawyerName", label: "律师" },
     { prop: "answerUserName", label: "接听人" },
-    { prop: "calleePhone", label: "接听号码", width: 120 },
-    { prop: "attrPerson", label: "接听号码归属" },
     { prop: "label", label: "自定义标签" },
-    {
-      prop: "duration",
-      label: "接听时长",
-      formatter: (row: any) => {
-        let hh = Math.floor((Number(row.duration) / 60 / 60) % 24);
-        let mm = Math.floor((Number(row.duration) / 60) % 60);
-        let ss = Math.floor(Number(row.duration) % 60);
-        //如果小于10 则在前边进行补零 如果大于10 则不需要补零
-        let h = hh < 10 ? "0" + hh : hh;
-        let m = mm < 10 ? "0" + mm : mm;
-        let s = ss < 10 ? "0" + ss : ss;
-        return `${h}:${m}:${s}`;
-      },
-    },
+    { prop: "duration", label: "接听时长" },
   ],
   data: [],
   handleQuery: function () {
@@ -106,20 +91,20 @@ const selectOptions = reactive<any>({
       }));
     });
   },
-  getAnswerUserIdOptionFun: function () {
-    getAnswerUserIdOption(queryParams).then(({ data }) => {
+  getUserNameOptionsFun: function () {
+    createUserNameDistribution().then(({ data }) => {
       this.UserNameOption = data;
     });
   },
-  getPushUserIdOption: function () {
+  getPushUserIdOptionFun: function () {
     listAllCaseLawyers().then(({ data }) => {
       this.pushUserIdOption = data;
     });
   },
   getAll: function () {
     this.getLabelOptionFun();
-    this.getAnswerUserIdOptionFun();
-    this.getPushUserIdOption();
+    this.getUserNameOptionsFun();
+    this.getPushUserIdOptionFun();
   },
 });
 
@@ -129,8 +114,8 @@ watch(
   () => selectOptions.callTimeRange,
   (newVal) => {
     if (newVal) {
-      queryParams.startTime = newVal[0] + ":00";
-      queryParams.endTime = newVal[1] + ":00";
+      queryParams.startTime = newVal[0];
+      queryParams.endTime = newVal[1];
     } else {
       queryParams.startTime = "";
       queryParams.endTime = "";
@@ -160,6 +145,7 @@ function openFeeDialog(row?: AnswerVO) {
     feeDialog.title = "修改接听登记";
     getDetail(row.id).then(({ data }) => {
       feeDialog.record = Object.assign({}, feeDialog.record, row, data);
+      // feeDialog.record = Object.assign({}, feeDialog.record, row);
     });
   } else {
     feeDialog.title = "录入接听登记";
@@ -207,16 +193,6 @@ onMounted(() => {
       window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 56;
   };
   state.handleQuery();
-  let openId =
-    getCurrentInstance()?.appContext.config.globalProperties.$route.query
-      .openId;
-  if (!!openId) {
-    getDetail(Number(openId)).then(({ data }) => {
-      feeDialog.record = Object.assign({}, feeDialog.record, data);
-      feeDialog.title = "修改接听登记";
-      feeDialog.visible = true;
-    });
-  }
 });
 </script>
 
@@ -251,24 +227,24 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="接听人" prop="answerUserId">
+        <el-form-item label="接听人" prop="answerUserIds">
           <el-select
-            v-model="queryParams.answerUserId"
+            v-model="queryParams.answerUserIds"
             class="!w-[150px]"
             clearable
             filterable
           >
             <el-option
               v-for="item in selectOptions.UserNameOption"
-              :key="item.id"
-              :label="`${item.name ? item.name : '未设置'}`"
-              :value="item.id"
+              :key="item.name"
+              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
+              :value="item.name ? item.name : '未设置'"
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="推送对象" prop="pushUserId">
+        <el-form-item label="推送对象" prop="pushUserIds">
           <el-select
-            v-model="queryParams.pushUserId"
+            v-model="queryParams.pushUserIds"
             class="!w-[150px]"
             clearable
             filterable
@@ -290,8 +266,8 @@ onMounted(() => {
           >
             <el-option
               v-for="item in selectOptions.labelOption"
-              :key="item.id"
-              :label="`${item.name ? item.name : '未设置'}`"
+              :key="item.name"
+              :label="`${item.name ? item.name : '未设置'}（${item.count}案）`"
               :value="item.name"
             />
           </el-select>
@@ -303,8 +279,7 @@ onMounted(() => {
             range-separator="~"
             start-placeholder="开始时间"
             type="datetimerange"
-            format="YYYY-MM-DD HH:mm"
-            value-format="YYYY-MM-DD HH:mm"
+            value-format="YYYY-MM-DD hh:mm:ss"
           />
         </el-form-item>
         <el-form-item>
@@ -365,24 +340,6 @@ onMounted(() => {
             >
               <div class="text-ellipsis">{{ row.callDemands }}</div>
             </el-tooltip>
-            <el-popover
-              v-else-if="i.slot == 'caseInfo'"
-              placement="bottom"
-              :width="300"
-              trigger="click"
-            >
-              <div>原告：{{ row.plaintiffName }}</div>
-              <div>法院：{{ row.courtName }}</div>
-              <div>律师：{{ row.lawyerName }}</div>
-              <template #reference>
-                <el-button
-                  text
-                  size="small"
-                  style="color: #409eff; cursor: pointer"
-                  >查看
-                </el-button>
-              </template>
-            </el-popover>
           </template>
         </el-table-column>
         <el-table-column align="center" fixed="right" label="操作" width="150">
