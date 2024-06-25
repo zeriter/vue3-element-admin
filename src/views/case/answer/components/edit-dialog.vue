@@ -161,8 +161,8 @@ import { debounce } from "lodash-es";
 import { getCaseInfo } from "@/api/case/main";
 import { Document, Loading } from "@element-plus/icons-vue";
 import { keyToValue } from "@/utils";
-import { AnswerForm } from "@/api/answer/types";
-import { doCreate, doEdit } from "@/api/answer";
+import { AnswerForm } from "@/api/case/answer/types";
+import { doCreate, doEdit } from "@/api/case/answer";
 
 interface FeeDialogProp {
   visible: boolean;
