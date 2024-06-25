@@ -4,7 +4,9 @@ export interface AnswerPageQuery extends PageQuery {
   endTime?: string;
   callType?: string;
   answerUserId?: string;
+  answerUserIds?: string;
   pushUserId?: string;
+  pushUserIds?: string;
   label?: string;
   callTimeRange?: string;
 }

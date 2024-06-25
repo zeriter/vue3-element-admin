@@ -27,7 +27,7 @@ export function phoneNameDistribution(
 }
 
 export function createUserNameDistribution(
-  queryParams: IMessageSearch
+  queryParams: any
 ): AxiosPromise<OptionVO[]> {
   return request({
     url: root_path + "createUserNameDistribution",

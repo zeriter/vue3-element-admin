@@ -92,7 +92,7 @@ const selectOptions = reactive<any>({
     });
   },
   getUserNameOptionsFun: function () {
-    createUserNameDistribution().then(({ data }) => {
+    createUserNameDistribution(queryParams).then(({ data }) => {
       this.UserNameOption = data;
     });
   },
