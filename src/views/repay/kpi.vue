@@ -41,19 +41,6 @@ const state = reactive<any>({
         );
       },
     },
-    { prop: "leaderRepayAmount", label: "组长分配回款", sortable: true },
-    {
-      prop: "repayAmount",
-      label: "实际总回款",
-      sortable: true,
-      formatter: (row: any) => {
-        return (
-          (Math.floor(row.repayAmount + row.leaderRepayAmount) / 10000).toFixed(
-            3
-          ) + "万"
-        );
-      },
-    },
   ],
   data: [],
   handleQuery: function () {
