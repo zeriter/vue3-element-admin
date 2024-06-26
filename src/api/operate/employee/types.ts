@@ -25,7 +25,7 @@ export interface EmployeeVO {
   entryTime: string;
   formalTime?: string;
   probationaryTimeLimit: number;
-  shiyongLastDate?: string;
+  surplusDay?: string;
   probationarySalary: number;
   formalSalary: number;
   bank?: string;
@@ -46,7 +46,7 @@ export interface EmployeeVO {
   emergencyContact?: string;
   emergencyContactRelationship?: string;
   emergencyContactPhone?: string;
-  householdpresentAddress?: string;
+  householdAddress?: string;
   presentAddress?: string;
   caseManageLabels?: string[];
   cmRemark?: string;
@@ -68,7 +68,7 @@ export interface EmployeeForm {
   entryTime: string;
   formalTime?: string;
   probationaryTimeLimit: number;
-  shiyongLastDate?: string;
+  surplusDay?: string;
   probationarySalary: number;
   formalSalary: number;
   bank?: string;
@@ -89,7 +89,7 @@ export interface EmployeeForm {
   emergencyContact?: string;
   emergencyContactRelationship?: string;
   emergencyContactPhone?: string;
-  householdpresentAddress?: string;
+  householdAddress?: string;
   presentAddress?: string;
   caseManageLabels?: string[];
   cmRemark?: string;

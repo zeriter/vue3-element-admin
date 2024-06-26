@@ -183,7 +183,7 @@ import {
   EmployeeVO,
 } from "@/api/operate/employee/types";
 import {
-  doDelete,
+  // doDelete,
   getDetail,
   getLabelOption,
   getList,
@@ -296,13 +296,7 @@ const selectOptions = reactive<any>({
 });
 selectOptions.getAll();
 
-/*watch(()=>selectOptions.entryTimeRange,(newVal)=>{
-  // console.log(newVal)
-  // if(newVal)
-})*/
-
 watchEffect(() => {
-  // console.log(newVal)
   if (!selectOptions.entryTimeRange) {
     queryParams.entryStartTime = undefined;
     queryParams.entryEndTime = undefined;
@@ -351,7 +345,6 @@ function opendialog(row?: EmployeeVO) {
     getDetail(row?.id).then(({ data }) => {
       dialog.record = Object.assign({}, row, data);
     });
-    // dialog.record = Object.assign({}, row);
   } else {
     dialog.title = "员工信息新增";
   }

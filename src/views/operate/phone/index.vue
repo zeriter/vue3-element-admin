@@ -98,10 +98,12 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="" prop="label">
+        <el-form-item label="" prop="checkDateExpire">
           <el-checkbox
             v-model="queryParams.checkDateExpire"
             label="巡检即将到期"
+            :true-value="1"
+            :false-value="0"
           />
         </el-form-item>
         <el-form-item>
@@ -260,11 +262,6 @@ const state = reactive<any>({
   data: [],
   handleQuery: function () {
     this.loading = true;
-    // shixiao
-    // checkDateExpire
-    // if(queryParams.shixiao) queryParams.status = 3;
-    // if(queryParams.checkDateExpire) queryParams.surplusDay = 3;
-
     getList(queryParams)
       .then(({ data }) => {
         this.data = data.list;
@@ -278,6 +275,7 @@ const state = reactive<any>({
   resetQuery: function () {
     queryFormRef.value.resetFields();
     queryParams.pageNum = 1;
+    queryParams.checkDateExpire = 0;
     nextTick(() => {
       state.handleQuery();
     });

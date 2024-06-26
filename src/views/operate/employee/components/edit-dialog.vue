@@ -110,10 +110,10 @@
             <el-col :span="8">
               <el-form-item
                 label="试用期剩余天数"
-                prop="shiyongLastDate"
+                prop="surplusDay"
                 v-hasRole="['HR']"
               >
-                <el-input v-model="model.shiyongLastDate" disabled />
+                <el-input v-model="model.surplusDay" disabled />
               </el-form-item>
             </el-col>
           </el-row>
@@ -169,7 +169,11 @@
             </el-col>
             <el-col :span="8">
               <el-form-item label="合同期限" prop="contractTimeLimit">
-                <el-input v-model="model.contractTimeLimit" clearable />
+                <el-input
+                  v-model="model.contractTimeLimit"
+                  clearable
+                  placeholder="月份"
+                />
               </el-form-item>
             </el-col>
             <el-col :span="8">
@@ -325,8 +329,8 @@
               </el-form-item>
             </el-col>
           </el-row>
-          <el-form-item label="户籍地址" prop="householdpresentAddress">
-            <el-input v-model="model.householdpresentAddress" clearable />
+          <el-form-item label="户籍地址" prop="householdAddress">
+            <el-input v-model="model.householdAddress" clearable />
           </el-form-item>
           <el-form-item label="现居住地址" prop="presentAddress">
             <el-input v-model="model.presentAddress" clearable />
@@ -337,7 +341,7 @@
           name="anguan"
           v-hasRole="['CASE_SYSTEM_ADMIN']"
         >
-          <el-row :gutter="20">
+          <!--          <el-row :gutter="20">
             <el-col :span="8">
               <el-form-item label="案管标签" prop="caseManageLabels">
                 <el-select
@@ -356,7 +360,7 @@
                 </el-select>
               </el-form-item>
             </el-col>
-          </el-row>
+          </el-row>-->
           <el-form-item label="案管备注" prop="cmRemark">
             <el-input
               type="textarea"
@@ -376,127 +380,6 @@
             />
           </el-form-item>
         </el-collapse-item>
-        <el-collapse-item title="附件" name="fujian">
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-form-item label="简历" prop="jianliUpload">
-                <el-upload
-                  v-model:file-list="model.jianliFile"
-                  :action="uploadPath"
-                  :limit="1"
-                  :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
-                  :on-error="fileUpLoad.onFileUploadError"
-                  :on-remove="(file) => fileUpLoad.onFileRemove(file)"
-                  :on-success="
-                    (response, uploadFile, fileList) =>
-                      fileUpLoad.onFileUploadSuccess(
-                        response,
-                        uploadFile,
-                        fileList
-                      )
-                  "
-                  accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx"
-                >
-                  <el-button type="primary"> 上传附件 </el-button>
-                  <template #file="{ file }">
-                    <div style="display: flex; align-items: center">
-                      <a
-                        class="a-ellipsis"
-                        style="max-width: 160px"
-                        :href="file.url"
-                        target="_blank"
-                      >
-                        {{ file.name }}
-                      </a>
-                      <i-ep-close
-                        style="margin-left: 15px; cursor: pointer"
-                        @click="fileUpLoad.onFileRemove(file)"
-                      />
-                    </div>
-                  </template>
-                </el-upload>
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="入职材料" prop="ruzhicailiaoUpload">
-                <el-upload
-                  v-model:file-list="model.ruzhicailiaoFile"
-                  :action="uploadPath"
-                  :limit="1"
-                  :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
-                  :on-error="fileUpLoad.onFileUploadError"
-                  :on-remove="(file) => fileUpLoad.onFileRemove(file)"
-                  :on-success="
-                    (response, uploadFile, fileList) =>
-                      fileUpLoad.onFileUploadSuccess(
-                        response,
-                        uploadFile,
-                        fileList
-                      )
-                  "
-                  accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx"
-                >
-                  <el-button type="primary"> 上传附件 </el-button>
-                  <template #file="{ file }">
-                    <div style="display: flex; align-items: center">
-                      <a
-                        class="a-ellipsis"
-                        style="max-width: 160px"
-                        :href="file.url"
-                        target="_blank"
-                      >
-                        {{ file.name }}
-                      </a>
-                      <i-ep-close
-                        style="margin-left: 15px; cursor: pointer"
-                        @click="fileUpLoad.onFileRemove(file)"
-                      />
-                    </div>
-                  </template>
-                </el-upload>
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="合同" prop="hetongUpload">
-                <el-upload
-                  v-model:file-list="model.hetongFile"
-                  :action="uploadPath"
-                  :limit="1"
-                  :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
-                  :on-error="fileUpLoad.onFileUploadError"
-                  :on-remove="(file) => fileUpLoad.onFileRemove(file)"
-                  :on-success="
-                    (response, uploadFile, fileList) =>
-                      fileUpLoad.onFileUploadSuccess(
-                        response,
-                        uploadFile,
-                        fileList
-                      )
-                  "
-                  accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx"
-                >
-                  <el-button type="primary"> 上传附件 </el-button>
-                  <template #file="{ file }">
-                    <div style="display: flex; align-items: center">
-                      <a
-                        class="a-ellipsis"
-                        style="max-width: 160px"
-                        :href="file.url"
-                        target="_blank"
-                      >
-                        {{ file.name }}
-                      </a>
-                      <i-ep-close
-                        style="margin-left: 15px; cursor: pointer"
-                        @click="fileUpLoad.onFileRemove(file)"
-                      />
-                    </div>
-                  </template>
-                </el-upload>
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </el-collapse-item>
       </el-collapse>
     </el-form>
     <!-- 弹窗底部操作按钮 -->
@@ -515,11 +398,9 @@ import type { FormInstance } from "element-plus";
 import { keyToValue } from "@/utils";
 import { EmployeeVO } from "@/api/operate/employee/types";
 import { doCreate, doEdit } from "@/api/operate/employee";
-import { uploadPath } from "@/api/case/message";
 import { useUserStoreHook } from "@/store/modules/user";
 import { useRoute } from "vue-router";
 import { hasPermission } from "@/common";
-import { UploadFile } from "element-plus";
 
 interface FeeDialogProp {
   visible: boolean;
@@ -532,12 +413,11 @@ interface FeeDialogProp {
 
 const props = defineProps<FeeDialogProp>();
 const formRef = ref<FormInstance>();
-
 const pageSelectOptions = reactive<any>({
   sexOption: [],
   positionNameOption: [],
   positionStatusOption: [],
-  caseManageLabelsOption: [],
+  // caseManageLabelsOption: [],
   entryTime: "",
   formalTime: "",
   contractDate: "",
@@ -576,7 +456,7 @@ const initModel = {
   entryTime: "",
   formalTime: "",
   probationaryTimeLimit: 0,
-  shiyongLastDate: "",
+  surplusDay: "",
   probationarySalary: 0,
   formalSalary: 0,
   bank: "",
@@ -597,14 +477,14 @@ const initModel = {
   emergencyContact: "",
   emergencyContactRelationship: "",
   emergencyContactPhone: "",
-  householdpresentAddress: "",
+  householdAddress: "",
   presentAddress: "",
-  caseManageLabels: [],
+  // caseManageLabels: [],
   cmRemark: "",
   remark: "",
-  jianliFile: [],
-  ruzhicailiaoFile: [],
-  hetongFile: [],
+  // jianliFile: [],
+  // ruzhicailiaoFile: [],
+  // hetongFile: [],
 };
 // 监听props的变化
 const model = reactive<EmployeeVO>({ ...props.record });
@@ -612,50 +492,6 @@ watch(
   () => props.record,
   (newVal) => Object.assign(model, newVal)
 );
-
-// 文件上传
-const fileUpLoad = reactive({
-  fileType: 1,
-  beforeUpload: function (rawFile: any) {
-    if (rawFile.size / 1024 / 1024 > 10) {
-      ElMessage.error("文件大小不能超过10MB");
-      return false;
-    }
-    return true;
-  },
-  onFileUploadSuccess: function (
-    response: any,
-    uploadFile: UploadFile,
-    fileList: any[]
-  ) {
-    if (response?.data && uploadFile) {
-      const fixedFileType = this.fileType;
-      for (let attachment of fileList) {
-        if (attachment.name === uploadFile.name) {
-          attachment.id = response.data.id;
-          attachment.employeeId = response.data.employeeId;
-          attachment.name = uploadFile.name;
-          attachment.type = fixedFileType;
-          attachment.ossKey = response.data.ossKey;
-          attachment.url = response.data.url;
-          attachment.raw = undefined;
-          attachment.response = undefined;
-          this.fileType = 1;
-          ElMessage.success("文书上传成功: " + attachment.name);
-        }
-      }
-    }
-  },
-  onFileRemove: function (file: any) {
-    /*model.attachments = model.attachments.filter(
-      (item: any) => item.uid !== file.uid
-    );
-    ElMessage.success("文书删除成功。");*/
-  },
-  onFileUploadError: function () {
-    ElMessage.error("上传失败，请重试");
-  },
-});
 
 const route = useRoute();
 const { roles } = useUserStoreHook().user;
@@ -771,8 +607,6 @@ function handleDialogClose() {
   // 关闭弹窗
   visibleState.value = false;
   collapseConfig.value = ["ruzhi", "zhuanzheng"];
-  // 通知父组件
-  // props.handleClose && props.handleClose();
 }
 
 function handleSubmit() {
