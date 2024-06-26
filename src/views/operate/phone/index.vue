@@ -32,7 +32,7 @@
             <el-option
               v-for="i in selectOptions.plaintiffNameOption"
               :key="i.id"
-              :label="`${i.name}（${i.count}案）`"
+              :label="i.name"
               :value="i.id"
             />
           </el-select>
@@ -47,7 +47,7 @@
             <el-option
               v-for="item in selectOptions.batchNameOption"
               :key="item.id"
-              :label="`${item.name}（${item.count}案）`"
+              :label="item.name"
               :value="item.id"
             />
           </el-select>
@@ -62,7 +62,7 @@
             <el-option
               v-for="item in selectOptions.lawyerNameOption"
               :key="item.id"
-              :label="`${item.name}（${item.count}案）`"
+              :label="item.name"
               :value="item.id"
             />
           </el-select>
@@ -99,7 +99,6 @@
           </el-select>
         </el-form-item>
         <el-form-item label="" prop="label">
-          <el-checkbox v-model="queryParams.shixiao" label="显示已失效号码" />
           <el-checkbox
             v-model="queryParams.checkDateExpire"
             label="巡检即将到期"
@@ -158,7 +157,7 @@
             </el-tooltip>
           </template>
         </el-table-column>
-        <el-table-column align="center" fixed="right" label="操作" width="150">
+        <el-table-column align="center" fixed="right" label="操作" width="130">
           <template #default="scope">
             <el-button
               link
@@ -208,6 +207,7 @@ import { nextTick, reactive, ref } from "vue";
 import { PhoneForm, PhonePageQuery, PhoneVO } from "@/api/operate/phone/types";
 import {
   doDelete,
+  getCaseLawyersOption,
   getDetail,
   getList,
   getPhoneUsesOption,
@@ -226,17 +226,30 @@ const state = reactive<any>({
   total: 0,
   dataField: [
     { prop: "phonePerson", label: "号码持卡人", width: 100 },
-    { prop: "phone", label: "电话号码", width: 110 },
+    { prop: "phone", label: "电话号码", width: 120 },
     { prop: "cardOperator", label: "运营商" },
-    { prop: "cardType", label: "主卡/副卡", width: 100 },
-    { prop: "status", label: "状态" },
+    {
+      prop: "cardType",
+      label: "主卡/副卡",
+      width: 100,
+      formatter: (row: any) =>
+        selectOptions.cardTypeOption?.find((i: any) => i.value === row.cardType)
+          ?.label,
+    },
+    {
+      prop: "status",
+      label: "状态",
+      formatter: (row: any) =>
+        selectOptions.statusOption?.find((i: any) => i.value === row.status)
+          ?.label,
+    },
     { prop: "phoneModel", label: "型号" },
     { prop: "phoneUses", label: "用途" },
-    { prop: "plaintiffName", label: "原告" },
-    { prop: "batchOpsName", label: "批次" },
+    { prop: "plaintiffName", label: "原告", width: 100 },
+    { prop: "batchOpsName", label: "批次", width: 100 },
     { prop: "lawyerName", label: "绑定立案人", width: 100 },
     { prop: "balance", label: "余额" },
-    { prop: "checkDate", label: "巡检时间" },
+    { prop: "checkDate", label: "巡检时间", width: 120 },
     { prop: "surplusDay", label: "巡检剩余天数", width: 110 },
     { prop: "storagePoint", label: "存放点" },
     { prop: "wxData", label: "微信账号/密码", width: 120 },
@@ -273,7 +286,6 @@ const state = reactive<any>({
     this.selectIds = selection.map((item: any) => item.id);
   },
   warningWord: function ({ row }: { row: any }) {
-    console.log(row);
     if (row.surplusDay <= 5) {
       return { color: "red" };
     }
@@ -312,9 +324,8 @@ const selectOptions = reactive<any>({
     });
     listBatches().then(({ data }) => {
       this.batchNameOption = data;
-      // renewOptionList(data, queryParams.batchIds, batchList);
     });
-    listCaseLawyers().then(({ data }) => {
+    getCaseLawyersOption().then(({ data }) => {
       this.lawyerNameOption = data;
     });
   },

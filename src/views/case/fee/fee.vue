@@ -336,15 +336,9 @@ onMounted(() => {
         sticky
         @selection-change="handleSelectionChange"
       >
-        <el-table-column
-          align="center"
-          label="案件ID"
-          prop="caseId"
-          width="100"
-        />
         <el-table-column align="center" label="被告" prop="defendantName">
           <template #default="{ row }">
-            <div>ID:{{ row.defendantId }}</div>
+            <div>案件ID:{{ row.caseId }}</div>
             姓名:{{ row.defendantName }}
           </template>
         </el-table-column>
@@ -352,8 +346,10 @@ onMounted(() => {
         <el-table-column align="center" label="缴费金额" prop="feeAmount" />
         <el-table-column align="center" label="来源" prop="form">
           <template #default="{ row }">
-            <div>ID：{{ row.infoId }}</div>
-            <div>渠道：{{ row.infoSource }}</div>
+            <template v-if="!!row.infoId">
+              <div>ID：{{ row.infoId }}</div>
+              <div>渠道：{{ row.infoSource }}</div>
+            </template>
           </template>
         </el-table-column>
         <el-table-column align="center" label="文书内容" prop="content">
@@ -380,7 +376,7 @@ onMounted(() => {
               v-if="
                 row.feeAttachments?.length ||
                 row.otherAttachments?.length ||
-                (row.links?.length && row.links[0] !== '')
+                (row.links?.length && row.links[0])
               "
               align="left"
               style="max-height: 150px; padding: 10px; overflow: auto"
@@ -433,6 +429,11 @@ onMounted(() => {
         <el-table-column align="center" label="律师" prop="lawyerName" />
         <el-table-column align="center" label="创建人" prop="createUserName" />
         <el-table-column align="center" label="处理人" prop="updateUserName" />
+        <el-table-column
+          align="center"
+          label="缴费时间"
+          prop="feePaymentDate"
+        />
         <el-table-column align="center" label="备注" prop="remarks" />
         <el-table-column align="center" fixed="right" label="操作" width="130">
           <template #default="scope">

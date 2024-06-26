@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import { nextTick, reactive, ref } from "vue";
 import { AnswerForm, AnswerPageQuery, AnswerVO } from "@/api/case/answer/types";
-import { createUserNameDistribution } from "@/api/case/message";
 import {
   doDelete,
   getDetail,
   getLabelOption,
   getList,
+  getAnswerUserIdOption,
 } from "@/api/case/answer";
 import editDialog from "./components/edit-dialog.vue";
 import { listAllCaseLawyers } from "@/api/case/misc";
@@ -31,6 +31,7 @@ const state = reactive<any>({
   removeIds: [],
   total: 0,
   dataField: [
+    { prop: "id", label: "工单ID", width: 80 },
     { prop: "callTime", label: "来电时间", width: 160 },
     { prop: "callPhone", label: "来电号码", width: 120 },
     { prop: "callType", label: "来电类型" },
@@ -38,10 +39,22 @@ const state = reactive<any>({
     { prop: "type", label: "录入类型" },
     { prop: "callName", label: "来电人姓名" },
     { prop: "callDemands", label: "来电诉求", slot: "callDemands" },
-    { prop: "lawyerName", label: "律师" },
     { prop: "answerUserName", label: "接听号码", slot: "answerUserName" },
     { prop: "label", label: "自定义标签" },
-    { prop: "duration", label: "接听时长" },
+    {
+      prop: "duration",
+      label: "接听时长",
+      formatter: (row: any) => {
+        let hh = Math.floor((Number(row.duration) / 60 / 60) % 24);
+        let mm = Math.floor((Number(row.duration) / 60) % 60);
+        let ss = Math.floor(Number(row.duration) % 60);
+        //如果小于10 则在前边进行补零 如果大于10 则不需要补零
+        let h = hh < 10 ? "0" + hh : hh;
+        let m = mm < 10 ? "0" + mm : mm;
+        let s = ss < 10 ? "0" + ss : ss;
+        return `${h}:${m}:${s}`;
+      },
+    },
   ],
   data: [],
   handleQuery: function () {
@@ -76,7 +89,7 @@ const queryParams = reactive<AnswerPageQuery>({
 
 const selectOptions = reactive<any>({
   labelOption: [],
-  UserNameOption: [],
+  getAnswerUserIdOption: [],
   callTypeOption: [
     { label: "法院", value: 1 },
     { label: "被告", value: 2 },
@@ -92,8 +105,8 @@ const selectOptions = reactive<any>({
       }));
     });
   },
-  getUserNameOptionsFun: function () {
-    createUserNameDistribution(queryParams).then(({ data }) => {
+  getAnswerUserIdOptionFun: function () {
+    getAnswerUserIdOption(queryParams).then(({ data }) => {
       this.UserNameOption = data;
     });
   },
@@ -104,7 +117,7 @@ const selectOptions = reactive<any>({
   },
   getAll: function () {
     this.getLabelOptionFun();
-    this.getUserNameOptionsFun();
+    this.getAnswerUserIdOptionFun();
     this.getPushUserIdOptionFun();
   },
 });
@@ -350,8 +363,8 @@ onMounted(() => {
                   text
                   size="small"
                   style="color: #409eff; cursor: pointer"
-                  >查看</el-button
-                >
+                  >查看
+                </el-button>
               </template>
             </el-popover>
           </template>

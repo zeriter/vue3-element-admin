@@ -57,3 +57,11 @@ export function getPhoneUsesOption() {
     method: "get",
   });
 }
+
+//绑定立案人
+export function getCaseLawyersOption() {
+  return request({
+    url: "/api/v1/case/misc/listAllCaseLawyersAndAssistant",
+    method: "get",
+  });
+}

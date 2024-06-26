@@ -6,6 +6,17 @@
     @close="handleDialogClose"
   >
     <el-form ref="formRef" :model="model" :rules="rules" label-width="100px">
+      <div style="margin-bottom: 20px" v-if="model.infoSource === '短信'">
+        <el-text type="info">{{ model.content }}</el-text>
+        <a
+          v-if="model.links"
+          :href="model.links[0]"
+          class="a-ellipsis"
+          target="_blank"
+          style="display: block; max-width: 790px"
+          >{{ model.links[0] }}
+        </a>
+      </div>
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="缴费日期" prop="feePaymentDate">
@@ -63,20 +74,15 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="特殊缴费标签" prop="feeLabel">
-            <el-select
-              v-model.trim="model.feeLabel"
-              allow-create
-              clearable
-              filterable
-            >
-              <el-option
-                v-for="item in pageSelectOptions.feeLabelOption"
-                :key="item.name"
-                :label="`${item.name ? item.name : '未设置'}`"
-                :value="item.name ? item.name : '未设置'"
-              />
-            </el-select>
+          <el-form-item label="缴费记录" prop="lishi">
+            <div v-if="!!model.lishi">
+              {{ model.lishi.feePaymentDate }}
+              <span class="fengefu">|</span>
+              {{ model.lishi.feeType }}
+              <span class="fengefu">|</span>
+              {{ model.lishi.feeAmount }} 元
+            </div>
+            <div v-else>无</div>
           </el-form-item>
         </el-col>
       </el-row>
@@ -105,13 +111,20 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item label="备注" prop="remarks">
-        <el-input
-          v-model="model.remarks"
-          placeholder="输入备注"
-          rows="2"
-          type="textarea"
-        />
+      <el-form-item label="特殊缴费标签" prop="feeLabel">
+        <el-select
+          v-model.trim="model.feeLabel"
+          allow-create
+          clearable
+          filterable
+        >
+          <el-option
+            v-for="item in pageSelectOptions.feeLabelOption"
+            :key="item.name"
+            :label="`${item.name ? item.name : '未设置'}`"
+            :value="item.name ? item.name : '未设置'"
+          />
+        </el-select>
       </el-form-item>
       <el-row :gutter="20">
         <el-col :span="12">
@@ -167,19 +180,15 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item label="缴费记录" prop="lishi">
-        <!-- 空div不要删，用于数据换行 -->
-        <div>
-          <div v-for="feePayment of model.lishi" :key="feePayment.id">
-            {{ feePayment.feePaymentDate }}
-            <span class="fengefu">|</span>
-            {{ feePayment.feeType }}
-            <span class="fengefu">|</span>
-            {{ feePayment.feeAmount }} 元
-          </div>
-        </div>
-      </el-form-item>
 
+      <el-form-item label="备注" prop="remarks">
+        <el-input
+          v-model="model.remarks"
+          placeholder="输入备注"
+          rows="2"
+          type="textarea"
+        />
+      </el-form-item>
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="附件展示" prop="attachments">
@@ -246,21 +255,6 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item
-        label="短信内容"
-        prop="content"
-        v-if="model.infoSource === '短信'"
-      >
-        <el-input type="textarea" v-model="model.content" readonly />
-        缴费链接：
-        <a
-          v-if="model.links[0]"
-          :href="model.links[0]"
-          class="a-ellipsis"
-          target="_blank"
-          >{{ model.links[0] }}
-        </a>
-      </el-form-item>
     </el-form>
 
     <template #footer>
@@ -490,13 +484,13 @@ function formatDate(date?: Date) {
 function updateFeepayment(caseId: number | string | undefined) {
   if (!caseId) return;
   listCaseFeePayments(caseId).then(({ data }) => {
-    model.lishi = data.map((item) => {
-      return {
-        feePaymentDate: item.feePaymentDate,
-        feeType: item.feeType,
-        feeAmount: item.feeAmount,
+    if (data.length) {
+      model.lishi = {
+        feePaymentDate: data[0].feePaymentDate,
+        feeType: data[0].feeType,
+        feeAmount: data[0].feeAmount,
       };
-    });
+    }
   });
 }
 
