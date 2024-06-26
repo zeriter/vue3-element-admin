@@ -365,6 +365,7 @@ function opendialog(row?: PhoneVO) {
 
 function handledialogSuccess() {
   state.handleQuery();
+  selectOptions.getPhoneUsesOptionFun();
 }
 
 function handledialogClose() {

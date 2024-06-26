@@ -5,7 +5,7 @@
     width="800px"
     @close="handleDialogClose"
   >
-    <el-form ref="formRef" :model="model" :rules="rules" label-width="100px">
+    <el-form ref="formRef" :model="model" :rules="rules" label-width="110px">
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="持卡人" prop="phonePerson">
@@ -32,6 +32,17 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
+          <el-form-item
+            label="主卡手机号"
+            prop="parentPhone"
+            v-if="model.cardType == 1"
+          >
+            <el-input v-model="model.parentPhone" clearable />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
           <el-form-item label="运营商" prop="cardOperator">
             <el-select v-model="model.cardOperator" clearable>
               <el-option
@@ -43,25 +54,12 @@
             </el-select>
           </el-form-item>
         </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="状态" prop="status">
-            <el-select v-model="model.status" clearable>
-              <el-option
-                v-for="item in pageSelectOptions.statusOption"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
         <el-col :span="12">
           <el-form-item label="用途" prop="phoneUses">
             <el-select
               v-model="model.phoneUses"
               allow-create
+              default-first-option
               fit-input-width
               filterable
               multiple
@@ -167,6 +165,20 @@
           </el-form-item>
         </el-col>
       </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="状态" prop="status">
+            <el-select v-model="model.status" clearable>
+              <el-option
+                v-for="item in pageSelectOptions.statusOption"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
       <el-form-item label="月租说明" prop="description">
         <el-input v-model="model.description" rows="2" type="textarea" />
       </el-form-item>
@@ -175,7 +187,7 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button type="primary" @click="handleSubmit()">确 定</el-button>
-        <el-button @click="handleDialogClose">取 消</el-button>
+        <el-button @click="visibleState = false">取 消</el-button>
       </div>
     </template>
   </el-dialog>
@@ -306,10 +318,6 @@ function handleDialogClose() {
   // 重置form
   formRef.value?.resetFields();
   Object.assign(model, initModel);
-  // 关闭弹窗
-  visibleState.value = false;
-  // 通知父组件
-  // props.handleClose && props.handleClose();
 }
 
 function handleSubmit() {
@@ -319,7 +327,7 @@ function handleSubmit() {
       submitAction(model as any as PhoneForm).then(() => {
         ElMessage.success("操作成功");
         // 关闭弹窗
-        handleDialogClose();
+        visibleState.value = false;
         // 通知父组件
         props.handleSuccess && props.handleSuccess(model);
       });

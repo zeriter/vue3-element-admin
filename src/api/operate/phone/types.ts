@@ -32,7 +32,8 @@ export interface PhoneVO {
 export interface PhoneForm {
   id?: number;
   phonePerson: string;
-  phone: string;
+  phone?: string;
+  parentPhone?: string;
   cardType: number;
   cardOperator: string;
   status: number;
