@@ -92,9 +92,9 @@
           >
             <el-option
               v-for="item in selectOptions.phoneUsesOption"
-              :key="item"
-              :label="item"
-              :value="item"
+              :key="item.id"
+              :label="item.name"
+              :value="item.name"
             />
           </el-select>
         </el-form-item>

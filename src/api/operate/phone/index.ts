@@ -1,5 +1,6 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
+import qs from "qs";
 import { PhoneForm, PhonePageQuery, PhoneVO } from "@/api/operate/phone/types";
 
 const root_path = "/api/v1/ops/phone/manage/";
@@ -12,6 +13,9 @@ export function getList(
     url: root_path + "page",
     method: "get",
     params: queryParams,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
   });
 }
 

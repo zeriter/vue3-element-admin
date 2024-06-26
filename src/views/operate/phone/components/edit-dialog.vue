@@ -62,16 +62,16 @@
             <el-select
               v-model="model.phoneUses"
               allow-create
+              fit-input-width
               filterable
               multiple
               clearable
-              default-first-option
             >
               <el-option
                 v-for="item in pageSelectOptions.phoneUsesOption"
-                :key="item"
-                :label="item"
-                :value="item"
+                :key="item.id"
+                :label="item.name"
+                :value="item.name"
               />
             </el-select>
           </el-form-item>
