@@ -13,7 +13,7 @@
               v-model:file-list="form.jianliFile"
               action="/prod-api/api/v1/files/other"
               :data="{ fileType: 1 }"
-              :limit="1"
+              :limit="10"
               :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
               :on-error="fileUpLoad.onFileUploadError"
               :on-remove="(file) => fileUpLoad.onFileRemove(file, 3)"
@@ -26,7 +26,7 @@
                     3
                   )
               "
-              accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx"
+              accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx, .zip"
             >
               <el-button type="primary"> 上传附件</el-button>
               <template #file="{ file }">
@@ -53,7 +53,7 @@
             <el-upload
               v-model:file-list="form.ruzhicailiaoFile"
               :action="uploadPath"
-              :limit="1"
+              :limit="10"
               :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
               :on-error="fileUpLoad.onFileUploadError"
               :on-remove="(file) => fileUpLoad.onFileRemove(file, 2)"
@@ -70,7 +70,6 @@
             >
               <el-button type="primary"> 上传附件</el-button>
               <template #file="{ file }">
-                {{ file }}
                 <div style="display: flex; align-items: center">
                   <a
                     class="a-ellipsis"
@@ -94,7 +93,7 @@
             <el-upload
               v-model:file-list="form.hetongFile"
               :action="uploadPath"
-              :limit="1"
+              :limit="10"
               :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
               :on-error="fileUpLoad.onFileUploadError"
               :on-remove="(file) => fileUpLoad.onFileRemove(file, 1)"
@@ -143,11 +142,16 @@
 <script setup lang="ts">
 import { uploadPath } from "@/api/case/message";
 import { type FormInstance, UploadFile } from "element-plus";
-import { saveFile, uploadFileApi } from "@/api/operate/employee";
+import { saveFile } from "@/api/operate/employee";
 import { ref } from "vue";
-import { keyToValue } from "@/utils";
 
-const props = defineProps(["visible", "title", "rowId", "fileData"]);
+const props = defineProps([
+  "visible",
+  "title",
+  "rowId",
+  "fileData",
+  "handleSuccess",
+]);
 
 const emit = defineEmits(["update:visible"]);
 let visibleState = computed({
@@ -158,26 +162,27 @@ let visibleState = computed({
 });
 const formRef = ref<FormInstance>();
 
-const initForm = {
-  jianliFile: [],
-  ruzhicailiaoFile: [],
-  hetongFile: [],
+const initForm = () => {
+  return {
+    jianliFile: [],
+    ruzhicailiaoFile: [],
+    hetongFile: [],
+  };
 };
-const form = reactive<any>({ ...initForm });
+const form = reactive<any>(initForm());
 watch(
   () => props.fileData,
   (newVal) => {
     newVal.forEach((item: any) => {
-      console.log(item);
       if (item.type == 3) {
         form.jianliFile.push(item);
       }
-      /*if(item.type==2){
-      form.ruzhicailiaoFile[0] = item;
-    }
-    if(item.type==1){
-      form.hetongFile[0] = item;
-    }*/
+      if (item.type == 2) {
+        form.ruzhicailiaoFile.push(item);
+      }
+      if (item.type == 1) {
+        form.hetongFile.push(item);
+      }
     });
     console.log(form);
   }
@@ -201,19 +206,12 @@ const fileUpLoad = reactive({
     if (response?.data && uploadFile) {
       for (let attachment of fileList) {
         if (attachment.name === uploadFile.name) {
-          let formName =
-            type == 1
-              ? form.hetongFile
-              : type == 2
-              ? form.ruzhicailiaoFile
-              : form.jianliFile;
-          console.log(response.data);
-          // formName.type = type;
-          // formName.push(response.data)
-          formName[formName.length - 1].type = type;
-          // keyToValue(formName,response.data);
-          // formName.name = uploadFile.name;
-          console.log(formName);
+          // console.log(response.data)
+          attachment.type = type;
+          attachment.ossKey = response.data.ossKey;
+          attachment.url = response.data.url;
+          delete attachment.response;
+          delete attachment.raw;
           ElMessage.success("文书上传成功: " + attachment.name);
         }
       }
@@ -246,22 +244,20 @@ const fileUpLoad = reactive({
 function handleDialogClose() {
   // 重置form
   formRef.value?.resetFields();
-  Object.assign(form, initForm);
-  console.log(initForm);
-  console.log(form);
+  Object.assign(form, initForm());
 }
 
 function handleSubmit() {
-  let data = [];
-  form.jianliFile.name && data.push(form.jianliFile);
-  form.ruzhicailiaoFile.name && data.push(form.ruzhicailiaoFile);
-  form.hetongFile.name && data.push(form.hetongFile);
+  let data: any = [];
+  form.jianliFile.length && data.push(...form.jianliFile);
+  form.ruzhicailiaoFile.length && data.push(...form.ruzhicailiaoFile);
+  form.hetongFile.length && data.push(...form.hetongFile);
   saveFile({ id: props.rowId, caseManageLabels: data }).then(() => {
     ElMessage.success("操作成功");
     // 关闭弹窗
     visibleState.value = false;
     // 通知父组件
-    // props.handleSuccess && props.handleSuccess(model);
+    props.handleSuccess && props.handleSuccess();
   });
 }
 </script>

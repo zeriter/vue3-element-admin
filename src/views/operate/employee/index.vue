@@ -48,7 +48,7 @@
             <el-option
               v-for="i in selectOptions.caseManageLabelsOption"
               :key="i.id"
-              :label="i.label"
+              :label="i.name"
               :value="i.id"
             />
           </el-select>
@@ -151,7 +151,12 @@
               </el-icon>
               编辑
             </el-button>
-            <el-button link size="small" type="primary">
+            <el-button
+              link
+              size="small"
+              type="primary"
+              @click="dabiaoDialog.open(row.id)"
+            >
               <el-icon>
                 <Star />
               </el-icon>
@@ -183,7 +188,39 @@
       :title="upLoadDialog.title"
       :rowId="upLoadDialog.rowId"
       :fileData="upLoadDialog.fileData"
+      :handleSuccess="handledialogSuccess"
     />
+
+    <el-dialog
+      v-model="dabiaoDialog.visible"
+      :title="dabiaoDialog.title"
+      width="300px"
+      @close="dabiaoDialog.close()"
+    >
+      <el-select
+        v-model="dabiaoDialog.caseManageLabels"
+        filterable
+        clearable
+        multiple
+        allow-create
+        default-first-option
+      >
+        <el-option
+          v-for="item in selectOptions.caseManageLabelsOption"
+          :key="item.id"
+          :label="item.name"
+          :value="item.name"
+        />
+      </el-select>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="dabiaoDialog.submit()"
+            >确 定</el-button
+          >
+          <el-button @click="dabiaoDialog.visible = false">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -195,6 +232,7 @@ import {
   EmployeeVO,
 } from "@/api/operate/employee/types";
 import {
+  createCaseManageLabel,
   // doDelete,
   getDetail,
   getLabelOption,
@@ -269,7 +307,6 @@ const state = reactive<any>({
     });
   },
 });
-
 const queryFormRef = ref(ElForm); // 查询表单
 const queryParams = reactive<EmployeePageQuery>({
   pageNum: 1,
@@ -283,6 +320,7 @@ const selectOptions = reactive<any>({
     { label: "女", value: 1 },
   ],
   caseManageLabelsOption: [],
+  caseManageLabels: [],
   positionStatusOption: [
     { label: "在职", value: 0 },
     { label: "离职", value: 1 },
@@ -382,6 +420,35 @@ const upLoadDialog = reactive({
     this.rowId = rowId;
     getDetail(rowId).then(({ data }) => {
       this.fileData = data.employeeAttachments;
+    });
+  },
+});
+
+const dabiaoDialog = reactive({
+  visible: false,
+  title: "打标",
+  rowId: 0,
+  caseManageLabels: [],
+  open: function (rowId: number) {
+    this.visible = true;
+    this.rowId = rowId;
+    getDetail(rowId).then(({ data }) => {
+      this.caseManageLabels = data.caseManageLabels.map(
+        (i: any) => i.labelName
+      );
+    });
+  },
+  close: function () {
+    this.caseManageLabels = [];
+  },
+  submit: function () {
+    let data = {
+      id: this.rowId,
+      caseManageLabels: this.caseManageLabels,
+    };
+    createCaseManageLabel(data).then(({ data }) => {
+      this.visible = false;
+      state.handleQuery();
     });
   },
 });

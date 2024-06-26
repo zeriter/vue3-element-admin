@@ -45,8 +45,17 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="职位" prop="positionName">
-                <el-select v-model="model.positionName" clearable>
+              <el-form-item label="职位" prop="positionId">
+                <el-select
+                  v-model="model.positionId"
+                  clearable
+                  @change="
+                    model.positionName =
+                      pageSelectOptions.positionNameOption.find(
+                        (i: any) => i.id == model.positionId
+                      ).name
+                  "
+                >
                   <el-option
                     v-for="item in pageSelectOptions.positionNameOption"
                     :key="item.id"
@@ -451,6 +460,7 @@ const initModel = {
   idCard: "",
   age: 0,
   phone: "",
+  positionId: 0,
   positionName: "",
   positionStatus: 0,
   entryTime: "",
@@ -493,7 +503,6 @@ watch(
   (newVal) => Object.assign(model, newVal)
 );
 
-const route = useRoute();
 const { roles } = useUserStoreHook().user;
 // 校验规则
 const rules = reactive({
@@ -532,7 +541,7 @@ const rules = reactive({
       trigger: "blur",
     },
   ],
-  positionName: [{ required: true, message: "职位必填", trigger: "blur" }],
+  positionId: [{ required: true, message: "职位必填", trigger: "blur" }],
   positionStatus: [
     { required: true, message: "在职状态必填", trigger: "blur" },
   ],
@@ -611,7 +620,6 @@ function handleDialogClose() {
 
 function handleSubmit() {
   formRef.value?.validate((valid: any) => {
-    console.log(valid);
     if (valid && model) {
       let submitAction = model.id ? doEdit : doCreate;
       submitAction(model as any as EmployeeVO).then(() => {

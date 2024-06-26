@@ -87,3 +87,12 @@ export function saveFile(data: any) {
     data: data,
   });
 }
+
+// 案管打标
+export function createCaseManageLabel(data: any) {
+  return request({
+    url: root_path + "addOrUpdate/caseMangeLabel",
+    method: "post",
+    data: data,
+  });
+}

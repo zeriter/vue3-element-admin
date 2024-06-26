@@ -20,6 +20,7 @@ export interface EmployeeVO {
   idCard?: string;
   age?: number;
   phone?: string;
+  positionId?: number;
   positionName?: string;
   positionStatus?: number;
   entryTime?: string;
