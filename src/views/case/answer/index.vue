@@ -7,6 +7,7 @@ import {
   getLabelOption,
   getList,
   getAnswerUserIdOption,
+  getCaseLawyersOption,
 } from "@/api/case/answer";
 import editDialog from "./components/edit-dialog.vue";
 import { listAllCaseLawyers } from "@/api/case/misc";
@@ -111,7 +112,7 @@ const selectOptions = reactive<any>({
     });
   },
   getPushUserIdOptionFun: function () {
-    listAllCaseLawyers().then(({ data }) => {
+    getCaseLawyersOption().then(({ data }) => {
       this.pushUserIdOption = data;
     });
   },

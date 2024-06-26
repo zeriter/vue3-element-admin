@@ -3,11 +3,10 @@ export interface PhonePageQuery extends PageQuery {
   phone?: string;
   cardOperator?: string;
   plaintiffId?: number;
-  batchIds?: number;
+  batchId?: number;
   lawyerId?: number;
   status?: number;
   phoneUses?: number;
-  shixiao?: boolean;
   checkDateExpire?: number;
 }
 
@@ -43,7 +42,7 @@ export interface PhoneForm {
   plaintiffId: number;
   plaintiffName?: string;
   batchId: number;
-  batchName?: string;
+  batchOpsName?: string;
   lawyerId: number;
   lawyerName?: string;
   wxData?: string;

@@ -15,19 +15,19 @@ export interface EmployeePageQuery extends PageQuery {
 
 export interface EmployeeVO {
   id?: number;
-  userName: string;
-  sex: number;
-  idCard: string;
-  age: number;
-  phone: string;
-  positionName: string;
-  positionStatus: number;
-  entryTime: string;
+  userName?: string;
+  sex?: number;
+  idCard?: string;
+  age?: number;
+  phone?: string;
+  positionName?: string;
+  positionStatus?: number;
+  entryTime?: string;
   formalTime?: string;
-  probationaryTimeLimit: number;
+  probationaryTimeLimit?: number;
   surplusDay?: string;
-  probationarySalary: number;
-  formalSalary: number;
+  probationarySalary?: number;
+  formalSalary?: number;
   bank?: string;
   bankCard?: string;
   contractNumber?: string;
@@ -58,19 +58,19 @@ export interface EmployeeVO {
 
 export interface EmployeeForm {
   id?: number;
-  userName: string;
-  sex: number;
-  idCard: string;
-  age: number;
-  phone: string;
-  positionName: string;
-  positionStatus: number;
-  entryTime: string;
+  userName?: string;
+  sex?: number;
+  idCard?: string;
+  age?: number;
+  phone?: string;
+  positionName?: string;
+  positionStatus?: number;
+  entryTime?: string;
   formalTime?: string;
-  probationaryTimeLimit: number;
+  probationaryTimeLimit?: number;
   surplusDay?: string;
-  probationarySalary: number;
-  formalSalary: number;
+  probationarySalary?: number;
+  formalSalary?: number;
   bank?: string;
   bankCard?: string;
   contractNumber?: string;

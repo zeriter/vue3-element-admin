@@ -336,15 +336,23 @@ onMounted(() => {
         sticky
         @selection-change="handleSelectionChange"
       >
-        <el-table-column align="center" label="被告" prop="defendantName">
+        <el-table-column
+          align="center"
+          label="被告"
+          prop="defendantName"
+          width="120"
+        >
           <template #default="{ row }">
-            <div>案件ID:{{ row.caseId }}</div>
-            姓名:{{ row.defendantName }}
+            <template v-if="!!row.caseId">
+              <div>案件ID:{{ row.caseId }}</div>
+              <div>姓名:{{ row.defendantName }}</div>
+            </template>
+            <div v-else>未关联案件</div>
           </template>
         </el-table-column>
         <el-table-column align="center" label="缴费状态" prop="feeStatus" />
         <el-table-column align="center" label="缴费金额" prop="feeAmount" />
-        <el-table-column align="center" label="来源" prop="form">
+        <el-table-column align="center" label="来源" prop="form" width="110">
           <template #default="{ row }">
             <template v-if="!!row.infoId">
               <div>ID：{{ row.infoId }}</div>

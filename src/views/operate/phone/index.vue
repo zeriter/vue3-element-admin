@@ -3,10 +3,14 @@
     <div class="search-container">
       <el-form ref="queryFormRef" :inline="true" :model="queryParams">
         <el-form-item label="持卡人" prop="phonePerson">
-          <el-input v-model="queryParams.phonePerson" clearable />
+          <el-input
+            v-model="queryParams.phonePerson"
+            class="!w-[200px]"
+            clearable
+          />
         </el-form-item>
         <el-form-item label="手机号" prop="phone">
-          <el-input v-model="queryParams.phone" clearable />
+          <el-input v-model="queryParams.phone" class="!w-[200px]" clearable />
         </el-form-item>
         <el-form-item label="运营商" prop="cardOperator">
           <el-select
@@ -37,9 +41,9 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="批次" prop="batchIds">
+        <el-form-item label="批次" prop="batchId">
           <el-select
-            v-model="queryParams.batchIds"
+            v-model="queryParams.batchId"
             class="!w-[150px]"
             clearable
             filterable

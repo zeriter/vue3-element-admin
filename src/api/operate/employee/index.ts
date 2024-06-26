@@ -71,9 +71,18 @@ export function getPositionOption() {
 }
 
 // 上传文件
-export function uploadFile(data: any) {
+export function uploadFileApi(data: any) {
   return request({
     url: "/api/v1/files/other",
+    method: "post",
+    data: data,
+  });
+}
+
+// 保存文件
+export function saveFile(data: any) {
+  return request({
+    url: root_path + "addOrUpdate/attachment",
     method: "post",
     data: data,
   });

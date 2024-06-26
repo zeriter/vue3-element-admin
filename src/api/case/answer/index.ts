@@ -59,9 +59,9 @@ export function getLabelOption() {
 }
 
 //推送对象
-export function getPushUserIdOption() {
+export function getCaseLawyersOption() {
   return request({
-    url: "/api/v1/ops/wechat/group/" + "listOpsWechatGroup",
+    url: "/api/v1/case/misc/listAllCaseLawyersAndAssistant",
     method: "get",
   });
 }

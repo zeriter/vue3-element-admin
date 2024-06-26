@@ -3,7 +3,11 @@
     <div class="search-container">
       <el-form ref="queryFormRef" :inline="true" :model="queryParams">
         <el-form-item label="姓名" prop="userName">
-          <el-input v-model="queryParams.userName" clearable />
+          <el-input
+            v-model="queryParams.userName"
+            class="!w-[120px]"
+            clearable
+          />
         </el-form-item>
         <el-form-item label="职位" prop="positionId">
           <el-select
@@ -116,9 +120,6 @@
         :data="state.data"
         :height="tableHeight"
         sticky
-        @selection-change="
-          (selection) => state.handleSelectionChange(selection)
-        "
       >
         <el-table-column
           v-for="i in state.dataField"
@@ -128,7 +129,12 @@
         />
         <el-table-column align="center" fixed="right" label="操作" width="200">
           <template #default="{ row }">
-            <el-button link size="small" type="primary">
+            <el-button
+              link
+              size="small"
+              type="primary"
+              @click="upLoadDialog.open(row.id)"
+            >
               <el-icon>
                 <Upload />
               </el-icon>
@@ -172,6 +178,12 @@
       :selectOptions="selectOptions"
       :title="dialog.title"
     />
+    <upload-dialog
+      v-model:visible="upLoadDialog.visible"
+      :title="upLoadDialog.title"
+      :rowId="upLoadDialog.rowId"
+      :fileData="upLoadDialog.fileData"
+    />
   </div>
 </template>
 
@@ -190,6 +202,7 @@ import {
   getPositionOption,
 } from "@/api/operate/employee";
 import editDialog from "./components/edit-dialog.vue";
+import uploadDialog from "./components/upload.vue";
 import { Upload, Edit, Star } from "@element-plus/icons-vue";
 
 defineOptions({
@@ -331,7 +344,7 @@ watchEffect(() => {
 const dialog = reactive<{
   visible: boolean;
   title: string;
-  record: EmployeeForm | null;
+  record: any | null;
 }>({
   visible: false,
   title: "",
@@ -358,6 +371,20 @@ function handledialogSuccess() {
 function handledialogClose() {
   dialog.record = null;
 }
+
+const upLoadDialog = reactive({
+  visible: false,
+  title: "附件上传",
+  rowId: 0,
+  fileData: [],
+  open: function (rowId: number) {
+    this.visible = true;
+    this.rowId = rowId;
+    getDetail(rowId).then(({ data }) => {
+      this.fileData = data.employeeAttachments;
+    });
+  },
+});
 
 const tableHeight = ref(550);
 const dataTableRef = ref(ElForm);

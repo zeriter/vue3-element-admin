@@ -113,7 +113,7 @@
               v-model="model.batchId"
               clearable
               filterable
-              @change="(value)=>{model.batchName = pageSelectOptions.batchNameOption.find((item:any)=>item.id === value).name}"
+              @change="(value)=>{model.batchOpsName = pageSelectOptions.batchNameOption.find((item:any)=>item.id === value).name}"
             >
               <el-option
                 v-for="item in pageSelectOptions.batchNameOption"
