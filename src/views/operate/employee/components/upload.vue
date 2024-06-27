@@ -28,7 +28,7 @@
               "
               accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx, .zip"
             >
-              <el-button type="primary"> 上传附件</el-button>
+              <el-button type="primary" v-hasRole="['HR']"> 上传附件</el-button>
               <template #file="{ file }">
                 <div style="display: flex; align-items: center">
                   <a
@@ -40,6 +40,7 @@
                     {{ file.name }}
                   </a>
                   <i-ep-close
+                    v-hasRole="['HR']"
                     style="margin-left: 15px; cursor: pointer"
                     @click="fileUpLoad.onFileRemove(file, 3)"
                   />

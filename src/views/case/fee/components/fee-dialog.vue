@@ -106,7 +106,7 @@
               range-separator="~"
               start-placeholder="开始时间"
               type="datetime"
-              value-format="YYYY-MM-DD hh:mm:ss"
+              value-format="YYYY-MM-DD HH:mm:ss"
             />
           </el-form-item>
         </el-col>
