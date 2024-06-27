@@ -134,14 +134,16 @@ const state = reactive<any>({
     { prop: "uploader", label: "上传人" },
     { prop: "uploadTime", label: "上传时间" },
     { prop: "fileName", label: "文件名" },
-    { prop: "fileSize", label: "文件大小" },
-    { prop: "fileLine", label: "行数" },
     { prop: "beigao", label: "去重后被告人数" },
     {
       prop: "jindu",
       label: "筛查进度",
       formatter: (row: any) => {
-        return (row.completeLine / row.fileLine) * 100 + "%";
+        return (
+          (row.completeLine / row.fileLine) * 100 +
+          "%" +
+          `（${row.completeLine}/${row.fileLine}）`
+        );
       },
     },
   ],
