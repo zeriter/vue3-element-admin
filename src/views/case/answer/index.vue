@@ -10,7 +10,6 @@ import {
   getCaseLawyersOption,
 } from "@/api/case/answer";
 import editDialog from "./components/edit-dialog.vue";
-import { listAllCaseLawyers } from "@/api/case/misc";
 // import mySelectForm from "@/components/SelectForm.vue"
 
 defineOptions({
@@ -18,16 +17,73 @@ defineOptions({
   inheritAttrs: false,
 });
 
-const state = reactive<any>({
-  /*selectFormField: [
-    {prop: "callTime", label: "来电时间", type: 'input'},
-    {prop: "type", label: "类型", type: 'select'},
+const queryFormRef = ref(ElForm); // 查询表单
+const queryParams = reactive<AnswerPageQuery>({
+  pageNum: 1,
+  pageSize: 10,
+});
+
+const selectOptions = reactive<any>({
+  labelOption: [],
+  getAnswerUserIdOption: [],
+  callTypeOption: [
+    { label: "法院", value: 1 },
+    { label: "被告", value: 2 },
+    { label: "送达", value: 3 },
   ],
-  selectFormObj: {},
+  pushUserIdOption: [],
+  callTimeRange: "",
+  getLabelOptionFun: function () {
+    getLabelOption().then((res) => {
+      this.labelOption = res.data.map((item: any) => ({
+        name: item.name,
+        count: item.count,
+      }));
+    });
+  },
+  getAnswerUserIdOptionFun: function () {
+    getAnswerUserIdOption(queryParams).then(({ data }) => {
+      this.UserNameOption = data;
+    });
+  },
+  getPushUserIdOptionFun: function () {
+    getCaseLawyersOption().then(({ data }) => {
+      this.pushUserIdOption = data;
+    });
+  },
+  getAll: function () {
+    this.getLabelOptionFun();
+    this.getAnswerUserIdOptionFun();
+    this.getPushUserIdOptionFun();
+  },
+});
+
+selectOptions.getAll();
+
+const state = reactive<any>({
+  selectFormField: [
+    { prop: "callTime", label: "来电时间", type: "input" },
+    {
+      prop: "callType",
+      label: "来电类型",
+      type: "select",
+      optionData: "callTypeOption",
+    },
+  ],
+  selectFormObj: {
+    // expandStatus:false,
+    // hasFunction:false,
+    // zdybr:false,
+    callTypeOption: [
+      { label: "法院", value: 1 },
+      { label: "被告", value: 2 },
+      { label: "送达", value: 3 },
+    ],
+  },
   selectForm: {
-    callTime: '',
-    type: '',
-  },*/
+    callTime: "",
+    callType: "",
+  },
   loading: false,
   removeIds: [],
   total: 0,
@@ -81,49 +137,6 @@ const state = reactive<any>({
     this.removeIds = selection.map((item: any) => item.id);
   },
 });
-
-const queryFormRef = ref(ElForm); // 查询表单
-const queryParams = reactive<AnswerPageQuery>({
-  pageNum: 1,
-  pageSize: 10,
-});
-
-const selectOptions = reactive<any>({
-  labelOption: [],
-  getAnswerUserIdOption: [],
-  callTypeOption: [
-    { label: "法院", value: 1 },
-    { label: "被告", value: 2 },
-    { label: "送达", value: 3 },
-  ],
-  pushUserIdOption: [],
-  callTimeRange: "",
-  getLabelOptionFun: function () {
-    getLabelOption().then((res) => {
-      this.labelOption = res.data.map((item: any) => ({
-        name: item.name,
-        count: item.count,
-      }));
-    });
-  },
-  getAnswerUserIdOptionFun: function () {
-    getAnswerUserIdOption(queryParams).then(({ data }) => {
-      this.UserNameOption = data;
-    });
-  },
-  getPushUserIdOptionFun: function () {
-    getCaseLawyersOption().then(({ data }) => {
-      this.pushUserIdOption = data;
-    });
-  },
-  getAll: function () {
-    this.getLabelOptionFun();
-    this.getAnswerUserIdOptionFun();
-    this.getPushUserIdOptionFun();
-  },
-});
-
-selectOptions.getAll();
 
 watch(
   () => selectOptions.callTimeRange,
@@ -215,10 +228,11 @@ onMounted(() => {
   <div class="app-container">
     <div class="search-container">
       <!--      <mySelectForm
-              :selectFormField="state.selectFormField"
-              :selectFormObj="state.selectFormObj"
-              :selectForm="state.selectForm"
-            ></mySelectForm>-->
+        :selectFormField="state.selectFormField"
+        :selectFormObj="state.selectFormObj"
+        :selectForm="state.selectForm"
+        @doSelect="state.handleQuery()"
+      ></mySelectForm>-->
       <el-form ref="queryFormRef" :inline="true" :model="queryParams">
         <el-form-item label="关键字" prop="keywords">
           <el-input
@@ -294,7 +308,9 @@ onMounted(() => {
             range-separator="~"
             start-placeholder="开始时间"
             type="datetimerange"
-            value-format="YYYY-MM-DD hh:mm:ss"
+            format="YYYY-MM-DD HH:mm"
+            value-format="YYYY-MM-DD HH:mm"
+            clearable
           />
         </el-form-item>
         <el-form-item>

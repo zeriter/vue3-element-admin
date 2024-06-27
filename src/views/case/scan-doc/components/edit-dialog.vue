@@ -196,9 +196,9 @@
               <el-form-item label="开庭时间" prop="courtTime">
                 <el-date-picker
                   v-model="model.courtTime"
-                  format="YYYY-MM-DD HH:mm"
                   placeholder="请选择开庭时间"
                   type="datetime"
+                  format="YYYY-MM-DD HH:mm"
                   value-format="YYYY-MM-DD HH:mm"
                 />
               </el-form-item>

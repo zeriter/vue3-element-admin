@@ -156,6 +156,7 @@
               size="small"
               type="primary"
               @click="dabiaoDialog.open(row.id)"
+              v-hasRole="['CASE_SYSTEM_ADMIN']"
             >
               <el-icon>
                 <Star />

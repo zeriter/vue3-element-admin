@@ -27,8 +27,8 @@
           v-model="model.pushTime"
           type="datetime"
           placeholder="请选择沟通时间"
-          format="YYYY-MM-DD hh:mm:ss"
-          value-format="YYYY-MM-DD hh:mm:ss"
+          format="YYYY-MM-DD HH:mm:ss"
+          value-format="YYYY-MM-DD HH:mm:ss"
         />
       </el-form-item>
       <el-form-item label="沟通内容" prop="record.content">

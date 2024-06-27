@@ -1,200 +1,28 @@
-<script lang="ts" setup>
-import { nextTick, reactive, ref } from "vue";
-import { AnswerForm, AnswerPageQuery, AnswerVO } from "@/api/case/answer/types";
-import {
-  doDelete,
-  getAnswerUserIdOption,
-  getDetail,
-  getLabelOption,
-  getList,
-} from "@/api/case/answer";
-import editDialog from "./components/edit-dialog.vue";
-
-defineOptions({
-  name: "Repayment",
-  inheritAttrs: false,
-});
-
-const state = reactive<any>({
-  loading: false,
-  removeIds: [],
-  total: 0,
-  dataField: [
-    { prop: "ID", label: "ID", width: 60 },
-    { prop: "people", label: "上传人" },
-    { prop: "time", label: "上传时间" },
-    { prop: "fileName", label: "文件名" },
-    { prop: "fileSize", label: "文件大小" },
-    { prop: "row", label: "行数" },
-    { prop: "beigao", label: "去重后被告人数" },
-    { prop: "jindu", label: "筛查进度" },
-    { prop: "download", label: "下载" },
-  ],
-  data: [],
-  handleQuery: function () {
-    /*this.loading = true;
-    getList(queryParams)
-      .then(({ data }) => {
-        this.data = data.list;
-        this.total = data.total;
-      })
-      .finally(() => {
-        this.loading = false;
-      });*/
-  },
-  resetQuery: function () {
-    queryFormRef.value.resetFields();
-    queryParams.pageNum = 1;
-    nextTick(() => {
-      state.handleQuery();
-    });
-  },
-  handleSelectionChange: function (selection: any) {
-    this.removeIds = selection.map((item: any) => item.id);
-  },
-});
-
-const queryFormRef = ref(ElForm); // 查询表单
-// AnswerPageQuery
-const queryParams = reactive<any>({
-  pageNum: 1,
-  pageSize: 10,
-});
-const selectOptions = reactive<any>({
-  peopleOption: [],
-  uploadDateRange: "",
-  getLabelOptionFun: function () {
-    getLabelOption().then((res) => {
-      this.labelOption = res.data.map((item: any) => ({
-        name: item.name,
-        count: item.count,
-      }));
-    });
-  },
-  getAnswerUserIdOptionFun: function () {
-    getAnswerUserIdOption(queryParams).then(({ data }) => {
-      this.UserNameOption = data;
-    });
-  },
-  getAll: function () {
-    this.getLabelOptionFun();
-  },
-});
-// selectOptions.getAll();
-
-watch(
-  () => selectOptions.uploadDateRange,
-  (newVal) => {
-    if (newVal) {
-      queryParams.startTime = newVal[0];
-      queryParams.endTime = newVal[1];
-    } else {
-      queryParams.startTime = "";
-      queryParams.endTime = "";
-    }
-  }
-);
-
-// 弹窗对象
-const feeDialog = reactive<{
-  visible: boolean;
-  title: string;
-  record: AnswerForm | null;
-}>({
-  visible: false,
-  title: "",
-  record: null,
-});
-
-/** 行选中 */
-/*function handleSelectionChange(selection: any) {
-  state.removeIds = selection.map((item: any) => item.id);
-}*/
-
-// 打开弹窗
-function openFeeDialog(row?: AnswerVO) {
-  if (row) {
-    feeDialog.title = "修改接听登记";
-    selectOptions.uploadDateRange = "";
-    getDetail(row.id).then(({ data }) => {
-      feeDialog.record = Object.assign({}, feeDialog.record, row, data);
-    });
-  } else {
-    feeDialog.title = "录入接听登记";
-  }
-  feeDialog.visible = true;
-}
-
-function handleFeeDialogSuccess() {
-  state.handleQuery();
-}
-
-function handleFeeDialogClose() {
-  feeDialog.record = null;
-}
-
-function handleDelete(id?: number) {
-  const repaymentIds = [id || state.removeIds].join(",");
-  if (!repaymentIds) {
-    ElMessage.warning("请勾选删除项");
-    return;
-  }
-
-  ElMessageBox.confirm("确认删除该条目?", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    type: "warning",
-    title: "警告",
-  }).then(function () {
-    doDelete(repaymentIds).then(() => {
-      ElMessage.success("删除成功");
-      state.handleQuery();
-    });
-  });
-}
-
-const tableHeight = ref(550);
-const dataTableRef = ref(ElForm);
-onMounted(() => {
-  // 设置表格初始高度为innerHeight-offsetTop-表格底部与浏览器底部距离85-表格顶底padding距离40-分页组件高度56
-  tableHeight.value =
-    window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 56;
-  // 监听浏览器高度变化
-  window.onresize = () => {
-    tableHeight.value =
-      window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 56;
-  };
-  state.handleQuery();
-  let openId =
-    getCurrentInstance()?.appContext.config.globalProperties.$route.query
-      .openId;
-  if (!!openId) {
-    getDetail(Number(openId)).then(({ data }) => {
-      feeDialog.record = Object.assign({}, feeDialog.record, data);
-      feeDialog.title = "修改接听登记";
-      feeDialog.visible = true;
-    });
-  }
-});
-</script>
-
 <template>
   <div class="app-container">
     <div class="search-container">
       <el-form ref="queryFormRef" :inline="true" :model="queryParams">
         <el-form-item label="文件名" prop="fileName">
-          <el-input v-model="queryParams.fileName" clearable />
+          <el-input
+            v-model="queryParams.fileName"
+            clearable
+            class="!w-[200px]"
+          />
         </el-form-item>
-        <el-form-item label="上传人" prop="people">
-          <el-select v-model="queryParams.people" class="!w-[150px]" clearable>
+        <el-form-item label="上传人" prop="uploader">
+          <el-select
+            v-model="queryParams.uploader"
+            class="!w-[150px]"
+            clearable
+          >
             <el-option
-              v-for="i in selectOptions.peopleOption"
+              v-for="i in selectOptions.uploaderOption"
               :key="i.value"
               v-bind="i"
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="上传日期">
+        <el-form-item label="上传日期" prop="uploadDateRange">
           <el-date-picker
             v-model="selectOptions.uploadDateRange"
             end-placeholder="截止时间"
@@ -235,64 +63,23 @@ onMounted(() => {
           (selection) => state.handleSelectionChange(selection)
         "
       >
-        <el-table-column align="center" type="selection" width="50" />
         <el-table-column
           v-for="i in state.dataField"
           :key="i.prop"
-          align="center"
           v-bind="i"
-        >
-          <template v-if="!!i.slot" #default="{ row }">
-            <el-tooltip
-              v-if="i.slot == 'callDemands'"
-              :content="row.callDemands"
-              effect="dark"
-              placement="left"
-              popper-class="custom_tooltip"
-              trigger="click"
-            >
-              <div class="text-ellipsis">{{ row.callDemands }}</div>
-            </el-tooltip>
-            <el-popover
-              v-else-if="i.slot == 'caseInfo'"
-              placement="bottom"
-              :width="300"
-              trigger="click"
-            >
-              <div>原告：{{ row.plaintiffName }}</div>
-              <div>法院：{{ row.courtName }}</div>
-              <div>律师：{{ row.lawyerName }}</div>
-              <template #reference>
-                <el-button
-                  text
-                  size="small"
-                  style="color: #409eff; cursor: pointer"
-                  >查看</el-button
-                >
-              </template>
-            </el-popover>
-          </template>
-        </el-table-column>
-        <el-table-column align="center" fixed="right" label="操作" width="150">
-          <template #default="scope">
-            <el-button
+          align="center"
+        />
+        <el-table-column align="center" fixed="right" label="操作" width="80">
+          <template #default="{ row }">
+            <!--            <el-button
               link
               size="small"
               type="primary"
-              @click="openFeeDialog(scope.row)"
             >
-              <i-ep-edit />
-              处理
-            </el-button>
-            <el-button
-              link
-              size="small"
-              type="primary"
-              @click="handleDelete(scope.row.id)"
-            >
-              <i-ep-delete />
-              删除
-            </el-button>
+              <i-ep-download/>
+              下载
+            </el-button>-->
+            <a class="a-ellipsis" :href="row.fileUrl" target="_blank">下载</a>
           </template>
         </el-table-column>
       </el-table>
@@ -309,13 +96,153 @@ onMounted(() => {
     <edit-dialog
       v-model:visible="feeDialog.visible"
       :handleClose="handleFeeDialogClose"
-      :handleSuccess="handleFeeDialogSuccess"
       :record="feeDialog.record"
       :selectOptions="selectOptions"
       :title="feeDialog.title"
     />
+    <!--    :handleSuccess="handleFeeDialogSuccess"-->
   </div>
 </template>
+
+<script lang="ts" setup>
+import { nextTick, reactive, ref } from "vue";
+import {
+  PreCheckForm,
+  PreCheckPageQuery,
+  PreCheckVO,
+} from "@/api/case/pre-check/types";
+import { getList } from "@/api/case/pre-check";
+import editDialog from "./components/edit-dialog.vue";
+
+defineOptions({
+  name: "PreCheck",
+  inheritAttrs: false,
+});
+
+const queryFormRef = ref(ElForm); // 查询表单
+const queryParams = reactive<PreCheckPageQuery>({
+  pageNum: 1,
+  pageSize: 10,
+});
+
+const state = reactive<any>({
+  loading: false,
+  removeIds: [],
+  total: 0,
+  dataField: [
+    { prop: "id", label: "ID", width: 60 },
+    { prop: "uploader", label: "上传人" },
+    { prop: "uploadTime", label: "上传时间" },
+    { prop: "fileName", label: "文件名" },
+    { prop: "fileSize", label: "文件大小" },
+    { prop: "fileLine", label: "行数" },
+    { prop: "beigao", label: "去重后被告人数" },
+    {
+      prop: "jindu",
+      label: "筛查进度",
+      formatter: (row: any) => {
+        return (row.completeLine / row.fileLine) * 100 + "%";
+      },
+    },
+  ],
+  data: [],
+  handleQuery: function () {
+    this.loading = true;
+    getList(queryParams)
+      .then(({ data }) => {
+        this.data = data.list;
+        this.total = data.total;
+      })
+      .finally(() => {
+        this.loading = false;
+      });
+  },
+  resetQuery: function () {
+    queryFormRef.value.resetFields();
+    selectOptions.uploadDateRange = "";
+    queryParams.pageNum = 1;
+    nextTick(() => {
+      state.handleQuery();
+    });
+  },
+  handleSelectionChange: function (selection: any) {
+    this.removeIds = selection.map((item: any) => item.id);
+  },
+});
+
+const selectOptions = reactive<any>({
+  uploaderOption: [],
+  uploadDateRange: "",
+  getAnswerUserIdOptionFun: function () {
+    /*getAnswerUserIdOption(queryParams).then(({data}) => {
+      this.UserNameOption = data;
+    });*/
+  },
+  getAll: function () {
+    this.getLabelOptionFun();
+  },
+});
+// selectOptions.getAll();
+
+watch(
+  () => selectOptions.uploadDateRange,
+  (newVal) => {
+    if (newVal) {
+      queryParams.startTime = newVal[0];
+      queryParams.endTime = newVal[1];
+    } else {
+      queryParams.startTime = undefined;
+      queryParams.endTime = undefined;
+    }
+  }
+);
+
+// 弹窗对象
+const feeDialog = reactive<{
+  visible: boolean;
+  title: string;
+  record: PreCheckForm | null;
+}>({
+  visible: false,
+  title: "",
+  record: null,
+});
+
+// 打开弹窗
+function openFeeDialog(row?: PreCheckVO) {
+  feeDialog.title = "录入接听登记";
+  feeDialog.visible = true;
+}
+
+function handleFeeDialogSuccess() {
+  state.handleQuery();
+}
+
+function handleFeeDialogClose() {
+  feeDialog.record = null;
+}
+
+const tableHeight = ref(550);
+const dataTableRef = ref(ElForm);
+onMounted(() => {
+  // 设置表格初始高度为innerHeight-offsetTop-表格底部与浏览器底部距离85-表格顶底padding距离40-分页组件高度56
+  tableHeight.value =
+    window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 56;
+  // 监听浏览器高度变化
+  window.onresize = () => {
+    tableHeight.value =
+      window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 56;
+  };
+  state.handleQuery();
+  setInterval(() => {
+    state.handleQuery();
+  }, 1000 * 30);
+});
+
+defineExpose({
+  state,
+});
+</script>
 
 <style scoped>
 .text-ellipsis {

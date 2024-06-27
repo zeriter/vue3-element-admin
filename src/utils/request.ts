@@ -15,6 +15,10 @@ service.interceptors.request.use(
     if (userStore.token) {
       config.headers.Authorization = userStore.token;
     }
+    if (config.url?.includes("preCommissionScreening/upload")) {
+      config.headers["Content-Type"] =
+        "multipart/form-data; boundary=----WebKitFormBoundaryeliY5nokqal7lcUB";
+    }
     return config;
   },
   (error: any) => {
