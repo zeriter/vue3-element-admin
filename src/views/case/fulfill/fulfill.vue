@@ -274,10 +274,14 @@ onMounted(() => {
       <template #header>
         <div class="flex justify-between">
           <div>
-            <el-button type="success" @click="openDialog()"
+            <el-button
+              v-hasPerm="['case:fulfill:edit']"
+              type="success"
+              @click="openDialog()"
               ><i-ep-plus />新增</el-button
             >
             <el-button
+              v-hasPerm="['case:fulfill:delete']"
               type="danger"
               :disabled="removeIds.length === 0"
               @click="handleDelete()"
@@ -361,11 +365,17 @@ onMounted(() => {
           align="center"
           prop="remarks"
         />
-        <el-table-column label="操作" fixed="right" width="130">
+        <el-table-column
+          v-hasPerm="['case:fulfill:edit', 'case:fulfill:delete']"
+          label="操作"
+          fixed="right"
+          width="130"
+        >
           <template #default="scope">
             <el-button
               type="primary"
               link
+              v-hasPerm="['case:fulfill:edit']"
               size="small"
               @click="openDialog(scope.row.id)"
               ><i-ep-edit />编辑</el-button
@@ -373,6 +383,7 @@ onMounted(() => {
             <el-button
               type="primary"
               link
+              v-hasPerm="['case:fulfill:delete']"
               size="small"
               @click="handleDelete(scope.row.id)"
               ><i-ep-delete />删除</el-button
