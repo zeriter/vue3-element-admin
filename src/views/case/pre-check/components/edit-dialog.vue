@@ -24,7 +24,7 @@
       >
         <el-button type="primary">上传</el-button>
         <div v-if="model.file" style="display: inline-block; margin-left: 20px">
-          文件大小：无接口，行数：{{ model.fileLine }} ，被告数量：无接口
+          行数：{{ model.fileLine }}
         </div>
 
         <template #file="{ file }">
@@ -123,10 +123,9 @@
           <el-form-item label="手机号" prop="phoneHead">
             <el-select
               v-model="model.phoneHead"
-              multiple
               clearable
               filterable
-              placeholder="可多选手机号"
+              placeholder="请选择手机号列"
             >
               <el-option
                 v-for="item in pageSelectOptions.headOption"
@@ -210,7 +209,7 @@ const initModel = {
   areaCheck: false,
   areaHead: "",
   kelianCheck: false,
-  phoneHead: [],
+  phoneHead: "",
   file: "",
 };
 // 监听props的变化
@@ -275,15 +274,16 @@ function handleSubmit($parent: any) {
         nameHead: "",
         idCardHead: "",
         areaHead: "",
-        phoneHead: [],
+        phoneHead: "",
       };
       keyToValue(data, model);
       !model.areaCheck && delete data.areaHead;
-      if (!data.phoneHead.length || !model.kelianCheck) {
+      !model.kelianCheck && delete data.phoneHead;
+      /*if (!data.phoneHead.length || !model.kelianCheck) {
         delete data.phoneHead;
       } else {
         data.phoneHead = data.phoneHead.join();
-      }
+      }*/
       const reader = new FileReader();
       reader.readAsArrayBuffer(model.raw);
       reader.onload = async (theFile: any) => {

@@ -72,15 +72,13 @@
         />
         <el-table-column align="center" fixed="right" label="操作" width="80">
           <template #default="{ row }">
-            <!--            <el-button
-              link
-              size="small"
-              type="primary"
+            <a
+              class="a-ellipsis"
+              :href="row.fileUrl"
+              target="_blank"
+              v-show="row.completeLine / row.fileLine == 1"
+              >下载</a
             >
-              <i-ep-download/>
-              下载
-            </el-button>-->
-            <a class="a-ellipsis" :href="row.fileUrl" target="_blank">下载</a>
           </template>
         </el-table-column>
       </el-table>
@@ -119,7 +117,7 @@ defineOptions({
   name: "PreCheck",
   inheritAttrs: false,
 });
-
+let setinter: any;
 const queryFormRef = ref(ElForm); // 查询表单
 const queryParams = reactive<PreCheckPageQuery>({
   pageNum: 1,
@@ -132,7 +130,7 @@ const state = reactive<any>({
   total: 0,
   dataField: [
     { prop: "id", label: "ID", width: 60 },
-    { prop: "uploader", label: "上传人" },
+    { prop: "uploader", label: "上传人", width: 120 },
     { prop: "uploadTime", label: "上传时间" },
     { prop: "fileName", label: "文件名" },
     { prop: "beigao", label: "去重后被告人数" },
@@ -155,6 +153,9 @@ const state = reactive<any>({
       .then(({ data }) => {
         this.data = data.list;
         this.total = data.total;
+        setinter = setInterval(() => {
+          (reflashPage() && state.handleQuery()) || clearInterval(setinter);
+        }, 1000 * 5);
       })
       .finally(() => {
         this.loading = false;
@@ -200,6 +201,12 @@ watch(
   }
 );
 
+const reflashPage = () => {
+  return state.data.some((item: any) => {
+    return item.completeLine / item.fileLine !== 1;
+  });
+};
+
 // 弹窗对象
 const feeDialog = reactive<{
   visible: boolean;
@@ -237,9 +244,6 @@ onMounted(() => {
       window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 56;
   };
   state.handleQuery();
-  setInterval(() => {
-    state.handleQuery();
-  }, 1000 * 30);
 });
 
 defineExpose({

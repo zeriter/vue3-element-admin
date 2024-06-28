@@ -46,7 +46,7 @@ export function isOpenNewTab(path: string) {
   return true;
 }
 
-//批量赋值
+//根据已存在的键名批量赋值
 export function keyToValue(obj: any, valueObj: any) {
   for (const i of Object.keys(obj)) {
     if (valueObj[i]) obj[i] = valueObj[i];
