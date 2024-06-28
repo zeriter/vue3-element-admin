@@ -146,8 +146,8 @@
           type="primary"
           v-loading="submitLoading"
           @click="handleSubmit($parent)"
-          >确 定</el-button
-        >
+          >确 定
+        </el-button>
         <el-button @click="visibleState = false">取 消</el-button>
       </div>
     </template>
@@ -287,13 +287,12 @@ function handleSubmit($parent: any) {
       const reader = new FileReader();
       reader.readAsArrayBuffer(model.raw);
       reader.onload = async (theFile: any) => {
-        data.file = new Blob([theFile.target.result]);
+        let blob = new Blob([theFile.target.result]);
+        data.file = new File([blob], model.raw.name);
         upload(data).then(() => {
           submitLoading.value = false;
           ElMessage.success("操作成功");
-          // 关闭弹窗
           visibleState.value = false;
-          // 通知父组件
           props.handleSuccess
             ? props.handleSuccess()
             : $parent.state.handleQuery();

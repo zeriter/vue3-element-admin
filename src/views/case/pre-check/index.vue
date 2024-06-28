@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <div class="search-container">
-      <el-form ref="queryFormRef" :inline="true" :model="queryParams">
+      <el-form ref="queryFormRef" inline :model="queryParams">
         <el-form-item label="文件名" prop="fileName">
           <el-input
             v-model="queryParams.fileName"
@@ -17,8 +17,9 @@
           >
             <el-option
               v-for="i in selectOptions.uploaderOption"
-              :key="i.value"
-              v-bind="i"
+              :key="i.name"
+              :label="i.name"
+              :value="i.name"
             />
           </el-select>
         </el-form-item>
@@ -111,7 +112,7 @@ import {
   PreCheckPageQuery,
   PreCheckVO,
 } from "@/api/case/pre-check/types";
-import { getList } from "@/api/case/pre-check";
+import { getList, uploader } from "@/api/case/pre-check";
 import editDialog from "./components/edit-dialog.vue";
 
 defineOptions({
@@ -175,16 +176,16 @@ const state = reactive<any>({
 const selectOptions = reactive<any>({
   uploaderOption: [],
   uploadDateRange: "",
-  getAnswerUserIdOptionFun: function () {
-    /*getAnswerUserIdOption(queryParams).then(({data}) => {
-      this.UserNameOption = data;
-    });*/
+  getUploaderOptionFun: function () {
+    uploader(queryParams).then(({ data }) => {
+      this.uploaderOption = data;
+    });
   },
   getAll: function () {
-    this.getLabelOptionFun();
+    this.getUploaderOptionFun();
   },
 });
-// selectOptions.getAll();
+selectOptions.getAll();
 
 watch(
   () => selectOptions.uploadDateRange,

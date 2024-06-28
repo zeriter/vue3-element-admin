@@ -27,3 +27,13 @@ export function upload(data: any) {
     data: data,
   });
 }
+
+// 筛选项
+//上传人
+export function uploader(queryParams: PreCheckPageQuery) {
+  return request({
+    url: root_path + "list/handlers",
+    method: "get",
+    params: queryParams,
+  });
+}
