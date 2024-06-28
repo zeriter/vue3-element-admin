@@ -1,0 +1,73 @@
+import request from "@/utils/request";
+import { AxiosPromise } from "axios";
+import {
+  LetterForm,
+  LetterPageQuery,
+  LetterVO,
+} from "@/api/operate/letter/types";
+
+const root_path = "/api/v1/letter/number/";
+
+// 获取表格列表
+export function getList(
+  queryParams: LetterPageQuery
+): AxiosPromise<PageResult<LetterVO[]>> {
+  return request({
+    url: root_path + "page",
+    method: "get",
+    params: queryParams,
+  });
+}
+
+// 新增表单
+export function doCreate(data: LetterForm): AxiosPromise<LetterVO[]> {
+  return request({
+    url: root_path + "add/details",
+    method: "post",
+    data: data,
+  });
+}
+
+// 修改表单
+export function doEdit(data: LetterForm): AxiosPromise<LetterVO[]> {
+  return request({
+    url: root_path + "add/details" + data.id,
+    method: "put",
+    data: data,
+  });
+}
+
+// 新增号段设置
+export function createLetterNumber(data: any): AxiosPromise {
+  return request({
+    url: root_path,
+    method: "post",
+    data: data,
+  });
+}
+
+// 修改号段设置
+export function editLetterNumber(data: any): AxiosPromise {
+  return request({
+    url: root_path + data.id,
+    method: "put",
+    data: data,
+  });
+}
+
+// 改变所函号状态
+export function changeStatus(queryParams: any) {
+  return request({
+    url: root_path + "add/details/status" + queryParams.id,
+    method: "put",
+    params: queryParams,
+  });
+}
+
+// 获取条目详情
+export function getDetail(id: number) {
+  return request({
+    url: root_path + id,
+    method: "get",
+  });
+}

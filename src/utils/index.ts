@@ -101,3 +101,22 @@ export function removeUrlParameter(url: string, key: string) {
   // 如果参数是URL的第一个参数，也需要去掉前面的问号或者&
   return newUrl.replace(/^&/, "?");
 }
+
+// 时间戳转yyyy-MM-dd HH:mm:ss
+function formatDate(date1: Date, type: string) {
+  const date = new Date(date1);
+  const Y = date.getFullYear() + "-";
+  const M =
+    (date.getMonth() + 1 < 10
+      ? "0" + (date.getMonth() + 1)
+      : date.getMonth() + 1) + "-";
+  const D = date.getDate() < 10 ? "0" + date.getDate() : date.getDate();
+  const h =
+    (date.getHours() < 10 ? "0" + date.getHours() : date.getHours()) + ":";
+  const m =
+    (date.getMinutes() < 10 ? "0" + date.getMinutes() : date.getMinutes()) +
+    ":";
+  const s =
+    date.getSeconds() < 10 ? "0" + date.getSeconds() : date.getSeconds();
+  return type == "time" ? Y + M + D + " " + h + m + s : Y + M + D;
+}

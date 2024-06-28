@@ -139,7 +139,7 @@ const state = reactive<any>({
       label: "筛查进度",
       formatter: (row: any) => {
         return (
-          (row.completeLine / row.fileLine) * 100 +
+          Math.floor(row.completeLine / row.fileLine) * 100 +
           "%" +
           `（${row.completeLine}/${row.fileLine}）`
         );
