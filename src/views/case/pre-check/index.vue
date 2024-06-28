@@ -139,7 +139,7 @@ const state = reactive<any>({
       label: "筛查进度",
       formatter: (row: any) => {
         return (
-          Math.floor(row.completeLine / row.fileLine) * 100 +
+          Math.round((row.completeLine / row.fileLine) * 100) +
           "%" +
           `（${row.completeLine}/${row.fileLine}）`
         );
@@ -153,6 +153,7 @@ const state = reactive<any>({
       .then(({ data }) => {
         this.data = data.list;
         this.total = data.total;
+        clearInterval(setinter);
         setinter = setInterval(() => {
           (reflashPage() && state.handleQuery()) || clearInterval(setinter);
         }, 1000 * 5);
