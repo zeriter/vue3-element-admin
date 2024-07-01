@@ -509,12 +509,6 @@ async function updateStatistics() {
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.clientIds = undefined;
-  await listClients(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.clientIds, clientList);
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.stateIds = undefined;
   await listCaseStates(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.stateIds, caseStateList);
@@ -1205,15 +1199,21 @@ function handleDeleteFee(fee: FeePaymentVO) {
 
 /**************** 缴费录入 ****************/
 const tableHeight = ref(550);
+function resetTableHeight() {
+  var height =
+    window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 24;
+  if (height < 350) {
+    height = 350;
+  }
+  tableHeight.value = height;
+}
 onMounted(() => {
   handleQuery();
   // 设置表格初始高度为innerHeight-offsetTop-表格底部与浏览器底部距离85-表格顶底padding距离40-分页组件高度24
-  tableHeight.value =
-    window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 24;
+  resetTableHeight();
   // 监听浏览器高度变化
   window.onresize = () => {
-    tableHeight.value =
-      window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 24;
+    resetTableHeight();
   };
 });
 </script>
