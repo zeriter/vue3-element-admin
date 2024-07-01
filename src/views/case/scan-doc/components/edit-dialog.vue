@@ -366,7 +366,6 @@ watch(
 );
 
 function clearValue(event: any) {
-  console.log(cacheIsFeePayed.value);
   if (event.target.innerText == cacheIsFeePayed.value) {
     model.value.isFeePayed = null;
     cacheIsFeePayed.value = null;

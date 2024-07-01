@@ -6,7 +6,7 @@
     @close="handleDialogClose"
     top="2vh"
   >
-    <el-form ref="formRef" :model="model" :rules="rules" label-width="110px">
+    <el-form ref="formRef" :model="model" :rules="rules" label-width="120px">
       <el-collapse v-model="collapseConfig">
         <el-collapse-item title="入职" name="ruzhi">
           <el-row :gutter="20">
@@ -16,8 +16,13 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
+              <el-form-item label="身份证号" prop="idCard">
+                <el-input v-model="model.idCard" clearable />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
               <el-form-item label="性别" prop="sex">
-                <el-select v-model="model.sex">
+                <el-select v-model="model.sex" @change="sex" disabled>
                   <el-option
                     v-for="item in pageSelectOptions.sexOption"
                     :key="item.value"
@@ -27,16 +32,11 @@
                 </el-select>
               </el-form-item>
             </el-col>
-            <el-col :span="8">
-              <el-form-item label="身份证号" prop="idCard">
-                <el-input v-model="model.idCard" clearable />
-              </el-form-item>
-            </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="8">
               <el-form-item label="年龄" prop="age">
-                <el-input v-model="model.age" disabled />
+                <el-input v-model="model.age" @change="age" disabled />
               </el-form-item>
             </el-col>
             <el-col :span="8">
@@ -45,16 +45,25 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
+              <el-form-item label="政治面貌" prop="politicalOutlook">
+                <el-select v-model="model.politicalOutlook" clearable>
+                  <el-option
+                    v-for="item in pageSelectOptions.politicalOutlookOption"
+                    :key="item"
+                    :label="item"
+                    :value="item"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="8">
               <el-form-item label="职位" prop="positionId">
                 <el-select
                   v-model="model.positionId"
                   clearable
-                  @change="
-                    model.positionName =
-                      pageSelectOptions.positionNameOption.find(
-                        (i: any) => i.id == model.positionId
-                      ).name
-                  "
+                  @change="(val)=>model.positionName=pageSelectOptions.positionNameOption.find((i: any) => i.id == val).name"
                 >
                   <el-option
                     v-for="item in pageSelectOptions.positionNameOption"
@@ -65,8 +74,6 @@
                 </el-select>
               </el-form-item>
             </el-col>
-          </el-row>
-          <el-row :gutter="20">
             <el-col :span="8">
               <el-form-item label="在职状态" prop="positionStatus">
                 <el-select v-model="model.positionStatus" clearable>
@@ -86,6 +93,20 @@
                   type="date"
                   format="YYYY-MM-DD"
                   value-format="YYYY-MM-DD"
+                  @change="surplusDay"
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="8">
+              <el-form-item label="所属部门" prop="positionId">
+                <el-tree-select
+                  v-model="model.deptId"
+                  :data="pageSelectOptions.deptOption"
+                  filterable
+                  check-strictly
+                  :render-after-expand="false"
                 />
               </el-form-item>
             </el-col>
@@ -93,6 +114,16 @@
         </el-collapse-item>
         <el-collapse-item title="转正" name="zhuanzheng">
           <el-row :gutter="20">
+            <el-col :span="8">
+              <el-form-item label="试用期限(月)" prop="probationaryTimeLimit">
+                <el-input-number
+                  v-model="model.probationaryTimeLimit"
+                  clearable
+                  placeholder="月份"
+                  @change="surplusDay"
+                />
+              </el-form-item>
+            </el-col>
             <el-col :span="8">
               <el-form-item label="转正日期" prop="formalTime">
                 <el-date-picker
@@ -104,35 +135,14 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item
-                label="试用期限"
-                prop="probationaryTimeLimit"
-                v-hasRole="['HR']"
-              >
-                <el-input-number
-                  v-model="model.probationaryTimeLimit"
-                  clearable
-                  placeholder="月份"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item
-                label="试用期剩余天数"
-                prop="surplusDay"
-                v-hasRole="['HR']"
-              >
+              <el-form-item label="试用期剩余天数" prop="surplusDay">
                 <el-input v-model="model.surplusDay" disabled />
               </el-form-item>
             </el-col>
           </el-row>
-          <el-row :gutter="20">
+          <el-row :gutter="20" v-hasPerm="['operate:employee:root']">
             <el-col :span="8">
-              <el-form-item
-                label="试用薪资"
-                prop="probationarySalary"
-                v-hasRole="['ROOT']"
-              >
+              <el-form-item label="试用薪资" prop="probationarySalary">
                 <el-input-number
                   :controls="false"
                   v-model="model.probationarySalary"
@@ -141,11 +151,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item
-                label="转正薪资"
-                prop="formalSalary"
-                v-hasRole="['ROOT']"
-              >
+              <el-form-item label="转正薪资" prop="formalSalary">
                 <el-input-number
                   :controls="false"
                   v-model="model.formalSalary"
@@ -155,7 +161,7 @@
             </el-col>
           </el-row>
         </el-collapse-item>
-        <el-collapse-item title="银行卡" name="yinhangka" v-hasRole="['HR']">
+        <el-collapse-item title="银行卡" name="yinhangka">
           <el-row :gutter="20">
             <el-col :span="8">
               <el-form-item label="开户行" prop="bank">
@@ -169,7 +175,7 @@
             </el-col>
           </el-row>
         </el-collapse-item>
-        <el-collapse-item title="合同" name="hetong" v-hasRole="['HR']">
+        <el-collapse-item title="合同" name="hetong">
           <el-row :gutter="20">
             <el-col :span="8">
               <el-form-item label="合同编号" prop="contractNumber">
@@ -177,8 +183,8 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="合同期限" prop="contractTimeLimit">
-                <el-input
+              <el-form-item label="合同期限(月)" prop="contractTimeLimit">
+                <el-input-number
                   v-model="model.contractTimeLimit"
                   clearable
                   placeholder="月份"
@@ -217,7 +223,7 @@
             </el-col>
           </el-row>
         </el-collapse-item>
-        <el-collapse-item title="社保" name="shebao" v-hasRole="['HR']">
+        <el-collapse-item title="社保" name="shebao">
           <el-row :gutter="20">
             <el-col :span="8">
               <el-form-item label="是否参保" prop="socialSecurityExpire">
@@ -283,10 +289,10 @@
             </el-col>
           </el-row>
         </el-collapse-item>
-        <el-collapse-item title="执业证" name="zhiyezheng" v-hasRole="['HR']">
+        <el-collapse-item title="执业证" name="zhiyezheng">
           <el-row :gutter="20">
             <el-col :span="8">
-              <el-form-item label="职业证号" prop="practiceNumber">
+              <el-form-item label="执业证号" prop="practiceNumber">
                 <el-input v-model="model.practiceNumber" clearable />
               </el-form-item>
             </el-col>
@@ -345,40 +351,6 @@
             <el-input v-model="model.presentAddress" clearable />
           </el-form-item>
         </el-collapse-item>
-        <el-collapse-item
-          title="案管"
-          name="anguan"
-          v-hasRole="['CASE_SYSTEM_ADMIN']"
-        >
-          <!--          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-form-item label="案管标签" prop="caseManageLabels">
-                <el-select
-                  v-model="model.caseManageLabels"
-                  filterable
-                  clearable
-                  multiple
-                  allow-create
-                >
-                  <el-option
-                    v-for="item in pageSelectOptions.caseManageLabelsOption"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>-->
-          <el-form-item label="案管备注" prop="cmRemark">
-            <el-input
-              type="textarea"
-              v-model="model.cmRemark"
-              clearable
-              maxlength="500"
-            />
-          </el-form-item>
-        </el-collapse-item>
         <el-collapse-item title="人事" name="renshi">
           <el-form-item label="人事备注" prop="remark">
             <el-input
@@ -404,11 +376,10 @@
 <script lang="ts" setup>
 import { reactive, ref, watch } from "vue";
 import type { FormInstance } from "element-plus";
-import { keyToValue } from "@/utils";
+import { formatDate, keyToValue } from "@/utils";
 import { EmployeeVO } from "@/api/operate/employee/types";
 import { doCreate, doEdit } from "@/api/operate/employee";
 import { useUserStoreHook } from "@/store/modules/user";
-import { useRoute } from "vue-router";
 import { hasPermission } from "@/common";
 
 interface FeeDialogProp {
@@ -426,7 +397,8 @@ const pageSelectOptions = reactive<any>({
   sexOption: [],
   positionNameOption: [],
   positionStatusOption: [],
-  // caseManageLabelsOption: [],
+  politicalOutlookOption: [],
+  deptOption: [],
   entryTime: "",
   formalTime: "",
   contractDate: "",
@@ -489,12 +461,7 @@ const initModel = {
   emergencyContactPhone: "",
   householdAddress: "",
   presentAddress: "",
-  // caseManageLabels: [],
-  cmRemark: "",
   remark: "",
-  // jianliFile: [],
-  // ruzhicailiaoFile: [],
-  // hetongFile: [],
 };
 // 监听props的变化
 const model = reactive<EmployeeVO>({ ...props.record });
@@ -502,6 +469,29 @@ watch(
   () => props.record,
   (newVal) => Object.assign(model, newVal)
 );
+
+const age = () => {
+  if (!model.idCard) return "";
+  const result = new Date().getFullYear() - Number(model.idCard.slice(6, 10));
+  model.age = result;
+  return result;
+};
+const sex = () => {
+  if (!model.idCard) return 0;
+  const result = Number(model.idCard.slice(-2, -1)) % 2 == 0 ? 1 : 0;
+  model.sex = result;
+  return result;
+};
+const surplusDay = () => {
+  if (!model.entryTime || !model.probationaryTimeLimit) return "";
+  let n: any = new Date();
+  let d = new Date(model.entryTime);
+  let formalTime = d.setMonth(d.getMonth() + model.probationaryTimeLimit);
+  model.formalTime = formatDate(formalTime);
+  let dd: any = new Date(model.formalTime);
+  let result = Math.ceil((dd - n) / 1000 / 3600 / 24);
+  model.surplusDay = result > 0 ? result : 0;
+};
 
 const { roles } = useUserStoreHook().user;
 // 校验规则
@@ -546,24 +536,21 @@ const rules = reactive({
     { required: true, message: "在职状态必填", trigger: "blur" },
   ],
   entryTime: [{ required: true, message: "入职日期必填", trigger: "blur" }],
+  formalTime: [{ required: true, message: "转正日期必填", trigger: "blur" }],
   probationaryTimeLimit: [
     {
       required: true,
       message: "试用期限必填",
       trigger: "change",
       validator: (rule: any, value: number, callback: any) => {
-        console.log(value);
         if (!hasPermission(roles)) {
-          console.log(1);
           callback();
         } else if (
           hasPermission(roles) &&
           (value === null || value === undefined || value < 0)
         ) {
-          console.log(2);
           callback(new Error());
         } else {
-          console.log(3);
           callback();
         }
       },

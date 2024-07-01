@@ -7,7 +7,7 @@
   >
     <el-form ref="formRef" :model="form" label-width="80px">
       <el-row :gutter="20">
-        <el-col :span="8">
+        <el-col :span="8" v-if="viewCurriculum">
           <el-form-item label="简历" prop="jianliFile">
             <el-upload
               v-model:file-list="form.jianliFile"
@@ -28,7 +28,9 @@
               "
               accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx, .zip"
             >
-              <el-button type="primary" v-hasRole="['HR']"> 上传附件</el-button>
+              <el-button type="primary" :disabled="!uploadCurriculum">
+                上传附件</el-button
+              >
               <template #file="{ file }">
                 <div style="display: flex; align-items: center">
                   <a
@@ -40,16 +42,16 @@
                     {{ file.name }}
                   </a>
                   <i-ep-close
-                    v-hasRole="['HR']"
                     style="margin-left: 15px; cursor: pointer"
                     @click="fileUpLoad.onFileRemove(file, 3)"
+                    v-if="deleteCurriculum"
                   />
                 </div>
               </template>
             </el-upload>
           </el-form-item>
         </el-col>
-        <el-col :span="8">
+        <el-col :span="8" v-if="viewEntryMaterials">
           <el-form-item label="入职材料" prop="ruzhicailiaoFile">
             <el-upload
               v-model:file-list="form.ruzhicailiaoFile"
@@ -69,7 +71,9 @@
               "
               accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx"
             >
-              <el-button type="primary"> 上传附件</el-button>
+              <el-button type="primary" :disabled="!uploadEntryMaterials">
+                上传附件</el-button
+              >
               <template #file="{ file }">
                 <div style="display: flex; align-items: center">
                   <a
@@ -83,13 +87,14 @@
                   <i-ep-close
                     style="margin-left: 15px; cursor: pointer"
                     @click="fileUpLoad.onFileRemove(file, 2)"
+                    v-if="deleteEntryMaterials"
                   />
                 </div>
               </template>
             </el-upload>
           </el-form-item>
         </el-col>
-        <el-col :span="8">
+        <el-col :span="8" v-if="viewContract">
           <el-form-item label="合同" prop="hetongFile">
             <el-upload
               v-model:file-list="form.hetongFile"
@@ -109,7 +114,9 @@
               "
               accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx"
             >
-              <el-button type="primary"> 上传附件</el-button>
+              <el-button type="primary" :disabled="!uploadContract">
+                上传附件</el-button
+              >
               <template #file="{ file }">
                 <div style="display: flex; align-items: center">
                   <a
@@ -123,6 +130,7 @@
                   <i-ep-close
                     style="margin-left: 15px; cursor: pointer"
                     @click="fileUpLoad.onFileRemove(file, 1)"
+                    v-if="deleteContract"
                   />
                 </div>
               </template>
@@ -145,6 +153,7 @@ import { uploadPath } from "@/api/case/message";
 import { type FormInstance, UploadFile } from "element-plus";
 import { saveFile } from "@/api/operate/employee";
 import { ref } from "vue";
+import { hasPermission } from "@/common";
 
 const props = defineProps([
   "visible",
@@ -155,6 +164,24 @@ const props = defineProps([
 ]);
 
 const emit = defineEmits(["update:visible"]);
+
+//权限
+const viewContract = hasPermission(["operate:employee:viewContract"]);
+const uploadContract = hasPermission(["operate:employee:uploadContract"]);
+const deleteContract = hasPermission(["operate:employee:deleteContract"]);
+const viewEntryMaterials = hasPermission([
+  "operate:employee:viewEntryMaterials",
+]);
+const uploadEntryMaterials = hasPermission([
+  "operate:employee:uploadEntryMaterials",
+]);
+const deleteEntryMaterials = hasPermission([
+  "operate:employee:deleteEntryMaterials",
+]);
+const viewCurriculum = hasPermission(["operate:employee:viewCurriculum"]);
+const uploadCurriculum = hasPermission(["operate:employee:uploadCurriculum"]);
+const deleteCurriculum = hasPermission(["operate:employee:deleteCurriculum"]);
+
 let visibleState = computed({
   get: () => props.visible,
   set: (val) => {

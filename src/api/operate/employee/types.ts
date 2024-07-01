@@ -10,23 +10,27 @@ export interface EmployeePageQuery extends PageQuery {
   practiceEndTime?: string;
   positionId?: string;
   positionStatus?: number;
+  politicalOutlook?: string;
   caseManageLabels?: string[];
+  deptId?: number;
 }
 
 export interface EmployeeVO {
   id?: number;
   userName?: string;
-  sex?: number;
+  sex?: 0 | 1;
   idCard?: string;
   age?: number;
   phone?: string;
+  deptId?: number;
+  politicalOutlook?: string;
   positionId?: number;
   positionName?: string;
   positionStatus?: number;
   entryTime?: string;
-  formalTime?: string;
+  formalTime?: any;
   probationaryTimeLimit?: number;
-  surplusDay?: string;
+  surplusDay?: number;
   probationarySalary?: number;
   formalSalary?: number;
   bank?: string;
@@ -60,7 +64,7 @@ export interface EmployeeVO {
 export interface EmployeeForm {
   id?: number;
   userName?: string;
-  sex?: number;
+  sex?: 0 | 1;
   idCard?: string;
   age?: number;
   phone?: string;
@@ -69,7 +73,7 @@ export interface EmployeeForm {
   entryTime?: string;
   formalTime?: string;
   probationaryTimeLimit?: number;
-  surplusDay?: string;
+  surplusDay?: number;
   probationarySalary?: number;
   formalSalary?: number;
   bank?: string;

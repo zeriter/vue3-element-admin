@@ -245,7 +245,7 @@ onMounted(() => {
           hasChildren: 'hasChildren',
         }"
       >
-        <el-table-column label="菜单名称" min-width="200">
+        <el-table-column label="菜单名称" width="300">
           <template #default="scope">
             <svg-icon :icon-class="scope.row.icon" />
             {{ scope.row.name }}
@@ -285,12 +285,7 @@ onMounted(() => {
           prop="component"
         />
 
-        <el-table-column
-          label="权限标识"
-          align="center"
-          width="200"
-          prop="perm"
-        />
+        <el-table-column label="权限标识" align="center" prop="perm" />
 
         <el-table-column label="状态" align="center" width="80">
           <template #default="scope">
