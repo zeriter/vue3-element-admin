@@ -103,7 +103,7 @@ export function removeUrlParameter(url: string, key: string) {
 }
 
 // 时间戳转yyyy-MM-dd HH:mm:ss
-function formatDate(date1: Date, type: string) {
+export function formatDate(date1: any, type?: string): string {
   const date = new Date(date1);
   const Y = date.getFullYear() + "-";
   const M =

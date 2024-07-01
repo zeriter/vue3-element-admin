@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <div class="search-container">
-      <el-form ref="queryFormRef" :inline="true" :model="queryParams">
+      <el-form ref="queryFormRef" inline :model="queryParams">
         <el-form-item label="姓名" prop="userName">
           <el-input
             v-model="queryParams.userName"
@@ -15,6 +15,7 @@
             class="!w-[120px]"
             filterable
             clearable
+            multiple
           >
             <el-option
               v-for="i in selectOptions.positionNameOption"
@@ -25,20 +26,54 @@
           </el-select>
         </el-form-item>
         <el-form-item label="在职状态" prop="positionStatus">
-          <el-select
+          <!--          @change="state.handleQuery()"-->
+          <el-radio-group
             v-model="queryParams.positionStatus"
-            class="!w-[120px]"
-            clearable
+            @change="state.handleQuery()"
           >
-            <el-option
+            <!--            @click.prevent="clearValue"-->
+            <el-radio-button
               v-for="i in selectOptions.positionStatusOption"
               :key="i.value"
               :label="i.label"
               :value="i.value"
             />
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item
+          label="政治面貌"
+          prop="politicalOutlook"
+          v-hasPerm="['operate:employee:personnelView']"
+        >
+          <el-select
+            v-model="queryParams.politicalOutlook"
+            class="!w-[120px]"
+            clearable
+          >
+            <el-option
+              v-for="i in selectOptions.politicalOutlookOption"
+              :key="i"
+              :label="i"
+              :value="i"
+            />
           </el-select>
         </el-form-item>
-        <el-form-item label="案管标签" prop="caseManageLabels">
+        <el-form-item label="部门" prop="deptId">
+          <el-tree-select
+            v-model="queryParams.deptId"
+            placeholder="请选择所属部门"
+            :data="selectOptions.deptOption"
+            class="!w-[180px]"
+            filterable
+            check-strictly
+            :render-after-expand="false"
+          />
+        </el-form-item>
+        <el-form-item
+          label="案管标签"
+          prop="caseManageLabels"
+          v-hasPerm="['operate:employee:caseManageView']"
+        >
           <el-select
             v-model="queryParams.caseManageLabels"
             class="!w-[120px]"
@@ -71,6 +106,7 @@
             start-placeholder="开始时间"
             type="daterange"
             value-format="YYYY-MM-DD"
+            :shortcuts="selectOptions.shortcuts"
           />
         </el-form-item>
         <el-form-item label="离职日期" prop="turnoverTimeRange">
@@ -83,7 +119,11 @@
             value-format="YYYY-MM-DD"
           />
         </el-form-item>
-        <el-form-item label="挂证日期" prop="practiceDateRange">
+        <el-form-item
+          label="挂证日期"
+          prop="practiceDateRange"
+          v-hasPerm="['operate:employee:personnelView']"
+        >
           <el-date-picker
             v-model="selectOptions.practiceDateRange"
             end-placeholder="截止时间"
@@ -122,12 +162,45 @@
         sticky
       >
         <el-table-column
-          v-for="i in state.dataField"
+          v-for="i in auth_personnel ? state.dataField : state.dataField2"
           :key="i.prop"
           v-bind="i"
           align="center"
-        />
-        <el-table-column align="center" fixed="right" label="操作" width="200">
+        >
+          <template #default="{ row }">
+            <template v-if="i.slot == 'employeeAttachments'">
+              <div
+                v-if="row.employeeAttachments?.length"
+                align="left"
+                style="max-height: 150px; padding: 10px; overflow: auto"
+              >
+                <div
+                  v-for="fileName in row.employeeAttachments"
+                  :key="fileName.id"
+                >
+                  <el-link
+                    :href="fileName.url"
+                    :icon="Document"
+                    style="white-space: nowrap"
+                    target="_blank"
+                    type="primary"
+                    v-if="fileShow(fileName.type)"
+                    >{{ fileType(fileName.type) }}（{{ fileName.name }}）
+                  </el-link>
+                </div>
+              </div>
+              <div v-else>-</div>
+            </template>
+            <template v-else-if="i.slot == 'caseManageLabels'">
+              <div v-if="row.caseManageLabels?.length" align="left">
+                <div v-for="item in row.caseManageLabels" :key="item.id">
+                  <el-tag type="primary">{{ item.labelName }}</el-tag>
+                </div>
+              </div>
+            </template>
+          </template>
+        </el-table-column>
+        <el-table-column align="center" fixed="right" label="操作" width="220">
           <template #default="{ row }">
             <el-button
               link
@@ -138,13 +211,14 @@
               <el-icon>
                 <Upload />
               </el-icon>
-              附件上传
+              附件操作
             </el-button>
             <el-button
               link
               size="small"
               type="primary"
               @click="opendialog(row)"
+              v-hasPerm="['operate:employee:personnelEdit']"
             >
               <el-icon>
                 <Edit />
@@ -156,7 +230,7 @@
               size="small"
               type="primary"
               @click="dabiaoDialog.open(row.id)"
-              v-hasRole="['CASE_SYSTEM_ADMIN']"
+              v-hasPerm="['operate:employee:caseManageEdit']"
             >
               <el-icon>
                 <Star />
@@ -195,8 +269,9 @@
     <el-dialog
       v-model="dabiaoDialog.visible"
       :title="dabiaoDialog.title"
-      width="300px"
+      width="500px"
       @close="dabiaoDialog.close()"
+      :close-on-click-modal="false"
     >
       <el-select
         v-model="dabiaoDialog.caseManageLabels"
@@ -213,11 +288,19 @@
           :value="item.name"
         />
       </el-select>
+      <el-input
+        type="textarea"
+        v-model="dabiaoDialog.cmRemark"
+        clearable
+        maxlength="500"
+        placeholder="备注"
+        style="margin-top: 10px"
+      />
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="dabiaoDialog.submit()"
-            >确 定</el-button
-          >
+            >确 定
+          </el-button>
           <el-button @click="dabiaoDialog.visible = false">取 消</el-button>
         </div>
       </template>
@@ -242,13 +325,17 @@ import {
 } from "@/api/operate/employee";
 import editDialog from "./components/edit-dialog.vue";
 import uploadDialog from "./components/upload.vue";
-import { Upload, Edit, Star } from "@element-plus/icons-vue";
+import { Upload, Edit, Star, Document } from "@element-plus/icons-vue";
+import { hasPermission } from "@/common";
+import { formatDate } from "@/utils";
+import { getDeptOptions } from "@/api/dept";
 
 defineOptions({
   name: "Repayment",
   inheritAttrs: false,
 });
 
+const auth_personnel = hasPermission(["operate:employee:personnelView"]);
 const state = reactive<any>({
   loading: false,
   total: 0,
@@ -263,7 +350,7 @@ const state = reactive<any>({
     },
     { prop: "age", label: "年龄" },
     { prop: "idCard", label: "身份证号码", width: 170 },
-    { prop: "phone", label: "手机号" },
+    { prop: "phone", label: "手机号", width: 110 },
     {
       prop: "positionName",
       label: "职位",
@@ -280,8 +367,46 @@ const state = reactive<any>({
           (i: any) => i.value === row.positionStatus
         )?.label,
     },
-    { prop: "entryTime", label: "入职日期" },
-    { prop: "formalTime", label: "转正日期" },
+    { prop: "entryTime", label: "入职日期", width: 100 },
+    { prop: "formalTime", label: "转正日期", width: 100 },
+    { prop: "caseManageLabels", label: "案管标签", slot: "caseManageLabels" },
+    {
+      prop: "employeeAttachments",
+      label: "附件",
+      slot: "employeeAttachments",
+      width: 170,
+    },
+    { prop: "remark", label: "备注" },
+  ],
+  dataField2: [
+    { type: "index", label: "序号", width: 60 },
+    { prop: "userName", label: "姓名" },
+    { prop: "phone", label: "手机号", width: 110 },
+    {
+      prop: "positionName",
+      label: "职位",
+      formatter: (row: any) =>
+        selectOptions.positionNameOption?.find(
+          (i: any) => i.id === row.positionId
+        )?.name,
+    },
+    {
+      prop: "positionStatus",
+      label: "在职状态",
+      formatter: (row: any) =>
+        selectOptions.positionStatusOption?.find(
+          (i: any) => i.value === row.positionStatus
+        )?.label,
+    },
+    { prop: "entryTime", label: "入职日期", width: 100 },
+    { prop: "formalTime", label: "转正日期", width: 100 },
+    { prop: "caseManageLabels", label: "案管标签", slot: "caseManageLabels" },
+    {
+      prop: "employeeAttachments",
+      label: "附件",
+      slot: "employeeAttachments",
+      width: 170,
+    },
   ],
   data: [],
   handleQuery: function () {
@@ -323,14 +448,39 @@ const selectOptions = reactive<any>({
   caseManageLabelsOption: [],
   caseManageLabels: [],
   positionStatusOption: [
-    { label: "在职", value: 0 },
-    { label: "离职", value: 1 },
-    { label: "试用", value: 2 },
+    { label: "已转正", value: 0 },
+    { label: "已离职", value: 1 },
+    { label: "试用中", value: 2 },
+  ],
+  politicalOutlookOption: ["群众", "党员"],
+  deptOption: [],
+  fileTypeOption: [
+    { label: "简历", value: 3 },
+    { label: "入职材料", value: 2 },
+    { label: "合同", value: 1 },
   ],
   entryTimeRange: "",
   formalTimeRange: "",
   turnoverTimeRange: "",
   practiceDateRange: "",
+  shortcuts: [
+    {
+      text: "7天内转正",
+      value: () => {
+        const date = new Date();
+        date.setTime(date.getTime() + 3600 * 1000 * 24 * 7);
+        return [formatDate(new Date()), formatDate(date)];
+      },
+    },
+    {
+      text: "30天内转正",
+      value: () => {
+        const date = new Date();
+        date.setTime(date.getTime() + 3600 * 1000 * 24 * 30);
+        return [formatDate(new Date()), formatDate(date)];
+      },
+    },
+  ],
   getCaseManageLabelsOptionFun: function () {
     getLabelOption().then(({ data }) => {
       this.caseManageLabelsOption = data;
@@ -341,12 +491,32 @@ const selectOptions = reactive<any>({
       this.positionNameOption = data;
     });
   },
+  getDeptOptionFun: function () {
+    getDeptOptions().then(({ data }) => {
+      this.deptOption = data;
+    });
+  },
   getAll: function () {
     this.getCaseManageLabelsOptionFun();
     this.getPositionNameOptionFun();
+    this.getDeptOptionFun();
   },
 });
 selectOptions.getAll();
+
+// const casePositionStatus = ref(null);
+/*function clearValue(event: any) {
+  console.log([event.target])
+  if (event.target.innerText == casePositionStatus.value) {
+    queryParams.positionStatus = null;
+    casePositionStatus.value = null;
+  } else {
+    queryParams.positionStatus = event.target.innerText;
+    casePositionStatus.value = event.target.innerText;
+    // positionStatusOption
+  }
+  console.log(queryParams.positionStatus)
+}*/
 
 watchEffect(() => {
   if (!selectOptions.entryTimeRange) {
@@ -377,6 +547,35 @@ watchEffect(() => {
     queryParams.practiceStartTime = selectOptions.practiceDateRange[0];
     queryParams.practiceEndTime = selectOptions.practiceDateRange[1];
   }
+});
+const fileType = computed(() => {
+  return function (type: any) {
+    return selectOptions.fileTypeOption.find((i: any) => i.value == type)
+      ?.label;
+  };
+});
+const fileShow = computed(() => {
+  return function (type: number) {
+    if (type == 1) {
+      return hasPermission(["operate:employee:viewContract"]);
+    } else if (type == 2) {
+      return hasPermission(["operate:employee:viewEntryMaterials"]);
+    } else if (type == 3) {
+      return hasPermission(["operate:employee:viewCurriculum"]);
+    }
+    /*const checkAuth = {
+      1:()=>{
+        return hasPermission(["operate:employee:viewContract"]);
+      },
+      2:()=>{
+        return hasPermission(["operate:employee:viewEntryMaterials"]);
+      },
+      3:()=>{
+        return hasPermission(["operate:employee:viewCurriculum"]);
+      },
+    }
+    return checkAuth[type]()*/
+  };
 });
 
 // 弹窗对象
@@ -416,20 +615,22 @@ const upLoadDialog = reactive({
   title: "附件上传",
   rowId: 0,
   fileData: [],
-  open: function (rowId: number) {
+  open: function (rowId: any) {
     this.visible = true;
     this.rowId = rowId;
     getDetail(rowId).then(({ data }) => {
       this.fileData = data.employeeAttachments;
+      this.title = `附件上传 ${data.userName}（${data.positionName}）`;
     });
   },
 });
 
 const dabiaoDialog = reactive({
   visible: false,
-  title: "打标",
+  title: "打标和备注",
   rowId: 0,
   caseManageLabels: [],
+  cmRemark: "",
   open: function (rowId: number) {
     this.visible = true;
     this.rowId = rowId;
@@ -437,15 +638,18 @@ const dabiaoDialog = reactive({
       this.caseManageLabels = data.caseManageLabels.map(
         (i: any) => i.labelName
       );
+      this.title = `打标和备注 ${data.userName}（${data.positionName}）`;
     });
   },
   close: function () {
     this.caseManageLabels = [];
+    this.cmRemark = "";
   },
   submit: function () {
     let data = {
       id: this.rowId,
       caseManageLabels: this.caseManageLabels,
+      cmRemark: this.cmRemark,
     };
     createCaseManageLabel(data).then(({ data }) => {
       this.visible = false;
