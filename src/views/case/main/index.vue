@@ -450,38 +450,62 @@ async function updateStatistics() {
 
   copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.lawyerIds = undefined;
-  await listCaseLawyers(copiedQueryParams).then(({ data }) => {
+  listCaseLawyers(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.lawyerIds, lawyerList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.batchIds = undefined;
-  await listBatches(copiedQueryParams).then(({ data }) => {
+  listBatches(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.batchIds, batchList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.provinces = undefined;
-  await listProvinces(copiedQueryParams).then(({ data }) => {
+  listProvinces(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.provinces, provinceList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.areaCodes = undefined;
-  await listAreaCodes(copiedQueryParams).then(({ data }) => {
+  listAreaCodes(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.areaCodes, areaCodeList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.courtIds = undefined;
-  await listCaseCourts(copiedQueryParams).then(({ data }) => {
+  listCaseCourts(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.courtIds, courtList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.spvIds = undefined;
-  await listSpvs(copiedQueryParams).then(({ data }) => {
+  listSpvs(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.spvIds, spvsList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.lawyerAccountIds = undefined;
+  listLawyerAccounts(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.lawyerAccountIds, lawyerAccountList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.sueTplIds = undefined;
+  listSueTpls(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.sueTplIds, sueTplList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.submitStates = undefined;
+  listSubmitStates(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.submitStates, submitStateList);
+  });
+
+  copiedQueryParams = JSON.parse(json_query_params);
+  copiedQueryParams.platformStates = undefined;
+  listPlatformStates(copiedQueryParams).then(({ data }) => {
+    renewOptionList(data, queryParams.platformStates, platformStateList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
@@ -491,21 +515,9 @@ async function updateStatistics() {
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.lawyerAccountIds = undefined;
-  await listLawyerAccounts(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.lawyerAccountIds, lawyerAccountList);
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
   copiedQueryParams.stateIds = undefined;
   await listCaseStates(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.stateIds, caseStateList);
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.sueTplIds = undefined;
-  await listSueTpls(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.sueTplIds, sueTplList);
   });
 
   copiedQueryParams = JSON.parse(json_query_params);
@@ -518,18 +530,6 @@ async function updateStatistics() {
   copiedQueryParams.labelValues = undefined;
   await listLabelValues(copiedQueryParams).then(({ data }) => {
     renewOptionList(data, queryParams.labelValues, labelValueQueryList);
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.submitStates = undefined;
-  await listSubmitStates(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.submitStates, submitStateList);
-  });
-
-  copiedQueryParams = JSON.parse(json_query_params);
-  copiedQueryParams.platformStates = undefined;
-  await listPlatformStates(copiedQueryParams).then(({ data }) => {
-    renewOptionList(data, queryParams.platformStates, platformStateList);
   });
 }
 
