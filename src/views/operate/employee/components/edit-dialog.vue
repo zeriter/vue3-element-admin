@@ -17,12 +17,21 @@
             </el-col>
             <el-col :span="8">
               <el-form-item label="身份证号" prop="idCard">
-                <el-input v-model="model.idCard" clearable />
+                <el-input
+                  v-model="model.idCard"
+                  @change="
+                    () => {
+                      sex();
+                      age();
+                    }
+                  "
+                  clearable
+                />
               </el-form-item>
             </el-col>
             <el-col :span="8">
               <el-form-item label="性别" prop="sex">
-                <el-select v-model="model.sex" @change="sex" disabled>
+                <el-select v-model="model.sex" disabled>
                   <el-option
                     v-for="item in pageSelectOptions.sexOption"
                     :key="item.value"
@@ -36,7 +45,7 @@
           <el-row :gutter="20">
             <el-col :span="8">
               <el-form-item label="年龄" prop="age">
-                <el-input v-model="model.age" @change="age" disabled />
+                <el-input v-model="model.age" disabled />
               </el-form-item>
             </el-col>
             <el-col :span="8">
@@ -100,7 +109,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="8">
-              <el-form-item label="所属部门" prop="positionId">
+              <el-form-item label="所属部门" prop="deptId">
                 <el-tree-select
                   v-model="model.deptId"
                   :data="pageSelectOptions.deptOption"
@@ -498,6 +507,7 @@ const { roles } = useUserStoreHook().user;
 const rules = reactive({
   userName: [{ required: true, message: "姓名必填", trigger: "blur" }],
   sex: [{ required: true, message: "性别必填", trigger: "blur" }],
+  deptId: [{ required: true, message: "部门必填", trigger: "blur" }],
   idCard: [
     {
       required: true,
