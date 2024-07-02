@@ -198,6 +198,17 @@
                 </div>
               </div>
             </template>
+            <template v-else-if="i.slot == 'remark'">
+              <el-tooltip
+                effect="dark"
+                :content="row.remark"
+                placement="left"
+                trigger="click"
+                popper-class="custom_tooltip"
+              >
+                <div class="text-ellipsis">{{ row.remark }}</div>
+              </el-tooltip>
+            </template>
           </template>
         </el-table-column>
         <el-table-column align="center" fixed="right" label="操作" width="220">
@@ -376,7 +387,7 @@ const state = reactive<any>({
       slot: "employeeAttachments",
       width: 170,
     },
-    { prop: "remark", label: "备注" },
+    { prop: "remark", label: "备注", slot: "remark" },
   ],
   dataField2: [
     { type: "index", label: "序号", width: 60 },

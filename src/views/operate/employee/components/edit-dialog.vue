@@ -476,7 +476,12 @@ const initModel = {
 const model = reactive<EmployeeVO>({ ...props.record });
 watch(
   () => props.record,
-  (newVal) => Object.assign(model, newVal)
+  (newVal) => {
+    Object.assign(model, newVal);
+    nextTick(() => {
+      surplusDay();
+    });
+  }
 );
 
 const age = () => {

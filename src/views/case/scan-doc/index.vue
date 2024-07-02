@@ -625,14 +625,3 @@ onMounted(() => {
   };
 });
 </script>
-
-<style>
-.text-ellipsis {
-  max-width: 200px; /* 根据需要调整宽度 */
-  max-height: 65px;
-  overflow: hidden;
-  font-size: 12px;
-  text-overflow: ellipsis;
-  cursor: pointer; /* 设置鼠标指针为手型 */
-}
-</style>
