@@ -2,7 +2,7 @@
   <div class="app-container">
     <div class="search-container">
       <el-form ref="queryFormRef" inline :model="queryParams">
-        <el-form-item label="用途" prop="letterNumberType">
+        <el-form-item label="类型" prop="letterNumberType">
           <el-select
             v-model="queryParams.letterNumberType"
             class="!w-[150px]"
@@ -33,9 +33,9 @@
         <el-form-item label="所函号" prop="levelNumStr">
           <el-input v-model="queryParams.levelNumStr" clearable />
         </el-form-item>
-        <el-form-item label="原告/委托人" prop="plaintiff">
+        <el-form-item label="原告/委托人" prop="plaintiffId">
           <el-select
-            v-model="queryParams.plaintiff"
+            v-model="queryParams.plaintiffId"
             class="!w-[150px]"
             clearable
           >
@@ -57,9 +57,9 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="申请日期" prop="applicantDateRange">
+        <el-form-item label="申请日期" prop="applicantDate">
           <el-date-picker
-            v-model="selectOptions.applicantDateRange"
+            v-model="selectOptions.applicantDate"
             end-placeholder="截止时间"
             range-separator="~"
             start-placeholder="开始时间"
@@ -67,9 +67,9 @@
             value-format="YYYY-MM-DD"
           />
         </el-form-item>
-        <el-form-item label="生效日期" prop="successTimeRange">
+        <el-form-item label="生效日期" prop="successTime">
           <el-date-picker
-            v-model="selectOptions.successTimeRange"
+            v-model="selectOptions.successTime"
             end-placeholder="截止时间"
             range-separator="~"
             start-placeholder="开始时间"
@@ -85,9 +85,9 @@
           >
             <el-option
               v-for="i in selectOptions.applicantOption"
-              :key="i.id"
+              :key="i.name"
               :label="i.name"
-              :value="i.id"
+              :value="i.name"
             />
           </el-select>
         </el-form-item>
@@ -127,14 +127,14 @@
     </div>
     <el-card class="table-container" shadow="never">
       <template #header>
-        <el-button type="success" @click="openFeeDialog()">
+        <el-button type="success" @click="opencreateDialog()">
           <i-ep-plus />
           新增
         </el-button>
-        <el-button type="primary" @click="hoaduanSet.visible = true">
-          <i-ep-edit />
-          号段设置
-        </el-button>
+        <!--        <el-button type="primary" @click="hoaduanSet.visible = true">
+                  <i-ep-edit/>
+                  号段设置
+                </el-button>-->
         <el-button type="primary" style="margin-right: 10px">
           <i-ep-download />
           批量下载
@@ -158,24 +158,62 @@
               :key="i.prop"
               v-bind="i"
               align="center"
-            />
+            >
+              <template #default="{ row }">
+                <template v-if="i.slot == 'fujian'">
+                  <el-link
+                    v-if="row.contractUrl"
+                    :href="row.contractUrl"
+                    :icon="Document"
+                    style="white-space: nowrap"
+                    target="_blank"
+                    type="primary"
+                    >合同
+                  </el-link>
+                  <el-link
+                    v-if="row.letterUrl"
+                    :href="row.letterUrl"
+                    :icon="Document"
+                    style="white-space: nowrap"
+                    target="_blank"
+                    type="primary"
+                    >所函
+                  </el-link>
+                </template>
+                <template v-else-if="i.slot == 'remark'">
+                  <el-tooltip
+                    effect="dark"
+                    :content="row.remark"
+                    placement="left"
+                    trigger="click"
+                    popper-class="custom_tooltip"
+                  >
+                    <div class="text-ellipsis">{{ row.remark }}</div>
+                  </el-tooltip>
+                </template>
+              </template>
+            </el-table-column>
             <el-table-column
               align="center"
               fixed="right"
               label="操作"
-              width="190"
+              width="210"
             >
-              <template>
-                <el-button size="small" type="primary" link>
-                  <i-ep-upload />
-                  上传
-                </el-button>
-                <el-button size="small" type="primary" link>
+              <template #default="{ row }">
+                <el-button
+                  type="primary"
+                  link
+                  @click="editDialogData.open(row)"
+                >
                   <i-ep-edit />
                   编辑
                 </el-button>
-                <el-button size="small" type="danger" link>
-                  <i-ep-upload />
+                <el-button
+                  type="danger"
+                  link
+                  @click="changeStatus({ id: row.id, status: 0 })"
+                >
+                  <i-ep-delete />
                   作废
                 </el-button>
               </template>
@@ -219,90 +257,100 @@
     </el-card>
 
     <!-- 弹窗 -->
-    <edit-dialog
-      v-model:visible="feeDialog.visible"
-      :handleClose="handleFeeDialogClose"
-      :record="feeDialog.record"
+    <create-dialog
+      v-model:visible="createDialogData.visible"
+      :handleClose="handlecreateDialogClose"
+      :record="createDialogData.record"
       :selectOptions="selectOptions"
-      :title="feeDialog.title"
+      :title="createDialogData.title"
     />
 
-    <el-dialog
-      v-model="hoaduanSet.visible"
-      :title="hoaduanSet.title"
-      width="600px"
-      @close="hoaduanSet.close()"
-    >
-      <el-form
-        ref="hoaduanSetformRef"
-        :model="hoaduanSet.form"
-        :rules="hoaduanSet.hoaduanSetrules"
-        label-width="110px"
-      >
-        <el-form-item label="年份" prop="nianfen">
-          （
-          <el-input
-            v-model="hoaduanSet.form.nianfen"
-            class="haoduanDialog-input"
-          />
-          ）
-        </el-form-item>
-        <el-form-item label="律所代码" prop="lvsuodaima">
-          <el-input
-            v-model="hoaduanSet.form.lvsuodaima"
-            class="haoduanDialog-input"
-            style="margin-left: 24px"
-          />
-        </el-form-item>
-        <el-form-item label="合伙人用号段" prop="hehuorenyonghaoduan1">
-          第
-          <el-input
-            v-model="hoaduanSet.form.hehuorenyonghaoduan1"
-            class="haoduanDialog-input"
-          />
-          号至
-          <el-input
-            v-model="hoaduanSet.form.hehuorenyonghaoduan2"
-            class="haoduanDialog-input"
-          />
-          号
-        </el-form-item>
-        <el-form-item label="所内自用号段" prop="suoneiziyonghaoduan1">
-          第
-          <el-input
-            v-model="hoaduanSet.form.suoneiziyonghaoduan1"
-            class="haoduanDialog-input"
-          />
-          号至
-          <el-input
-            v-model="hoaduanSet.form.suoneiziyonghaoduan2"
-            class="haoduanDialog-input"
-          />
-          号
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="hoaduanSet.submit()"
-            >确 定</el-button
+    <edit-dialog
+      v-model:visible="editDialogData.visible"
+      :title="editDialogData.title"
+      :record="editDialogData.record"
+    />
+
+    <!--    <el-dialog
+          v-model="hoaduanSet.visible"
+          :title="hoaduanSet.title"
+          width="600px"
+          @close="hoaduanSet.close()"
+        >
+          <el-form
+            ref="hoaduanSetformRef"
+            :model="hoaduanSet.form"
+            :rules="hoaduanSet.hoaduanSetrules"
+            label-width="110px"
           >
-          <el-button @click="hoaduanSet.visible = false">取 消</el-button>
-        </div>
-      </template>
-    </el-dialog>
+            <el-form-item label="年份" prop="nianfen">
+              （
+              <el-input
+                v-model="hoaduanSet.form.nianfen"
+                class="haoduanDialog-input"
+              />
+              ）
+            </el-form-item>
+            <el-form-item label="律所代码" prop="lvsuodaima">
+              <el-input
+                v-model="hoaduanSet.form.lvsuodaima"
+                class="haoduanDialog-input"
+                style="margin-left: 24px"
+              />
+            </el-form-item>
+            <el-form-item label="合伙人用号段" prop="hehuorenyonghaoduan1">
+              第
+              <el-input
+                v-model="hoaduanSet.form.hehuorenyonghaoduan1"
+                class="haoduanDialog-input"
+              />
+              号至
+              <el-input
+                v-model="hoaduanSet.form.hehuorenyonghaoduan2"
+                class="haoduanDialog-input"
+              />
+              号
+            </el-form-item>
+            <el-form-item label="所内自用号段" prop="suoneiziyonghaoduan1">
+              第
+              <el-input
+                v-model="hoaduanSet.form.suoneiziyonghaoduan1"
+                class="haoduanDialog-input"
+              />
+              号至
+              <el-input
+                v-model="hoaduanSet.form.suoneiziyonghaoduan2"
+                class="haoduanDialog-input"
+              />
+              号
+            </el-form-item>
+          </el-form>
+          <template #footer>
+            <div class="dialog-footer">
+              <el-button type="primary" @click="hoaduanSet.submit()"
+              >确 定
+              </el-button
+              >
+              <el-button @click="hoaduanSet.visible = false">取 消</el-button>
+            </div>
+          </template>
+        </el-dialog>-->
   </div>
 </template>
 
 <script lang="ts" setup>
 import { nextTick, reactive, ref } from "vue";
+import { LetterForm, LetterPageQuery } from "@/api/operate/letter/types";
 import {
-  LetterForm,
-  LetterPageQuery,
-  LetterVO,
-} from "@/api/operate/letter/types";
-import { getList } from "@/api/operate/letter";
+  changeStatus,
+  getApplicantOption,
+  getList,
+} from "@/api/operate/letter";
+import createDialog from "./components/create-dialog.vue";
 import editDialog from "./components/edit-dialog.vue";
 import { TabsPaneContext } from "element-plus";
+import { listBatches, listSpvs } from "@/api/case/misc";
+import { Document } from "@element-plus/icons-vue";
 
 defineOptions({
   name: "Letter",
@@ -310,15 +358,16 @@ defineOptions({
 });
 
 const queryFormRef = ref(ElForm); // 查询表单
-const queryParams = reactive<any>({
+const queryParams = reactive<LetterPageQuery>({
   pageNum: 1,
   pageSize: 10,
-  levelType: 1,
+  levelType: 0,
+  ifOvertime: 0,
 });
 
 const tabsName = ref("first");
 const tabsClick = (tab: TabsPaneContext) => {
-  queryParams.levelType = tab.props.name === "first" ? 1 : 2;
+  queryParams.levelType = tab.props.name === "first" ? 0 : 1;
   state.handleQuery();
 };
 
@@ -330,23 +379,47 @@ const state = reactive<any>({
   dataField: [
     { type: "selection", label: "", width: 60 },
     { type: "index", label: "序号", width: 60 },
-    { prop: "firstLevelNumStr", label: "所函号" },
-    { prop: "numStatus", label: "状态" },
-    { prop: "letterNumberType", label: "用途" },
-    { prop: "fujian", label: "附件" },
-    { prop: "batchName", label: "批次" },
-    { prop: "plaintiff", label: "原告/委托人" },
+    { prop: "firstLevelNumStr", label: "所函号", width: 220 },
+    {
+      prop: "numStatus",
+      label: "状态",
+      formatter: (row: any) =>
+        selectOptions.numStatusOption.find((i: any) => i.value == row.numStatus)
+          .label,
+    },
+    {
+      prop: "letterNumberType",
+      label: "类型",
+      width: 110,
+      formatter: (row: any) =>
+        selectOptions.letterNumberTypeOption.find(
+          (i: any) => i.value == row.letterNumberType
+        ).label,
+    },
+    { prop: "fujian", label: "附件", slot: "fujian" },
+    { prop: "batchName", label: "批次", width: 160 },
+    {
+      prop: "plaintiff",
+      label: "原告/委托人",
+      width: 100,
+      showOverflowTooltip: true,
+    },
     { prop: "defendant", label: "被告" },
     { prop: "applicant", label: "申请人" },
-    { prop: "applicantDate", label: "申请时间" },
+    { prop: "applicantDate", label: "申请时间", width: 100 },
     { prop: "updateUserName", label: "操作人" },
-    { prop: "updateTime", label: "操作时间" },
-    { prop: "remark", label: "备注" },
+    {
+      prop: "updateTime",
+      label: "操作时间",
+      width: 160,
+      formatter: (row: any) => row.updateTime.replace("T", " "),
+    },
+    { prop: "remark", label: "备注", slot: "remark" },
   ],
   dataField2: [
     { type: "selection", label: "", width: 60 },
     { type: "index", label: "序号", width: 60 },
-    { prop: "secondLevelNumStr", label: "所函号" },
+    { prop: "firstLevelNumStr", label: "所函号" },
     { prop: "plaintiff", label: "原告/委托人" },
     { prop: "defendant", label: "被告" },
     { prop: "caseId", label: "案件ID" },
@@ -366,7 +439,8 @@ const state = reactive<any>({
   },
   resetQuery: function () {
     queryFormRef.value.resetFields();
-    selectOptions.uploadDateRange = "";
+    selectOptions.applicantDate = "";
+    selectOptions.successTime = "";
     queryParams.pageNum = 1;
     nextTick(() => {
       state.handleQuery();
@@ -394,7 +468,7 @@ const selectOptions = reactive<any>({
   numStatusOption: [
     { label: "未使用", value: 0 },
     { label: "已占用", value: 1 },
-    { label: "已失效", value: 2 },
+    { label: "已生效", value: 2 },
   ],
   plaintiffOption: [],
   batchNameOption: [],
@@ -402,35 +476,56 @@ const selectOptions = reactive<any>({
   updateUserNameOption: [],
   applicantDate: "",
   successTime: "",
-  getUploaderOptionFun: function () {
-    /*uploader(queryParams).then(({data}) => {
-      this.uploaderOption = data;
-    });*/
+  getCommonUseOptionFun: function () {
+    listSpvs().then(({ data }) => {
+      this.plaintiffOption = data;
+    });
+    listBatches().then(({ data }) => {
+      this.batchNameOption = data;
+    });
+  },
+  getApplicantOptionFun: function () {
+    getApplicantOption(queryParams).then(({ data }) => {
+      this.applicantOption = data;
+    });
   },
   getAll: function () {
-    this.getUploaderOptionFun();
+    this.getCommonUseOptionFun();
+    this.getApplicantOptionFun();
   },
 });
-// selectOptions.getAll();
+selectOptions.getAll();
 
 watch(
-  () => selectOptions.uploadDateRange,
+  () => selectOptions.applicantDate,
   (newVal) => {
     if (newVal) {
-      queryParams.startTime = newVal[0];
-      queryParams.endTime = newVal[1];
+      queryParams.applicantDateStart = newVal[0];
+      queryParams.applicantDateEnd = newVal[1];
     } else {
-      queryParams.startTime = undefined;
-      queryParams.endTime = undefined;
+      queryParams.applicantDateStart = undefined;
+      queryParams.applicantDateEnd = undefined;
+    }
+  }
+);
+watch(
+  () => selectOptions.successTime,
+  (newVal) => {
+    if (newVal) {
+      queryParams.successTimeStart = newVal[0];
+      queryParams.successTimeEnd = newVal[1];
+    } else {
+      queryParams.successTimeStart = undefined;
+      queryParams.successTimeEnd = undefined;
     }
   }
 );
 
-// 弹窗对象
-const feeDialog = reactive<{
+// 新增弹窗对象
+const createDialogData = reactive<{
   visible: boolean;
   title: string;
-  record: any | null;
+  record: LetterForm | null;
 }>({
   visible: false,
   title: "",
@@ -438,20 +533,27 @@ const feeDialog = reactive<{
 });
 
 // 打开弹窗
-function openFeeDialog(row?: any) {
-  feeDialog.title = "函号新增";
-  feeDialog.visible = true;
+function opencreateDialog() {
+  createDialogData.title = "函号新增";
+  createDialogData.visible = true;
 }
 
-/*function handleFeeDialogSuccess() {
-  state.handleQuery();
-}*/
-
-function handleFeeDialogClose() {
-  feeDialog.record = null;
+function handlecreateDialogClose() {
+  createDialogData.record = null;
 }
 
-const hoaduanSetformRef = ref();
+// 修改弹窗对象
+const editDialogData = reactive({
+  visible: false,
+  title: "修改所函内容",
+  record: null,
+  open: function (row: any) {
+    this.visible = true;
+    this.record = Object.assign({}, row);
+  },
+});
+
+/*const hoaduanSetformRef = ref();
 const hoaduanSet = reactive({
   visible: false,
   title: "号段设置",
@@ -464,8 +566,8 @@ const hoaduanSet = reactive({
     suoneiziyonghaoduan2: "",
   },
   hoaduanSetrules: {
-    nianfen: [{ required: true, message: "年份必填", trigger: "blur" }],
-    lvsuodaima: [{ required: true, message: "律所代码必填", trigger: "blur" }],
+    nianfen: [ {required: true, message: "年份必填", trigger: "blur"} ],
+    lvsuodaima: [ {required: true, message: "律所代码必填", trigger: "blur"} ],
     hehuorenyonghaoduan1: [
       {
         required: true,
@@ -499,11 +601,11 @@ const hoaduanSet = reactive({
   },
   open: function () {
     this.visible = true;
-    /*getDetail().then(({ data }) => {
+    /!*getDetail().then(({ data }) => {
       this.caseManageLabels = data.caseManageLabels.map(
         (i: any) => i.labelName
       );
-    });*/
+    });*!/
   },
   close: function () {
     this.form = {
@@ -520,12 +622,12 @@ const hoaduanSet = reactive({
       console.log(valid);
     });
     // console.log(this.form)
-    /*createCaseManageLabel(this.form).then(({ data }) => {
+    /!*createCaseManageLabel(this.form).then(({ data }) => {
       this.visible = false;
       state.handleQuery();
-    });*/
+    });*!/
   },
-});
+});*/
 
 const tableHeight = ref(550);
 const dataTableRef = ref(ElForm);

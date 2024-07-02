@@ -214,20 +214,10 @@
           <el-row :gutter="20">
             <el-col :span="8">
               <el-form-item label="合同是否到期" prop="contractExpire">
-                <el-switch
-                  v-model="model.contractExpire"
-                  inline-prompt
-                  active-text="是"
-                  :active-value="1"
-                  inactive-text="否"
-                  :inactive-value="0"
-                  disabled
-                  style="
-
-                    --el-switch-on-color: #ff4949;
-                    --el-switch-off-color: #13ce66;
-                  "
-                />
+                <el-tag
+                  :type="model.contractExpire == 1 ? 'danger' : 'success'"
+                  >{{ model.contractExpire == 1 ? "是" : "否" }}</el-tag
+                >
               </el-form-item>
             </el-col>
           </el-row>
@@ -453,7 +443,7 @@ const initModel = {
   bank: "",
   bankCard: "",
   contractNumber: "",
-  contractTimeLimit: 0,
+  contractTimeLimit: 24,
   contractDate: "",
   contractExpire: 0,
   socialSecurityExpire: 0,
@@ -478,6 +468,7 @@ watch(
   () => props.record,
   (newVal) => {
     Object.assign(model, newVal);
+    model.contractTimeLimit = model.contractTimeLimit || 24;
     nextTick(() => {
       surplusDay();
     });

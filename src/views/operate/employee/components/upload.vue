@@ -231,7 +231,7 @@ const fileUpLoad = reactive({
     fileList: any[],
     type: number
   ) {
-    if (response?.data && uploadFile) {
+    if (response?.data && uploadFile && response.code == "00000") {
       for (let attachment of fileList) {
         if (attachment.name === uploadFile.name) {
           // console.log(response.data)
@@ -243,6 +243,8 @@ const fileUpLoad = reactive({
           ElMessage.success("文书上传成功: " + attachment.name);
         }
       }
+    } else {
+      ElMessage.success("文书上传失败");
     }
   },
   onFileRemove: function (file: any, type: number) {

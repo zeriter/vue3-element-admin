@@ -7,6 +7,7 @@
             v-model="queryParams.userName"
             class="!w-[120px]"
             clearable
+            @keyup.enter="state.handleQuery()"
           />
         </el-form-item>
         <el-form-item label="职位" prop="positionId">
@@ -26,12 +27,10 @@
           </el-select>
         </el-form-item>
         <el-form-item label="在职状态" prop="positionStatus">
-          <!--          @change="state.handleQuery()"-->
           <el-radio-group
             v-model="queryParams.positionStatus"
             @change="state.handleQuery()"
           >
-            <!--            @click.prevent="clearValue"-->
             <el-radio-button
               v-for="i in selectOptions.positionStatusOption"
               :key="i.value"
@@ -65,6 +64,7 @@
             :data="selectOptions.deptOption"
             class="!w-[180px]"
             filterable
+            clearable
             check-strictly
             :render-after-expand="false"
           />

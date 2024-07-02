@@ -13,7 +13,7 @@ export function getList(
   queryParams: LetterPageQuery
 ): AxiosPromise<PageResult<LetterVO[]>> {
   return request({
-    url: root_path + "page",
+    url: root_path + "details/page",
     method: "get",
     params: queryParams,
   });
@@ -31,7 +31,7 @@ export function doCreate(data: LetterForm): AxiosPromise<LetterVO[]> {
 // 修改表单
 export function doEdit(data: LetterForm): AxiosPromise<LetterVO[]> {
   return request({
-    url: root_path + "add/details" + data.id,
+    url: root_path + "update/details/" + data.id,
     method: "put",
     data: data,
   });
@@ -56,11 +56,11 @@ export function editLetterNumber(data: any): AxiosPromise {
 }
 
 // 改变所函号状态
-export function changeStatus(queryParams: any) {
+export function changeStatus(data: any) {
   return request({
-    url: root_path + "add/details/status" + queryParams.id,
+    url: root_path + "update/details/status/" + data.id,
     method: "put",
-    params: queryParams,
+    data: data,
   });
 }
 
@@ -69,5 +69,24 @@ export function getDetail(id: number) {
   return request({
     url: root_path + id,
     method: "get",
+  });
+}
+
+// 生成函号
+export function createHanNumber(data: any) {
+  return request({
+    url: root_path + "add/details",
+    method: "post",
+    data: data,
+  });
+}
+
+// 筛选项
+// 申请人
+export function getApplicantOption(queryParams: any) {
+  return request({
+    url: root_path + "listApplicant",
+    method: "get",
+    params: queryParams,
   });
 }

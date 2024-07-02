@@ -2,21 +2,21 @@ export interface LetterPageQuery extends PageQuery {
   levelNumStr?: string;
   letterNumberType?: 1 | 2 | 3;
   levelType?: 0 | 1;
-  batchId?: string;
-  plaintiff?: string;
-  defendant?: string;
-  applicant?: string;
+  numStatus?: 0 | 1 | 2;
+  batchId?: number;
+  plaintiffId?: number;
   applicantDateStart?: string;
   applicantDateEnd?: string;
   successTimeStart?: string;
   successTimeEnd?: string;
+  applicant?: string;
   updateUserId?: string;
   ifOvertime?: 1 | 0;
 }
 
 export interface LetterVO {
   id?: number;
-  firstLevelNumStr?: string;
+  levelNumStr?: string;
   secondLevelNumStr?: string;
   levelType?: number;
   letterNumberType?: number;
