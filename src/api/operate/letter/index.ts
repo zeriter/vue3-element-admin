@@ -19,15 +19,6 @@ export function getList(
   });
 }
 
-// 新增表单
-export function doCreate(data: LetterForm): AxiosPromise<LetterVO[]> {
-  return request({
-    url: root_path + "add/details",
-    method: "post",
-    data: data,
-  });
-}
-
 // 修改表单
 export function doEdit(data: LetterForm): AxiosPromise<LetterVO[]> {
   return request({
@@ -46,24 +37,14 @@ export function doSave(data: LetterForm): AxiosPromise<LetterVO[]> {
   });
 }
 
-// 新增号段设置
-export function createLetterNumber(data: any): AxiosPromise {
+// 生成函号
+export function createHanNumber(data: any) {
   return request({
-    url: root_path,
+    url: root_path + "add/details",
     method: "post",
     data: data,
   });
 }
-
-// 修改号段设置
-export function editLetterNumber(data: any): AxiosPromise {
-  return request({
-    url: root_path + data.id,
-    method: "put",
-    data: data,
-  });
-}
-
 // 所函号生效
 export function changeSuccessStatus(data: any) {
   return request({
@@ -82,20 +63,13 @@ export function changeLoseStatus(id: { id: number }) {
   });
 }
 
-// 获取条目详情
-export function getDetail(id: number) {
+// 导出
+export function exportDataApi(queryParams: LetterPageQuery) {
   return request({
-    url: root_path + id,
+    url: root_path + "_export",
     method: "get",
-  });
-}
-
-// 生成函号
-export function createHanNumber(data: any) {
-  return request({
-    url: root_path + "add/details",
-    method: "post",
-    data: data,
+    params: queryParams,
+    responseType: "arraybuffer",
   });
 }
 

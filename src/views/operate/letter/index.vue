@@ -114,7 +114,10 @@
           />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="state.handleQuery()">
+          <el-button
+            type="primary"
+            @click="state.handleQuery(state.nowFirstLevelNum)"
+          >
             <i-ep-search />
             搜索
           </el-button>
@@ -127,19 +130,14 @@
     </div>
     <el-card class="table-container" shadow="never">
       <template #header>
-        <el-button type="success" @click="opencreateDialog()">
+        <el-button type="success" @click="opencreateDialog">
           <i-ep-plus />
           新增
         </el-button>
-        <!--        <el-button type="primary" @click="hoaduanSet.visible = true">
-                  <i-ep-edit/>
-                  号段设置
-                </el-button>-->
-        <el-button type="primary" style="margin-right: 10px">
+        <el-button type="primary" @click="exportFun">
           <i-ep-download />
-          批量下载
+          导出
         </el-button>
-        <el-text>共 {{ state.selectionRow.length }} 条</el-text>
       </template>
       <el-tabs
         v-model="tabsName"
@@ -158,6 +156,7 @@
             @selection-change="
               (selection) => state.handleSelectionChange(selection)
             "
+            :cell-style="state.warningWord"
           >
             <el-table-column
               v-for="i in state.dataField"
@@ -360,6 +359,7 @@ import { nextTick, reactive, ref } from "vue";
 import { LetterForm, LetterPageQuery } from "@/api/operate/letter/types";
 import {
   changeLoseStatus,
+  exportDataApi,
   getApplicantOption,
   getList,
 } from "@/api/operate/letter";
@@ -405,7 +405,6 @@ const state = reactive<any>({
   cacheFirstLevelNumStr: undefined,
   total: 0,
   dataField: [
-    { type: "selection", label: "", width: 60 },
     { type: "index", label: "序号", width: 60 },
     {
       prop: "firstLevelNumStr",
@@ -418,7 +417,7 @@ const state = reactive<any>({
       label: "状态",
       formatter: (row: any) =>
         selectOptions.numStatusOption.find((i: any) => i.value == row.numStatus)
-          .label,
+          ?.label,
     },
     {
       prop: "letterNumberType",
@@ -427,7 +426,7 @@ const state = reactive<any>({
       formatter: (row: any) =>
         selectOptions.letterNumberTypeOption.find(
           (i: any) => i.value == row.letterNumberType
-        ).label,
+        )?.label,
     },
     { prop: "fujian", label: "附件", slot: "fujian" },
     { prop: "batchName", label: "批次", width: 160 },
@@ -445,12 +444,11 @@ const state = reactive<any>({
       prop: "updateTime",
       label: "操作时间",
       width: 160,
-      formatter: (row: any) => row.updateTime.replace("T", " "),
+      formatter: (row: any) => row.updateTime?.replace("T", " "),
     },
     { prop: "remark", label: "备注", slot: "remark" },
   ],
   dataField2: [
-    { type: "selection", label: "", width: 60 },
     { type: "index", label: "序号", width: 60 },
     { prop: "secondLevelNumStr", label: "所函号" },
     { prop: "caseId", label: "案件ID", width: 100 },
@@ -514,20 +512,19 @@ const state = reactive<any>({
     selectOptions.successTime = "";
     queryParams.pageNum = 1;
     nextTick(() => {
-      state.handleQuery();
+      state.handleQuery(this.nowFirstLevelNum);
     });
   },
   handleSelectionChange: function (selection: any) {
     this.selectionRow = selection.map((item: any) => item.id);
   },
   warningWord: function ({ row }: { row: any }) {
-    /*var date1 = new Date(row.applicantDate);
-    var date2 = new Date('2020/06/22');
-    console.log(parseInt(d2 - d1));//两个时间相差的毫秒数
-    console.log(parseInt(d2 - d1) / 1000);//两个时间相差的秒数
-    if (row.applicantDate > 10) {
+    let nowDate = new Date();
+    let date = new Date(row.applicantDate);
+    date.setTime(date.getTime() + 3600 * 1000 * 24 * 11);
+    if (row.numStatus == 1 && nowDate >= date) {
       return { color: "red" };
-    }*/
+    }
   },
 });
 const selectOptions = reactive<any>({
@@ -592,6 +589,30 @@ watch(
   }
 );
 
+// 导出
+const exportFun = () => {
+  exportDataApi(queryParams).then((response: any) => {
+    const fileData = response.data;
+    const fileName = decodeURI(
+      response.headers["content-disposition"].split(";")[1].split("=")[1]
+    );
+    const fileType =
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8";
+
+    const blob = new Blob([fileData], { type: fileType });
+    const downloadUrl = window.URL.createObjectURL(blob);
+
+    const downloadLink = document.createElement("a");
+    downloadLink.href = downloadUrl;
+    downloadLink.download = fileName;
+
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+
+    document.body.removeChild(downloadLink);
+    window.URL.revokeObjectURL(downloadUrl);
+  });
+};
 // 新增弹窗对象
 const createDialogData = reactive<{
   visible: boolean;
