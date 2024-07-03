@@ -133,7 +133,6 @@ const state = reactive<any>({
     { prop: "uploader", label: "上传人", width: 120 },
     { prop: "uploadTime", label: "上传时间" },
     { prop: "fileName", label: "文件名" },
-    { prop: "beigao", label: "去重后被告人数" },
     {
       prop: "jindu",
       label: "筛查进度",

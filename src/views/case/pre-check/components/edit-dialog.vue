@@ -45,7 +45,7 @@
           </div>
         </template>
       </el-upload>
-      <el-row :gutter="20">
+      <el-row :gutter="20" style="height: 50px">
         <el-col :span="2">
           <el-checkbox
             v-model="model.shesuCheck"
@@ -53,7 +53,7 @@
             @change="changeShesuCheck"
           />
         </el-col>
-        <el-col :span="8">
+        <el-col :span="8" v-show="model.shesuCheck">
           <el-form-item label="姓名" prop="nameHead">
             <el-select
               v-model="model.nameHead"
@@ -71,7 +71,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="14">
+        <el-col :span="14" v-show="model.shesuCheck">
           <el-form-item label="身份证号" prop="idCardHead">
             <el-select
               v-model="model.idCardHead"
@@ -235,11 +235,67 @@ watch(
   }
 );
 model.shesuCheck = true;
-
+model.areaCheck = false;
+model.kelianCheck = false;
 // 校验规则
 const rules = reactive({
-  nameHead: [{ required: true, message: "姓名列必填", trigger: "blur" }],
-  idCardHead: [{ required: true, message: "身份证号列必填", trigger: "blur" }],
+  nameHead: [
+    {
+      required: true,
+      message: "姓名列必填",
+      trigger: "blur",
+      validator: (rule: any, value: String, callback: any) => {
+        if (value == undefined && model.shesuCheck) {
+          callback(new Error());
+        } else {
+          callback();
+        }
+      },
+    },
+  ],
+  idCardHead: [
+    {
+      required: true,
+      message: "身份证号列必填",
+      trigger: "blur",
+      validator: (rule: any, value: String, callback: any) => {
+        if (value == undefined && model.shesuCheck) {
+          callback(new Error());
+        } else {
+          rule.required = false;
+          callback();
+        }
+      },
+    },
+  ],
+  areaHead: [
+    {
+      required: true,
+      message: "详细住址列必填",
+      trigger: "blur",
+      validator: (rule: any, value: String, callback: any) => {
+        if (value == undefined && model.areaCheck) {
+          callback(new Error());
+        } else {
+          callback();
+        }
+      },
+    },
+  ],
+  phoneHead: [
+    {
+      required: true,
+      message: "手机号列必填",
+      trigger: "blur",
+      validator: (rule: any, value: String, callback: any) => {
+        if (value == undefined && model.kelianCheck) {
+          callback(new Error());
+        } else {
+          callback();
+        }
+      },
+    },
+  ],
 });
 
 // 文件上传
