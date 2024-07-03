@@ -37,6 +37,15 @@ export function doEdit(data: LetterForm): AxiosPromise<LetterVO[]> {
   });
 }
 
+// 确认保存表单
+export function doSave(data: LetterForm): AxiosPromise<LetterVO[]> {
+  return request({
+    url: root_path + "save/details/" + data.id,
+    method: "post",
+    data: data,
+  });
+}
+
 // 新增号段设置
 export function createLetterNumber(data: any): AxiosPromise {
   return request({
@@ -55,12 +64,21 @@ export function editLetterNumber(data: any): AxiosPromise {
   });
 }
 
-// 改变所函号状态
-export function changeStatus(data: any) {
+// 所函号生效
+export function changeSuccessStatus(data: any) {
   return request({
-    url: root_path + "update/details/status/" + data.id,
+    url: root_path + "update/details/success/status",
     method: "put",
-    data: data,
+    params: data,
+  });
+}
+
+// 所函号失效
+export function changeLoseStatus(id: { id: number }) {
+  return request({
+    url: root_path + "update/details/lose/status",
+    method: "put",
+    params: id,
   });
 }
 
