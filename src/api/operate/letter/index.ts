@@ -28,6 +28,7 @@ export function doEdit(data: LetterForm): AxiosPromise<LetterVO[]> {
   });
 }
 
+<<<<<<< HEAD
 // 确认保存表单
 export function doSave(data: LetterForm): AxiosPromise<LetterVO[]> {
   return request({
@@ -39,27 +40,37 @@ export function doSave(data: LetterForm): AxiosPromise<LetterVO[]> {
 
 // 生成函号
 export function createHanNumber(data: any) {
+=======
+// 新增号段设置
+export function createLetterNumber(data: any): AxiosPromise {
+>>>>>>> hzw
   return request({
     url: root_path + "add/details",
     method: "post",
     data: data,
   });
 }
+<<<<<<< HEAD
 // 所函号生效
 export function changeSuccessStatus(data: any) {
+=======
+
+// 修改号段设置
+export function editLetterNumber(data: any): AxiosPromise {
   return request({
-    url: root_path + "update/details/success/status",
+    url: root_path + data.id,
     method: "put",
-    params: data,
+    data: data,
   });
 }
 
-// 所函号失效
-export function changeLoseStatus(id: { id: number }) {
+// 改变所函号状态
+export function changeStatus(data: any) {
+>>>>>>> hzw
   return request({
-    url: root_path + "update/details/lose/status",
+    url: root_path + "update/details/status/" + data.id,
     method: "put",
-    params: id,
+    data: data,
   });
 }
 

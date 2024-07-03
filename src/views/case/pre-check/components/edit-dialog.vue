@@ -14,11 +14,11 @@
         :data="model"
         :limit="1"
         :headers="{ Authorization: userStore.token }"
-        :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
+        :before-upload="(rawFile:any) => fileUpLoad.beforeUpload(rawFile)"
         :on-error="fileUpLoad.onFileUploadError"
-        :on-remove="(file) => fileUpLoad.onFileRemove(file)"
+        :on-remove="(file:any) => fileUpLoad.onFileRemove(file)"
         :on-success="
-          (response, uploadFile, fileList) =>
+          (response:any, uploadFile:any, fileList:any) =>
             fileUpLoad.onFileUploadSuccess(response, uploadFile, fileList)
         "
       >
@@ -45,11 +45,15 @@
           </div>
         </template>
       </el-upload>
-      <el-row :gutter="20">
+      <el-row :gutter="20" style="height: 50px">
         <el-col :span="2">
-          <el-checkbox v-model="model.shesuCheck" label="涉诉筛查" disabled />
+          <el-checkbox
+            v-model="model.shesuCheck"
+            label="涉诉筛查"
+            @change="changeShesuCheck"
+          />
         </el-col>
-        <el-col :span="8">
+        <el-col :span="8" v-show="model.shesuCheck">
           <el-form-item label="姓名" prop="nameHead">
             <el-select
               v-model="model.nameHead"
@@ -67,7 +71,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="14">
+        <el-col :span="14" v-show="model.shesuCheck">
           <el-form-item label="身份证号" prop="idCardHead">
             <el-select
               v-model="model.idCardHead"
@@ -94,7 +98,11 @@
 
       <el-row :gutter="20" style="height: 50px">
         <el-col :span="2">
-          <el-checkbox v-model="model.areaCheck" label="区域筛查" />
+          <el-checkbox
+            v-model="model.areaCheck"
+            label="区域筛查"
+            @change="changeAreaCheck"
+          />
         </el-col>
         <el-col :span="9" v-show="model.areaCheck">
           <el-form-item label="详细住址" prop="areaHead">
@@ -117,7 +125,11 @@
 
       <el-row :gutter="20" style="height: 50px">
         <el-col :span="2">
-          <el-checkbox v-model="model.kelianCheck" label="可联筛查" />
+          <el-checkbox
+            v-model="model.kelianCheck"
+            label="可联筛查"
+            @change="changeKelianCheck"
+          />
         </el-col>
         <el-col :span="9" v-show="model.kelianCheck">
           <el-form-item label="手机号" prop="phoneHead">
@@ -223,11 +235,67 @@ watch(
   }
 );
 model.shesuCheck = true;
-
+model.areaCheck = false;
+model.kelianCheck = false;
 // 校验规则
 const rules = reactive({
-  nameHead: [{ required: true, message: "姓名列必填", trigger: "blur" }],
-  idCardHead: [{ required: true, message: "身份证号列必填", trigger: "blur" }],
+  nameHead: [
+    {
+      required: true,
+      message: "姓名列必填",
+      trigger: "blur",
+      validator: (rule: any, value: String, callback: any) => {
+        if (value == undefined && model.shesuCheck) {
+          callback(new Error());
+        } else {
+          callback();
+        }
+      },
+    },
+  ],
+  idCardHead: [
+    {
+      required: true,
+      message: "身份证号列必填",
+      trigger: "blur",
+      validator: (rule: any, value: String, callback: any) => {
+        if (value == undefined && model.shesuCheck) {
+          callback(new Error());
+        } else {
+          rule.required = false;
+          callback();
+        }
+      },
+    },
+  ],
+  areaHead: [
+    {
+      required: true,
+      message: "详细住址列必填",
+      trigger: "blur",
+      validator: (rule: any, value: String, callback: any) => {
+        if (value == undefined && model.areaCheck) {
+          callback(new Error());
+        } else {
+          callback();
+        }
+      },
+    },
+  ],
+  phoneHead: [
+    {
+      required: true,
+      message: "手机号列必填",
+      trigger: "blur",
+      validator: (rule: any, value: String, callback: any) => {
+        if (value == undefined && model.kelianCheck) {
+          callback(new Error());
+        } else {
+          callback();
+        }
+      },
+    },
+  ],
 });
 
 // 文件上传
@@ -263,7 +331,26 @@ function handleDialogClose() {
   formRef.value?.resetFields();
   Object.assign(model, initModel);
 }
+// 涉诉筛选
+function changeShesuCheck(value: boolean) {
+  if (model.areaCheck == false && model.kelianCheck == false) {
+    model.shesuCheck = true;
+  }
+}
+// 区域筛选
+function changeAreaCheck(value: boolean) {
+  if (model.shesuCheck == false && model.kelianCheck == false) {
+    model.areaCheck = true;
+  }
+}
+// 可联筛选
+function changeKelianCheck(value: boolean) {
+  if (model.shesuCheck == false && model.areaCheck == false) {
+    model.kelianCheck = true;
+  }
+}
 
+// 确 定
 function handleSubmit($parent: any) {
   formRef.value?.validate((valid: any) => {
     if (valid && model) {

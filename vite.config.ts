@@ -55,9 +55,9 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
           // 线上接口地址
           // target: "http://weilin.faxinai.cn",
           // 后端本地
-          target: "http://192.168.51.226:8989",
+          // target: "http://192.168.51.226:8989",//博文
           // 测试环境
-          // target: "http://39.102.209.230:8080",
+          target: "http://39.102.209.230:8989",
           rewrite: (path) =>
             path.replace(new RegExp("^" + env.VITE_APP_BASE_API), ""),
         },

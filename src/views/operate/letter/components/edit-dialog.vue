@@ -9,14 +9,7 @@
       <el-form-item label="备注" prop="remark">
         <el-input v-model="model.remark" type="textarea" clearable />
       </el-form-item>
-      <el-form-item
-        label="盖章所函"
-        prop="letterUrl"
-        v-if="
-          (model.letterNumberType != 2 || model.levelType == 1) &&
-          model.numStatus == 1
-        "
-      >
+      <el-form-item label="盖章所函" prop="letterUrl">
         <myUpload
           v-model:file-list="model.letter"
           :data="{ fileType: 4 }"
@@ -38,9 +31,8 @@
 import { reactive, ref, watch } from "vue";
 import type { FormInstance } from "element-plus";
 import { LetterVO } from "@/api/operate/letter/types";
-import { changeSuccessStatus, doEdit } from "@/api/operate/letter";
+import { changeStatus, doEdit } from "@/api/operate/letter";
 import myUpload from "./upload.vue";
-import { keyToValue } from "@/utils";
 
 interface editDialogProp {
   visible: boolean;
@@ -62,12 +54,8 @@ let visibleState = computed({
 
 const initModel = {
   id: 0,
-  firstLevelNum: "",
   letterNumberType: "",
   letter: "",
-  letterUrl: "",
-  levelType: 0,
-  numStatus: 0,
   remark: "",
 };
 // 监听props的变化
@@ -76,8 +64,11 @@ watch(
   () => props.record,
   (newVal: LetterVO | null) => {
     if (newVal) {
-      Object.assign(model, initModel);
-      keyToValue(model, newVal);
+      const { id, letterUrl, remark, letterNumberType } = newVal;
+      model.id = id;
+      model.letterNumberType = letterNumberType;
+      model.letterUrl = letterUrl;
+      model.remark = remark;
     }
   }
 );
@@ -93,22 +84,12 @@ function handleSubmit($parent: any) {
     if (valid && model) {
       doEdit(model).then(() => {
         ElMessage.success("操作成功");
-        if (!model.letter) {
-          $parent.state.handleQuery(
-            model.levelType == 0 ? undefined : model.firstLevelNum
-          );
-          visibleState.value = false;
-        }
+        visibleState.value = false;
+        $parent.state.handleQuery();
       });
-      if (!!model.letter) {
-        // 生效
-        delete model.letter;
-        changeSuccessStatus(model).then(() => {
-          $parent.state.handleQuery(
-            model.levelType == 0 ? undefined : model.firstLevelNum
-          );
-          visibleState.value = false;
-        });
+      if (model.letterUrl) {
+        model.status = 2;
+        changeStatus(model);
       }
     }
   });

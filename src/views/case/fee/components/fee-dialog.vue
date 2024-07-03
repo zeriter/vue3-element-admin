@@ -211,12 +211,12 @@
               ref="uploadFileRef"
               v-model:file-list="model.attachments"
               :action="uploadPath"
-              :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
+              :before-upload="(rawFile:any) => fileUpLoad.beforeUpload(rawFile)"
               :limit="20"
               :on-error="fileUpLoad.onFileUploadError"
-              :on-remove="(file) => fileUpLoad.onFileRemove(file)"
+              :on-remove="(file:any) => fileUpLoad.onFileRemove(file)"
               :on-success="
-                (response, uploadFile, fileList) =>
+                (response:any, uploadFile:any, fileList:any) =>
                   fileUpLoad.onFileUploadSuccess(response, uploadFile, fileList)
               "
               accept="application/pdf, image/*, .doc, .docx, .xls, .xlsx"
@@ -444,13 +444,13 @@ const rules = reactive({
   feeAmount: [
     {
       required: true,
-      validator: (rule: any, value: number, callback: any) => {
-        if (!value || value <= 0) {
-          callback(new Error("数量必须大于0"));
-        } else {
-          callback();
-        }
-      },
+      // validator: (rule: any, value: number, callback: any) => {
+      //   if (!value || value <= 0) {
+      //     callback(new Error("数量必须大于0"));
+      //   } else {
+      //     callback();
+      //   }
+      // },
       message: "请输入正确的金额",
       trigger: "blur",
     },
