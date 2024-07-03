@@ -341,12 +341,8 @@
 import { nextTick, reactive, ref } from "vue";
 import { LetterForm, LetterPageQuery } from "@/api/operate/letter/types";
 import {
-<<<<<<< HEAD
   changeLoseStatus,
   exportDataApi,
-=======
-  changeStatus,
->>>>>>> hzw
   getApplicantOption,
   getList,
 } from "@/api/operate/letter";
