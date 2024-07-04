@@ -238,7 +238,7 @@ onMounted(() => {
           <el-input
             v-model="queryParams.keywords"
             clearable
-            placeholder="法院/原告/被告/诉求内容"
+            placeholder="法院/原告/被告/诉求内容/工单号"
             style="width: 250px"
             @keyup.enter="state.handleQuery()"
           />

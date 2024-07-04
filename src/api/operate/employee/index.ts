@@ -5,6 +5,7 @@ import {
   EmployeePageQuery,
   EmployeeVO,
 } from "@/api/operate/employee/types";
+import qs from "qs";
 
 const root_path = "/api/v1/ops/employee/";
 
@@ -16,6 +17,9 @@ export function getList(
     url: root_path + "page",
     method: "get",
     params: queryParams,
+    paramsSerializer: function (params) {
+      return qs.stringify(params, { arrayFormat: "repeat" });
+    },
   });
 }
 

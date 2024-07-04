@@ -27,17 +27,19 @@
           </el-select>
         </el-form-item>
         <el-form-item label="在职状态" prop="positionStatus">
-          <el-radio-group
+          <el-select
             v-model="queryParams.positionStatus"
-            @change="state.handleQuery()"
+            class="!w-[120px]"
+            multiple
+            clearable
           >
-            <el-radio-button
+            <el-option
               v-for="i in selectOptions.positionStatusOption"
               :key="i.value"
               :label="i.label"
               :value="i.value"
             />
-          </el-radio-group>
+          </el-select>
         </el-form-item>
         <el-form-item
           label="政治面貌"
@@ -134,6 +136,12 @@
           />
         </el-form-item>
         <el-form-item>
+          <el-radio-group v-model="queryParams.formalTimeFakeValue">
+            <el-radio label="7天内转正" value="sevenDay" />
+            <el-radio label="30天内转正" value="thirtyDay" />
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item>
           <el-button type="primary" @click="state.handleQuery()">
             <i-ep-search />
             搜索
@@ -160,6 +168,7 @@
         :data="state.data"
         :height="tableHeight"
         sticky
+        :cell-style="state.warningWord"
       >
         <el-table-column
           v-for="i in auth_personnel ? state.dataField : state.dataField2"
@@ -168,7 +177,19 @@
           align="center"
         >
           <template #default="{ row }">
-            <template v-if="i.slot == 'employeeAttachments'">
+            <template v-if="i.slot == 'userName'">
+              <span>{{ row.userName }} &nbsp;</span>
+              <span v-if="auth_personnel"
+                >|
+                {{
+                  selectOptions.sexOption?.find((i: any) => i.value === row.sex)
+                    ?.label
+                }}
+                &nbsp;</span
+              >
+              <span v-if="auth_personnel">| {{ row.age }} </span>
+            </template>
+            <template v-else-if="i.slot == 'employeeAttachments'">
               <div
                 v-if="row.employeeAttachments?.length"
                 align="left"
@@ -192,7 +213,7 @@
               <div v-else>-</div>
             </template>
             <template v-else-if="i.slot == 'caseManageLabels'">
-              <div v-if="row.caseManageLabels?.length" align="left">
+              <div v-if="row.caseManageLabels?.length">
                 <div v-for="item in row.caseManageLabels" :key="item.id">
                   <el-tag type="primary">{{ item.labelName }}</el-tag>
                 </div>
@@ -342,7 +363,7 @@ import { formatDate } from "@/utils";
 import { getDeptOptions } from "@/api/dept";
 
 defineOptions({
-  name: "Repayment",
+  name: "Employee",
   inheritAttrs: false,
 });
 
@@ -352,14 +373,14 @@ const state = reactive<any>({
   total: 0,
   dataField: [
     { type: "index", label: "序号", width: 60 },
-    { prop: "userName", label: "姓名" },
-    {
+    { prop: "userName", label: "姓名", slot: "userName" },
+    /*{
       prop: "sex",
       label: "性别",
       formatter: (row: any) =>
         selectOptions.sexOption?.find((i: any) => i.value === row.sex)?.label,
     },
-    { prop: "age", label: "年龄" },
+    {prop: "age", label: "年龄"},*/
     { prop: "idCard", label: "身份证号码", width: 170 },
     { prop: "phone", label: "手机号", width: 110 },
     {
@@ -418,6 +439,7 @@ const state = reactive<any>({
       slot: "employeeAttachments",
       width: 170,
     },
+    { prop: "remark", label: "备注", slot: "cmremark" },
   ],
   data: [],
   handleQuery: function () {
@@ -442,6 +464,9 @@ const state = reactive<any>({
     nextTick(() => {
       state.handleQuery();
     });
+  },
+  warningWord: function ({ row }: { row: any }) {
+    if (row.positionStatus == 1) return { color: "#C0C0C0" };
   },
 });
 const queryFormRef = ref(ElForm); // 查询表单
@@ -515,20 +540,6 @@ const selectOptions = reactive<any>({
 });
 selectOptions.getAll();
 
-// const casePositionStatus = ref(null);
-/*function clearValue(event: any) {
-  console.log([event.target])
-  if (event.target.innerText == casePositionStatus.value) {
-    queryParams.positionStatus = null;
-    casePositionStatus.value = null;
-  } else {
-    queryParams.positionStatus = event.target.innerText;
-    casePositionStatus.value = event.target.innerText;
-    // positionStatusOption
-  }
-  console.log(queryParams.positionStatus)
-}*/
-
 watchEffect(() => {
   if (!selectOptions.entryTimeRange) {
     queryParams.entryStartTime = undefined;
@@ -543,6 +554,18 @@ watchEffect(() => {
   } else if (selectOptions.formalTimeRange) {
     queryParams.formalStartTime = selectOptions.formalTimeRange[0];
     queryParams.formalEndTime = selectOptions.formalTimeRange[1];
+  }
+  if (queryParams.formalTimeFakeValue) {
+    const newVal = queryParams.formalTimeFakeValue;
+    const date = new Date();
+    date.setTime(
+      date.getTime() + 3600 * 1000 * 24 * (newVal == "sevenDay" ? 7 : 30)
+    );
+    queryParams.formalStartTime = formatDate(new Date());
+    queryParams.formalEndTime = formatDate(date);
+  } else if (!selectOptions.formalTimeFakeValue) {
+    queryParams.formalStartTime = undefined;
+    queryParams.formalEndTime = undefined;
   }
   if (!selectOptions.turnoverTimeRange) {
     queryParams.turnoverStartTime = undefined;
@@ -664,6 +687,7 @@ const dabiaoDialog = reactive({
     };
     createCaseManageLabel(data).then(({ data }) => {
       this.visible = false;
+      selectOptions.getCaseManageLabelsOptionFun();
       state.handleQuery();
     });
   },
