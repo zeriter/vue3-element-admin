@@ -26,9 +26,9 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="在职状态" prop="positionStatus">
+        <el-form-item label="在职状态" prop="positionStatusList">
           <el-select
-            v-model="queryParams.positionStatus"
+            v-model="queryParams.positionStatusList"
             class="!w-[120px]"
             multiple
             clearable
@@ -108,7 +108,6 @@
             start-placeholder="开始时间"
             type="daterange"
             value-format="YYYY-MM-DD"
-            :shortcuts="selectOptions.shortcuts"
           />
         </el-form-item>
         <el-form-item label="离职日期" prop="turnoverTimeRange">
@@ -135,11 +134,31 @@
             value-format="YYYY-MM-DD"
           />
         </el-form-item>
-        <el-form-item>
-          <el-radio-group v-model="queryParams.formalTimeFakeValue">
-            <el-radio label="7天内转正" value="sevenDay" />
-            <el-radio label="30天内转正" value="thirtyDay" />
-          </el-radio-group>
+        <el-form-item label="是否参保" prop="socialSecurityExpire">
+          <el-select
+            v-model="queryParams.socialSecurityExpire"
+            class="!w-[120px]"
+            clearable
+          >
+            <el-option label="是" :value="1" />
+            <el-option label="否" :value="0" />
+          </el-select>
+        </el-form-item>
+        <el-form-item prop="formalTimeFakeValue">
+          <el-checkbox
+            label="7天内转正"
+            v-model="queryParams.formalTimeFakeValue"
+            :true-value="1"
+            :false-value="0"
+          />
+        </el-form-item>
+        <el-form-item prop="contractDateFlag">
+          <el-checkbox
+            label="30天内合同到期"
+            v-model="queryParams.contractDateFlag"
+            :true-value="1"
+            :false-value="0"
+          />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="state.handleQuery()">
@@ -473,6 +492,8 @@ const queryFormRef = ref(ElForm); // 查询表单
 const queryParams = reactive<EmployeePageQuery>({
   pageNum: 1,
   pageSize: 10,
+  formalTimeFakeValue: 0,
+  contractDateFlag: 0,
 });
 
 const selectOptions = reactive<any>({
@@ -499,24 +520,6 @@ const selectOptions = reactive<any>({
   formalTimeRange: "",
   turnoverTimeRange: "",
   practiceDateRange: "",
-  shortcuts: [
-    {
-      text: "7天内转正",
-      value: () => {
-        const date = new Date();
-        date.setTime(date.getTime() + 3600 * 1000 * 24 * 7);
-        return [formatDate(new Date()), formatDate(date)];
-      },
-    },
-    {
-      text: "30天内转正",
-      value: () => {
-        const date = new Date();
-        date.setTime(date.getTime() + 3600 * 1000 * 24 * 30);
-        return [formatDate(new Date()), formatDate(date)];
-      },
-    },
-  ],
   getCaseManageLabelsOptionFun: function () {
     getLabelOption().then(({ data }) => {
       this.caseManageLabelsOption = data;
@@ -556,11 +559,8 @@ watchEffect(() => {
     queryParams.formalEndTime = selectOptions.formalTimeRange[1];
   }
   if (queryParams.formalTimeFakeValue) {
-    const newVal = queryParams.formalTimeFakeValue;
     const date = new Date();
-    date.setTime(
-      date.getTime() + 3600 * 1000 * 24 * (newVal == "sevenDay" ? 7 : 30)
-    );
+    date.setTime(date.getTime() + 3600 * 1000 * 24 * 7);
     queryParams.formalStartTime = formatDate(new Date());
     queryParams.formalEndTime = formatDate(date);
   } else if (!selectOptions.formalTimeFakeValue) {

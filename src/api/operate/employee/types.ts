@@ -1,6 +1,8 @@
 export interface EmployeePageQuery extends PageQuery {
   userName?: string;
-  formalTimeFakeValue?: any;
+  formalTimeFakeValue?: 0 | 1 | undefined;
+  contractDateFlag?: 0 | 1 | undefined;
+  positionStatusList?: string[];
   entryStartTime?: string;
   entryEndTime?: string;
   formalStartTime?: string;
@@ -13,6 +15,7 @@ export interface EmployeePageQuery extends PageQuery {
   positionStatus?: number;
   politicalOutlook?: string;
   caseManageLabels?: string[];
+  socialSecurityExpire?: 0 | 1 | undefined;
   deptId?: number;
 }
 
