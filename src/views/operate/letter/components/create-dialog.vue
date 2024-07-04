@@ -449,9 +449,23 @@ function handleDialogClose($parent: any) {
 function handleSubmit($parent: any) {
   formRef.value?.validate((valid: any) => {
     if (valid && model) {
-      doSave(model).then(() => {
+      doSave(model).then(({ data }) => {
         model.save = true;
-        ElMessage.success("操作成功");
+        if (model.letterNumberType == 2) {
+          ElNotification({
+            title: "新增自用(批量)函号成功",
+            dangerouslyUseHTMLString: true,
+            message: `一级函号:
+            <span style='color:#409EFF;'>${model.firstLevelNumStr}</span>
+            <br>
+            预计生成 <span style='color:red;'>${data}</span> 条二级函号数据`,
+            duration: 5000,
+            type: "success",
+          });
+        } else {
+          ElMessage.success("新增函号成功");
+        }
+
         visibleState.value = false;
         props.handleSuccess?.() ||
           $parent.state.handleQuery($parent.state.nowFirstLevelNum);

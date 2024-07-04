@@ -83,3 +83,12 @@ export function getApplicantOption(queryParams: any) {
     params: queryParams,
   });
 }
+
+// 操作人
+export function getOperationOption(queryParams: any) {
+  return request({
+    url: root_path + "listOperation",
+    method: "get",
+    params: queryParams,
+  });
+}

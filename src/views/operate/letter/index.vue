@@ -95,10 +95,11 @@
           <el-select
             v-model="queryParams.updateUserId"
             class="!w-[150px]"
+            filterable
             clearable
           >
             <el-option
-              v-for="i in selectOptions.updateUserNameOption"
+              v-for="i in selectOptions.updateUserOption"
               :key="i.id"
               :label="i.name"
               :value="i.id"
@@ -213,7 +214,7 @@
               align="center"
               fixed="right"
               label="操作"
-              width="210"
+              width="140"
             >
               <template #default="{ row }">
                 <el-button
@@ -303,7 +304,7 @@
               align="center"
               fixed="right"
               label="操作"
-              width="210"
+              width="140"
             >
               <template #default="{ row }">
                 <el-button
@@ -366,6 +367,7 @@ import {
   exportDataApi,
   getApplicantOption,
   getList,
+  getOperationOption,
 } from "@/api/operate/letter";
 import createDialog from "./components/create-dialog.vue";
 import editDialog from "./components/edit-dialog.vue";
@@ -419,7 +421,7 @@ const state = reactive<any>({
     {
       prop: "plaintiff",
       label: "原告/委托人",
-      width: 200,
+      minWidth: 200,
     },
     { prop: "defendant", label: "被告" },
     {
@@ -465,9 +467,9 @@ const state = reactive<any>({
   ],
   dataField2: [
     { type: "index", label: "序号", width: 60 },
-    { prop: "secondLevelNumStr", label: "所函号", minWidth: 150 },
+    { prop: "secondLevelNumStr", label: "所函号", width: 160 },
     { prop: "caseId", label: "案件ID", width: 100 },
-    { prop: "plaintiff", label: "原告/委托人", width: 200 },
+    { prop: "plaintiff", label: "原告/委托人", minWidth: 200 },
     { prop: "defendant", label: "被告", width: 80 },
     {
       prop: "letterNumberType",
@@ -580,7 +582,7 @@ const selectOptions = reactive<any>({
   plaintiffOption: [],
   batchNameOption: [],
   applicantOption: [],
-  updateUserNameOption: [],
+  updateUserOption: [],
   applicantDate: "",
   successTime: "",
   getCommonUseOptionFun: function () {
@@ -596,9 +598,15 @@ const selectOptions = reactive<any>({
       this.applicantOption = data;
     });
   },
+  getOperationOptionFun: function () {
+    getOperationOption(queryParams).then(({ data }) => {
+      this.updateUserOption = data;
+    });
+  },
   getAll: function () {
     this.getCommonUseOptionFun();
     this.getApplicantOptionFun();
+    this.getOperationOptionFun();
   },
 });
 selectOptions.getAll();
