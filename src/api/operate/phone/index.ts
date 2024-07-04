@@ -65,7 +65,7 @@ export function getPhoneUsesOption() {
 //绑定立案人
 export function getCaseLawyersOption() {
   return request({
-    url: "/api/v1/case/misc/listLawyerAccounts",
+    url: "/api/v1/case/misc/listRoleLawyerAccounts",
     method: "get",
   });
 }

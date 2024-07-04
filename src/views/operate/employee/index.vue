@@ -563,14 +563,17 @@ watchEffect(() => {
     date.setTime(date.getTime() + 3600 * 1000 * 24 * 7);
     queryParams.formalStartTime = formatDate(new Date());
     queryParams.formalEndTime = formatDate(date);
-  } else if (!selectOptions.formalTimeFakeValue) {
+  } else if (
+    !selectOptions.formalTimeFakeValue &&
+    !selectOptions.formalTimeRange
+  ) {
     queryParams.formalStartTime = undefined;
     queryParams.formalEndTime = undefined;
   }
   if (!selectOptions.turnoverTimeRange) {
     queryParams.turnoverStartTime = undefined;
     queryParams.turnoverEndTime = undefined;
-  } else if (selectOptions.formalTimeRange) {
+  } else if (selectOptions.turnoverTimeRange) {
     queryParams.turnoverStartTime = selectOptions.turnoverTimeRange[0];
     queryParams.turnoverEndTime = selectOptions.turnoverTimeRange[1];
   }
@@ -650,9 +653,9 @@ const exportFun = () => {
 
 // 打开弹窗
 function opendialog(row?: EmployeeVO) {
-  if (row) {
+  if (row?.id) {
     dialog.title = "员工信息编辑";
-    getDetail(row?.id).then(({ data }) => {
+    getDetail(row.id).then(({ data }) => {
       dialog.record = Object.assign({}, row, data);
     });
   } else {

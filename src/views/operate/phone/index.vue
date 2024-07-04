@@ -110,7 +110,7 @@
             :false-value="0"
             title="巡检天数小于5天"
           />
-          <i-ep-InfoFilled title="巡检天数小于5天" />
+          <i-ep-InfoFilled style="margin-left: 3px; color: #c3c3c3" />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="state.handleQuery()">

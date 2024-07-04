@@ -173,7 +173,8 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="余额" prop="balance">
-            <el-input-number v-model="model.balance" />
+            <el-input-number v-model="model.balance" @change="changeBalance" />
+            <span style="color: red">修改余额会延长巡检时间一个月</span>
           </el-form-item>
         </el-col>
       </el-row>
@@ -208,7 +209,7 @@
 <script lang="ts" setup>
 import { reactive, ref, watch } from "vue";
 import type { FormInstance } from "element-plus";
-import { keyToValue } from "@/utils";
+import { formatDate, keyToValue } from "@/utils";
 import { PhoneForm } from "@/api/operate/phone/types";
 import { doCreate, doEdit } from "@/api/operate/phone";
 
@@ -233,6 +234,14 @@ const formRef = ref<FormInstance>();
 // 案件ID信息查询状态
 const caseLoadingStatus = ref<LoadingStatus>(LoadingStatus.DEFAULT);
 
+const changeBalanceBool = ref(false);
+const changeBalance = () => {
+  if (!caseLoadingStatus.value) {
+    changeBalanceBool.value = true;
+    let d = new Date();
+    model.checkDate = formatDate(d.setMonth(d.getMonth() + 1));
+  }
+};
 const pageSelectOptions = reactive<any>({
   phoneUsesOption: [],
   phoneModelOption: [],
@@ -335,6 +344,7 @@ const rules = reactive({
 
 function handleDialogClose() {
   // 重置form
+  changeBalanceBool.value = false;
   formRef.value?.resetFields();
   Object.assign(model, initModel);
 }

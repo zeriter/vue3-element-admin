@@ -24,7 +24,7 @@ export interface PhoneVO {
   batchIds?: number;
   lawyerId?: number;
   wxData?: string;
-  checkDate?: Date;
+  checkDate?: string;
   balance?: number;
   description?: string;
 }
@@ -47,7 +47,7 @@ export interface PhoneForm {
   lawyerId: number;
   lawyerName?: string;
   wxData?: string;
-  checkDate: Date;
+  checkDate: string;
   balance: number;
   description?: string;
 }
