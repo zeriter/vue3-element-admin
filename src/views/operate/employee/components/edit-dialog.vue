@@ -102,7 +102,12 @@
                   type="date"
                   format="YYYY-MM-DD"
                   value-format="YYYY-MM-DD"
-                  @change="surplusDay"
+                  @change="
+                    () => {
+                      surplusDay();
+                      contractDate();
+                    }
+                  "
                 />
               </el-form-item>
             </el-col>
@@ -151,7 +156,7 @@
           </el-row>
           <el-row :gutter="20" v-hasPerm="['operate:employee:root']">
             <el-col :span="8">
-              <el-form-item label="试用薪资" prop="probationarySalary">
+              <el-form-item label="试用薪资(元)" prop="probationarySalary">
                 <el-input-number
                   :controls="false"
                   v-model="model.probationarySalary"
@@ -160,7 +165,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="转正薪资" prop="formalSalary">
+              <el-form-item label="转正薪资(元)" prop="formalSalary">
                 <el-input-number
                   :controls="false"
                   v-model="model.formalSalary"
@@ -197,6 +202,7 @@
                   v-model="model.contractTimeLimit"
                   clearable
                   placeholder="月份"
+                  @change="contractDate"
                 />
               </el-form-item>
             </el-col>
@@ -214,10 +220,9 @@
           <el-row :gutter="20">
             <el-col :span="8">
               <el-form-item label="合同是否到期" prop="contractExpire">
-                <el-tag
-                  :type="model.contractExpire == 1 ? 'danger' : 'success'"
-                  >{{ model.contractExpire == 1 ? "是" : "否" }}</el-tag
-                >
+                <el-tag :type="contractExpire ? 'danger' : 'success'">{{
+                  contractExpire ? "是" : "否"
+                }}</el-tag>
               </el-form-item>
             </el-col>
           </el-row>
@@ -242,7 +247,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="公司社保支出" prop="socialSecurityOut">
+              <el-form-item label="公司社保支出(元)" prop="socialSecurityOut">
                 <el-input v-model="model.socialSecurityOut" clearable />
               </el-form-item>
             </el-col>
@@ -475,18 +480,21 @@ watch(
   }
 );
 
+// 年龄
 const age = () => {
   if (!model.idCard) return "";
   const result = new Date().getFullYear() - Number(model.idCard.slice(6, 10));
   model.age = result;
   return result;
 };
+// 性别
 const sex = () => {
   if (!model.idCard) return 0;
   const result = Number(model.idCard.slice(-2, -1)) % 2 == 0 ? 1 : 0;
   model.sex = result;
   return result;
 };
+// 试用期剩余天数
 const surplusDay = () => {
   if (!model.entryTime || !model.probationaryTimeLimit) return "";
   let n: any = new Date();
@@ -497,6 +505,20 @@ const surplusDay = () => {
   let result = Math.ceil((dd - n) / 1000 / 3600 / 24);
   model.surplusDay = result > 0 ? result : 0;
 };
+// 合同到期日期
+const contractDate = () => {
+  if (!model.entryTime || !model.contractTimeLimit) return "";
+  let d = new Date(model.entryTime);
+  let formalTime = d.setMonth(d.getMonth() + model.contractTimeLimit);
+  model.contractDate = formatDate(formalTime);
+};
+// 合同是否到期
+const contractExpire = computed(() => {
+  if (!model.contractDate) return false;
+  const n = new Date();
+  let d = new Date(model.contractDate);
+  return n >= d;
+});
 
 const { roles } = useUserStoreHook().user;
 // 校验规则
@@ -540,6 +562,17 @@ const rules = reactive({
   positionId: [{ required: true, message: "职位必填", trigger: "blur" }],
   positionStatus: [
     { required: true, message: "在职状态必填", trigger: "blur" },
+  ],
+  turnoverTime: [
+    {
+      required: true,
+      message: "离职日期必填",
+      trigger: "blur",
+      validator: (rule: any, value: number, callback: any) => {
+        if (model.positionStatus == 1 && !value) return callback(new Error());
+        return callback();
+      },
+    },
   ],
   entryTime: [{ required: true, message: "入职日期必填", trigger: "blur" }],
   formalTime: [{ required: true, message: "转正日期必填", trigger: "blur" }],
@@ -614,6 +647,7 @@ function handleDialogClose() {
 function handleSubmit() {
   formRef.value?.validate((valid: any) => {
     if (valid && model) {
+      model.contractExpire = contractExpire.value ? 1 : 0;
       let submitAction = model.id ? doEdit : doCreate;
       submitAction(model as any as EmployeeVO).then(() => {
         ElMessage.success("操作成功");

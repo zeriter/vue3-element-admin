@@ -14,6 +14,7 @@
               action="/prod-api/api/v1/files/other"
               :data="{ fileType: 1 }"
               :limit="10"
+              multiple
               :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
               :on-error="fileUpLoad.onFileUploadError"
               :on-remove="(file) => fileUpLoad.onFileRemove(file, 3)"
@@ -57,6 +58,7 @@
               v-model:file-list="form.ruzhicailiaoFile"
               :action="uploadPath"
               :limit="10"
+              multiple
               :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
               :on-error="fileUpLoad.onFileUploadError"
               :on-remove="(file) => fileUpLoad.onFileRemove(file, 2)"
@@ -100,6 +102,7 @@
               v-model:file-list="form.hetongFile"
               :action="uploadPath"
               :limit="10"
+              multiple
               :before-upload="(rawFile) => fileUpLoad.beforeUpload(rawFile)"
               :on-error="fileUpLoad.onFileUploadError"
               :on-remove="(file) => fileUpLoad.onFileRemove(file, 1)"

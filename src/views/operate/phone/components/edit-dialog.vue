@@ -35,7 +35,7 @@
           <el-form-item
             label="主卡手机号"
             prop="parentPhone"
-            v-if="model.cardType == 1"
+            v-show="model.cardType == 1"
           >
             <el-input v-model="model.parentPhone" clearable />
           </el-form-item>
@@ -60,7 +60,6 @@
               v-model="model.phoneUses"
               allow-create
               default-first-option
-              fit-input-width
               filterable
               multiple
               clearable
@@ -78,7 +77,20 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="手机型号" prop="phoneModel">
-            <el-input v-model="model.phoneModel" clearable />
+            <el-select
+              v-model="model.phoneModel"
+              allow-create
+              default-first-option
+              filterable
+              clearable
+            >
+              <el-option
+                v-for="item in pageSelectOptions.phoneModelOption"
+                :key="item.name"
+                :label="item.name"
+                :value="item.name"
+              />
+            </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -217,13 +229,13 @@ enum LoadingStatus {
 }
 
 const props = defineProps<FeeDialogProp>();
-console.log(props.selectOptions);
 const formRef = ref<FormInstance>();
 // 案件ID信息查询状态
 const caseLoadingStatus = ref<LoadingStatus>(LoadingStatus.DEFAULT);
 
 const pageSelectOptions = reactive<any>({
   phoneUsesOption: [],
+  phoneModelOption: [],
   cardOperatorOption: [],
   cardTypeOption: [],
   plaintiffNameOption: [],
@@ -258,10 +270,10 @@ const initModel = {
   cardType: 0,
   status: 0,
   phoneModel: "",
-  phoneUses: 0,
-  plaintiffId: 0,
-  batchId: 0,
-  lawyerId: 0,
+  phoneUses: [],
+  plaintiffId: undefined,
+  batchId: undefined,
+  lawyerId: undefined,
   balance: 0,
   checkDate: "",
   storagePoint: "",
@@ -278,22 +290,38 @@ watch(
 // 校验规则
 const rules = reactive({
   phonePerson: [{ required: true, message: "持卡人必填", trigger: "blur" }],
-  phone: [{ required: true, message: "手机号必填", trigger: "blur" }],
+  phone: [
+    {
+      required: true,
+      message: "请输入正确的手机号码",
+      trigger: "blur",
+      pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
+    },
+  ],
+  parentPhone: [
+    {
+      required: true,
+      message: "请输入正确的主卡手机号",
+      trigger: "blur",
+      pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
+      validator: (rule: any, value: string, callback: any) => {
+        if (model.cardType == 1 && (!value || !rule.pattern.test(value))) {
+          callback(new Error());
+        } else {
+          callback();
+        }
+      },
+    },
+  ],
   cardType: [{ required: true, message: "主卡/副卡必填", trigger: "blur" }],
   cardOperator: [{ required: true, message: "运营商必填", trigger: "blur" }],
   status: [{ required: true, message: "状态必填", trigger: "blur" }],
-  phoneUses: [{ required: true, message: "用途必填", trigger: "blur" }],
-  phoneModel: [{ required: true, message: "手机型号必填", trigger: "blur" }],
-  plaintiffId: [{ required: true, message: "原告必填", trigger: "blur" }],
-  batchId: [{ required: true, message: "批次必填", trigger: "blur" }],
-  lawyerId: [{ required: true, message: "绑定立案人必填", trigger: "blur" }],
-  checkDate: [{ required: true, message: "巡检时间必填", trigger: "blur" }],
   balance: [
     {
       required: true,
       validator: (rule: any, value: number, callback: any) => {
-        if (!value || value <= 0) {
-          callback(new Error("数量必须大于0"));
+        if (value == undefined || value < 0) {
+          callback(new Error("数量必须大于等于0"));
         } else {
           callback();
         }
@@ -303,16 +331,6 @@ const rules = reactive({
     },
   ],
 });
-
-function formatDate(date: Date) {
-  date = date || new Date();
-  const year: number = date.getFullYear();
-  const month: number = date.getMonth() + 1;
-  const day: number = date.getDate();
-  return `${year}-${month.toString().padStart(2, "0")}-${day
-    .toString()
-    .padStart(2, "0")}`;
-}
 
 function handleDialogClose() {
   // 重置form

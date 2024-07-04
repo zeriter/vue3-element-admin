@@ -38,7 +38,7 @@ export function doEdit(data: PhoneForm): AxiosPromise<PhoneVO[]> {
 }
 
 // 置失效
-export function doDelete(id: string) {
+export function doDelete(id: number) {
   return request({
     url: root_path + "update/status/" + id,
     method: "put",
@@ -65,7 +65,15 @@ export function getPhoneUsesOption() {
 //绑定立案人
 export function getCaseLawyersOption() {
   return request({
-    url: "/api/v1/case/misc/listAllCaseLawyers",
+    url: "/api/v1/case/misc/listLawyerAccounts",
+    method: "get",
+  });
+}
+
+//手机型号
+export function getPhoneModelOption() {
+  return request({
+    url: root_path + "listModel",
     method: "get",
   });
 }

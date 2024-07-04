@@ -1,5 +1,6 @@
 export interface EmployeePageQuery extends PageQuery {
   userName?: string;
+  formalTimeFakeValue?: any;
   entryStartTime?: string;
   entryEndTime?: string;
   formalStartTime?: string;

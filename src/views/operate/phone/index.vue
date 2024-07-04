@@ -108,7 +108,9 @@
             label="巡检即将到期"
             :true-value="1"
             :false-value="0"
+            title="巡检天数小于5天"
           />
+          <i-ep-InfoFilled title="巡检天数小于5天" />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="state.handleQuery()">
@@ -161,6 +163,13 @@
             >
               <div class="text-ellipsis">{{ row.description }}</div>
             </el-tooltip>
+            <template v-else-if="i.slot == 'phoneUses'">
+              <div v-if="row.phoneUses?.length">
+                <div v-for="item in row.phoneUses" :key="item">
+                  <el-tag type="primary">{{ item }}</el-tag>
+                </div>
+              </div>
+            </template>
           </template>
         </el-table-column>
         <el-table-column align="center" fixed="right" label="操作" width="130">
@@ -216,6 +225,7 @@ import {
   getCaseLawyersOption,
   getDetail,
   getList,
+  getPhoneModelOption,
   getPhoneUsesOption,
 } from "@/api/operate/phone";
 import editDialog from "./components/edit-dialog.vue";
@@ -250,7 +260,7 @@ const state = reactive<any>({
           ?.label,
     },
     { prop: "phoneModel", label: "型号" },
-    { prop: "phoneUses", label: "用途" },
+    { prop: "phoneUses", label: "用途", slot: "phoneUses" },
     { prop: "plaintiffName", label: "原告", width: 100 },
     { prop: "batchOpsName", label: "批次", width: 100 },
     { prop: "lawyerName", label: "绑定立案人", width: 100 },
@@ -288,8 +298,12 @@ const state = reactive<any>({
     this.selectIds = selection.map((item: any) => item.id);
   },
   warningWord: function ({ row }: { row: any }) {
-    if (row.surplusDay <= 5) {
+    if (row.status == 2) {
+      return { color: "#C0C0C0" };
+    } else if (row.surplusDay < 5) {
       return { color: "red" };
+    } else if (row.status == 0) {
+      return { color: "green" };
     }
   },
 });
@@ -302,6 +316,7 @@ const queryParams = reactive<PhonePageQuery>({
 
 const selectOptions = reactive<any>({
   phoneUsesOption: [],
+  phoneModelOption: [],
   cardOperatorOption: ["移动", "联通", "电信"],
   cardTypeOption: [
     { label: "主卡", value: 0 },
@@ -320,6 +335,11 @@ const selectOptions = reactive<any>({
       this.phoneUsesOption = data;
     });
   },
+  getPhoneModelOptionFun: function () {
+    getPhoneModelOption().then(({ data }) => {
+      this.phoneModelOption = data;
+    });
+  },
   getCommonUseOptionFun: function () {
     listSpvs().then(({ data }) => {
       this.plaintiffNameOption = data;
@@ -334,6 +354,7 @@ const selectOptions = reactive<any>({
   getAll: function () {
     this.getCommonUseOptionFun();
     this.getPhoneUsesOptionFun();
+    this.getPhoneModelOptionFun();
   },
 });
 
@@ -372,21 +393,15 @@ function handledialogClose() {
   dialog.record = null;
 }
 
-function handleDelete(id?: number) {
-  const repaymentIds = [id || state.selectIds].join(",");
-  if (!repaymentIds) {
-    ElMessage.warning("请勾选删除项");
-    return;
-  }
-
-  ElMessageBox.confirm("确认删除该条目?", {
+function handleDelete(id: number) {
+  ElMessageBox.confirm("确认失效该条目?", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
     title: "警告",
   }).then(function () {
-    doDelete(repaymentIds).then(() => {
-      ElMessage.success("删除成功");
+    doDelete(id).then(() => {
+      ElMessage.success("失效成功");
       state.handleQuery();
     });
   });
