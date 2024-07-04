@@ -206,6 +206,15 @@ onMounted(() => {
             @keyup.enter="handleQuery"
           />
         </el-form-item>
+        <el-form-item label="来源ID" prop="infoId">
+          <el-input
+            v-model="queryParams.infoId"
+            clearable
+            placeholder="来源ID"
+            style="width: 146px"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
         <el-form-item label="缴费状态" prop="feeStatus">
           <el-select
             v-model="queryParams.feeStatus"

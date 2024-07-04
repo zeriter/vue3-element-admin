@@ -1,5 +1,6 @@
 export interface FeePaymentPageQuery extends PageQuery {
   keywords?: string;
+  infoId?: number;
   feeStatus?: string;
   createUserName?: string;
   updateUserName?: string;
