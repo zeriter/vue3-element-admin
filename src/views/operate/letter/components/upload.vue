@@ -25,7 +25,9 @@
           target="_blank"
           type="primary"
         >
-          <span style="margin-left: 5px">{{ file.name }}</span>
+          <span class="a-ellipsis" style="max-width: 340px">{{
+            file.name
+          }}</span>
         </el-link>
         <i-ep-close
           style="margin-left: 15px; cursor: pointer"
@@ -39,25 +41,16 @@
 import { useUserStoreHook } from "@/store/modules/user";
 import { Document } from "@element-plus/icons-vue";
 import { UploadFile, UploadFiles } from "element-plus";
+
 const userStore = useUserStoreHook();
 
 const props = defineProps(["file-list", "data", "obj", "contractUrl"]);
 const emit = defineEmits(["update:file-list", "update:contractUrl"]);
 
-/*const file = ref(undefined)
-watch(()=>props.file,()=>{
-  file.value = JSON.parse(JSON.stringify(props.file));
-  console.log(file.value)
-})*/
-
 // 文件上传
 const fileUpLoad = reactive({
   file: [],
   beforeUpload: function (rawFile: any) {
-    // console.log("beforeUpload");
-    // console.log(rawFile)
-    // console.log(this.file)
-    // emit('update:file-list', this.file);
     return true;
   },
   onFileUploadSuccess: function (
@@ -70,8 +63,6 @@ const fileUpLoad = reactive({
         if (attachment.name === uploadFile.name) {
           emit("update:file-list", this.file);
           emit("update:contractUrl", response.data.url);
-          console.log(this.file);
-          console.log(response.data.url);
           ElMessage.success("文书上传成功: " + attachment.name);
         }
       }

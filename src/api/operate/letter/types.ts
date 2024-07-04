@@ -1,5 +1,6 @@
 export interface LetterPageQuery extends PageQuery {
   levelNumStr?: string;
+  firstLevelNum?: number;
   letterNumberType?: 1 | 2 | 3;
   levelType?: 0 | 1;
   numStatus?: 0 | 1 | 2;

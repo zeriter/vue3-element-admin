@@ -139,7 +139,13 @@
           导出
         </el-button>
       </template>
-      <el-tabs v-model="tabsName" type="border-card" @tab-click="tabsClick">
+      <el-tabs
+        v-model="tabsName"
+        type="border-card"
+        @tab-change="tabsClick"
+        closable
+        @tab-remove="tabsRemove"
+      >
         <el-tab-pane label="所函登记表（全）" name="first">
           <el-table
             border
@@ -159,6 +165,17 @@
               align="center"
             >
               <template #default="{ row }">
+                <template v-if="i.slot == 'firstLevelNumStr'">
+                  <el-link
+                    v-if="row.letterNumberType != 1"
+                    type="primary"
+                    @click="
+                      state.handleQuery(row.firstLevelNum, row.firstLevelNumStr)
+                    "
+                    >{{ row.firstLevelNumStr }}
+                  </el-link>
+                  <div v-else>{{ row.firstLevelNumStr }}</div>
+                </template>
                 <template v-if="i.slot == 'fujian'">
                   <el-link
                     v-if="row.contractUrl"
@@ -210,7 +227,12 @@
                 <el-button
                   type="danger"
                   link
-                  @click="changeStatus({ id: row.id, status: 0 })"
+                  v-if="row.numStatus == 1"
+                  @click="
+                    changeLoseStatus({ id: row.id }).then(() =>
+                      state.handleQuery(state.nowFirstLevelNum)
+                    )
+                  "
                 >
                   <i-ep-delete />
                   作废
@@ -218,15 +240,13 @@
               </template>
             </el-table-column>
           </el-table>
-          <pagination
-            v-if="state.total > 0"
-            v-model:limit="queryParams.pageSize"
-            v-model:page="queryParams.pageNum"
-            v-model:total="state.total"
-            @pagination="state.handleQuery()"
-          />
         </el-tab-pane>
-        <el-tab-pane label="二级分表名-000000" name="second">
+        <el-tab-pane
+          v-for="t in state.tabsList"
+          :key="t.name"
+          :label="t.label"
+          :name="t.name"
+        >
           <el-table
             border
             ref="dataTableRef"
@@ -238,21 +258,87 @@
             "
           >
             <el-table-column
-              v-for="i in state.dataField2"
-              :key="i.prop"
-              v-bind="i"
+              v-for="ii in state.dataField2"
+              :key="ii.prop"
+              v-bind="ii"
               align="center"
-            />
+            >
+              <template #default="{ row }">
+                <template v-if="ii.slot == 'fujian'">
+                  <el-link
+                    v-if="row.contractUrl"
+                    :href="row.contractUrl"
+                    :icon="Document"
+                    style="white-space: nowrap"
+                    target="_blank"
+                    type="primary"
+                    >合同
+                  </el-link>
+                  <el-link
+                    v-if="row.letterUrl"
+                    :href="row.letterUrl"
+                    :icon="Document"
+                    style="white-space: nowrap"
+                    target="_blank"
+                    type="primary"
+                    >所函
+                  </el-link>
+                </template>
+                <template v-else-if="ii.slot == 'remark'">
+                  <el-tooltip
+                    effect="dark"
+                    :content="row.remark"
+                    placement="left"
+                    trigger="click"
+                    popper-class="custom_tooltip"
+                  >
+                    <div class="text-ellipsis" style="max-width: 289px">
+                      {{ row.remark }}
+                    </div>
+                  </el-tooltip>
+                </template>
+              </template>
+            </el-table-column>
+            <el-table-column
+              align="center"
+              fixed="right"
+              label="操作"
+              width="210"
+            >
+              <template #default="{ row }">
+                <el-button
+                  type="primary"
+                  link
+                  @click="editDialogData.open(row)"
+                >
+                  <i-ep-edit />
+                  编辑
+                </el-button>
+                <el-button
+                  type="danger"
+                  link
+                  v-if="row.numStatus == 1"
+                  @click="
+                    changeLoseStatus({ id: row.id }).then(() =>
+                      state.handleQuery(state.nowFirstLevelNum)
+                    )
+                  "
+                >
+                  <i-ep-delete />
+                  作废
+                </el-button>
+              </template>
+            </el-table-column>
           </el-table>
-          <pagination
-            v-if="state.total2 > 0"
-            v-model:limit="queryParams.pageSize"
-            v-model:page="queryParams.pageNum"
-            v-model:total="state.total2"
-            @pagination="state.handleQuery()"
-          />
         </el-tab-pane>
       </el-tabs>
+      <pagination
+        v-if="state.total > 0"
+        v-model:limit="queryParams.pageSize"
+        v-model:page="queryParams.pageNum"
+        v-model:total="state.total"
+        @pagination="state.handleQuery(state.nowFirstLevelNum)"
+      />
     </el-card>
 
     <!-- 弹窗 -->
@@ -269,71 +355,6 @@
       :title="editDialogData.title"
       :record="editDialogData.record"
     />
-
-    <!--    <el-dialog
-          v-model="hoaduanSet.visible"
-          :title="hoaduanSet.title"
-          width="600px"
-          @close="hoaduanSet.close()"
-        >
-          <el-form
-            ref="hoaduanSetformRef"
-            :model="hoaduanSet.form"
-            :rules="hoaduanSet.hoaduanSetrules"
-            label-width="110px"
-          >
-            <el-form-item label="年份" prop="nianfen">
-              （
-              <el-input
-                v-model="hoaduanSet.form.nianfen"
-                class="haoduanDialog-input"
-              />
-              ）
-            </el-form-item>
-            <el-form-item label="律所代码" prop="lvsuodaima">
-              <el-input
-                v-model="hoaduanSet.form.lvsuodaima"
-                class="haoduanDialog-input"
-                style="margin-left: 24px"
-              />
-            </el-form-item>
-            <el-form-item label="合伙人用号段" prop="hehuorenyonghaoduan1">
-              第
-              <el-input
-                v-model="hoaduanSet.form.hehuorenyonghaoduan1"
-                class="haoduanDialog-input"
-              />
-              号至
-              <el-input
-                v-model="hoaduanSet.form.hehuorenyonghaoduan2"
-                class="haoduanDialog-input"
-              />
-              号
-            </el-form-item>
-            <el-form-item label="所内自用号段" prop="suoneiziyonghaoduan1">
-              第
-              <el-input
-                v-model="hoaduanSet.form.suoneiziyonghaoduan1"
-                class="haoduanDialog-input"
-              />
-              号至
-              <el-input
-                v-model="hoaduanSet.form.suoneiziyonghaoduan2"
-                class="haoduanDialog-input"
-              />
-              号
-            </el-form-item>
-          </el-form>
-          <template #footer>
-            <div class="dialog-footer">
-              <el-button type="primary" @click="hoaduanSet.submit()"
-              >确 定
-              </el-button
-              >
-              <el-button @click="hoaduanSet.visible = false">取 消</el-button>
-            </div>
-          </template>
-        </el-dialog>-->
   </div>
 </template>
 
@@ -348,7 +369,7 @@ import {
 } from "@/api/operate/letter";
 import createDialog from "./components/create-dialog.vue";
 import editDialog from "./components/edit-dialog.vue";
-import { TabsPaneContext } from "element-plus";
+import { TabPaneName } from "element-plus";
 import { listBatches, listSpvs } from "@/api/case/misc";
 import { Document } from "@element-plus/icons-vue";
 
@@ -366,19 +387,41 @@ const queryParams = reactive<LetterPageQuery>({
 });
 
 const tabsName = ref("first");
-const tabsClick = (tab: TabsPaneContext) => {
-  queryParams.levelType = tab.props.name === "first" ? 0 : 1;
+const tabsClick = (name: TabPaneName) => {
+  queryParams.levelType = name === "first" ? 0 : 1;
+  if (name === "first") queryParams.firstLevelNum = undefined;
+  const result = name === "first" ? undefined : name;
+  state.handleQuery(result);
+};
+const tabsRemove = (name: TabPaneName) => {
+  state.tabsList = state.tabsList.filter((i: any) => {
+    return i.name !== name;
+  });
+  tabsName.value = "first";
   state.handleQuery();
 };
 
 const state = reactive<any>({
   loading: false,
   selectionRow: [],
+  tabsList: [],
+  nowFirstLevelNum: undefined,
+  cacheFirstLevelNumStr: undefined,
   total: 0,
-  total2: 0,
   dataField: [
     { type: "index", label: "序号", width: 60 },
-    { prop: "firstLevelNumStr", label: "所函号", width: 220 },
+    {
+      prop: "firstLevelNumStr",
+      label: "所函号",
+      width: 220,
+      slot: "firstLevelNumStr",
+    },
+    {
+      prop: "plaintiff",
+      label: "原告/委托人",
+      width: 200,
+    },
+    { prop: "defendant", label: "被告" },
     {
       prop: "numStatus",
       label: "状态",
@@ -397,38 +440,105 @@ const state = reactive<any>({
     },
     { prop: "fujian", label: "附件", slot: "fujian" },
     { prop: "batchName", label: "批次", width: 160 },
+
+    { prop: "applicant", label: "申请人", width: 90 },
     {
-      prop: "plaintiff",
-      label: "原告/委托人",
+      prop: "applicantDate",
+      label: "申请时间",
       width: 100,
-      showOverflowTooltip: true,
+      formatter: (row: any) => row.applicantDate?.replace("T", " "),
     },
-    { prop: "defendant", label: "被告" },
-    { prop: "applicant", label: "申请人" },
-    { prop: "applicantDate", label: "申请时间", width: 100 },
+    {
+      prop: "successTime",
+      label: "生效时间",
+      width: 100,
+      formatter: (row: any) => row.successTime?.replace("T", " "),
+    },
     { prop: "updateUserName", label: "操作人" },
     {
       prop: "updateTime",
       label: "操作时间",
-      width: 160,
+      width: 100,
       formatter: (row: any) => row.updateTime?.replace("T", " "),
     },
     { prop: "remark", label: "备注", slot: "remark" },
   ],
   dataField2: [
     { type: "index", label: "序号", width: 60 },
-    { prop: "firstLevelNumStr", label: "所函号" },
-    { prop: "plaintiff", label: "原告/委托人" },
-    { prop: "defendant", label: "被告" },
-    { prop: "caseId", label: "案件ID" },
+    { prop: "secondLevelNumStr", label: "所函号", minWidth: 150 },
+    { prop: "caseId", label: "案件ID", width: 100 },
+    { prop: "plaintiff", label: "原告/委托人", width: 200 },
+    { prop: "defendant", label: "被告", width: 80 },
+    {
+      prop: "letterNumberType",
+      label: "类型",
+      width: 110,
+      formatter: (row: any) =>
+        selectOptions.letterNumberTypeOption.find(
+          (i: any) => i.value == row.letterNumberType
+        )?.label,
+    },
+    {
+      prop: "numStatus",
+      label: "状态",
+      width: 100,
+      formatter: (row: any) =>
+        selectOptions.numStatusOption.find((i: any) => i.value == row.numStatus)
+          .label,
+    },
+    { prop: "fujian", label: "附件", width: 80, slot: "fujian" },
+
+    { prop: "applicant", label: "申请人", width: 90 },
+    { prop: "updateUserName", label: "操作人" },
+    {
+      prop: "applicantDate",
+      label: "申请时间",
+      width: 100,
+      formatter: (row: any) => row.applicantDate?.replace("T", " "),
+    },
+    {
+      prop: "successTime",
+      label: "生效时间",
+      width: 100,
+      formatter: (row: any) => row.successTime?.replace("T", " "),
+    },
+    { prop: "remark", label: "备注", slot: "remark" },
   ],
   data: [],
   data2: [],
-  handleQuery: function () {
+  handleQuery: function (
+    firstLevelNum: number,
+    cacheFirstLevelNumStr?: string
+  ) {
     this.loading = true;
+    if (firstLevelNum) {
+      queryParams.levelType = 1;
+      queryParams.firstLevelNum = firstLevelNum;
+      this.nowFirstLevelNum = firstLevelNum;
+      this.cacheFirstLevelNumStr = cacheFirstLevelNumStr;
+    } else {
+      queryParams.levelType = 0;
+      queryParams.firstLevelNum = undefined;
+      this.nowFirstLevelNum = undefined;
+      this.cacheFirstLevelNumStr = undefined;
+    }
     getList(queryParams)
       .then(({ data }) => {
-        this.data = data.list;
+        if (queryParams.levelType == 0) {
+          this.data = data.list;
+        } else {
+          if (
+            !this.tabsList.length ||
+            !this.tabsList.some((i: any) => i.name == this.nowFirstLevelNum)
+          ) {
+            this.tabsList.push({
+              label: this.cacheFirstLevelNumStr,
+              name: this.nowFirstLevelNum,
+            });
+          }
+          tabsName.value = this.nowFirstLevelNum;
+          this.data2 = data.list;
+        }
         this.total = data.total;
       })
       .finally(() => {
@@ -463,7 +573,7 @@ const selectOptions = reactive<any>({
     { label: "自用（单个）", value: 3 },
   ],
   numStatusOption: [
-    { label: "未使用", value: 0 },
+    { label: "已作废", value: 0 },
     { label: "已占用", value: 1 },
     { label: "已生效", value: 2 },
   ],
@@ -574,88 +684,12 @@ const editDialogData = reactive({
   },
 });
 
-/*const hoaduanSetformRef = ref();
-const hoaduanSet = reactive({
-  visible: false,
-  title: "号段设置",
-  form: {
-    nianfen: "",
-    lvsuodaima: "",
-    hehuorenyonghaoduan1: "",
-    hehuorenyonghaoduan2: "",
-    suoneiziyonghaoduan1: "",
-    suoneiziyonghaoduan2: "",
-  },
-  hoaduanSetrules: {
-    nianfen: [ {required: true, message: "年份必填", trigger: "blur"} ],
-    lvsuodaima: [ {required: true, message: "律所代码必填", trigger: "blur"} ],
-    hehuorenyonghaoduan1: [
-      {
-        required: true,
-        message: "合伙人用号段必填",
-        trigger: "blur",
-        validator: function (rule: any, value: number, callback: any) {
-          if (
-            !hoaduanSet.form.hehuorenyonghaoduan1 ||
-            !hoaduanSet.form.hehuorenyonghaoduan2
-          )
-            callback(new Error());
-          callback();
-        },
-      },
-    ],
-    suoneiziyonghaoduan1: [
-      {
-        required: true,
-        message: "所内自用号段必填",
-        trigger: "blur",
-        validator: function (rule: any, value: number, callback: any) {
-          if (
-            !hoaduanSet.form.suoneiziyonghaoduan1 ||
-            !hoaduanSet.form.suoneiziyonghaoduan2
-          )
-            callback(new Error());
-          callback();
-        },
-      },
-    ],
-  },
-  open: function () {
-    this.visible = true;
-    /!*getDetail().then(({ data }) => {
-      this.caseManageLabels = data.caseManageLabels.map(
-        (i: any) => i.labelName
-      );
-    });*!/
-  },
-  close: function () {
-    this.form = {
-      nianfen: "",
-      lvsuodaima: "",
-      hehuorenyonghaoduan1: "",
-      hehuorenyonghaoduan2: "",
-      suoneiziyonghaoduan1: "",
-      suoneiziyonghaoduan2: "",
-    };
-  },
-  submit: function () {
-    hoaduanSetformRef.value.validate((valid: any) => {
-      console.log(valid);
-    });
-    // console.log(this.form)
-    /!*createCaseManageLabel(this.form).then(({ data }) => {
-      this.visible = false;
-      state.handleQuery();
-    });*!/
-  },
-});*/
-
 const tableHeight = ref(550);
 const dataTableRef = ref(ElForm);
 onMounted(() => {
   // 设置表格初始高度为innerHeight-offsetTop-表格底部与浏览器底部距离85-表格顶底padding距离40-分页组件高度56
   tableHeight.value =
-    window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 56 - 280;
+    window.innerHeight - dataTableRef.value.$el.offsetTop - 85 - 40 - 56 - 330;
   // 监听浏览器高度变化
   window.onresize = () => {
     tableHeight.value =
@@ -664,7 +698,7 @@ onMounted(() => {
       85 -
       40 -
       56 -
-      280;
+      330;
   };
   state.handleQuery();
 });

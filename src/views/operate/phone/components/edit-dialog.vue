@@ -314,6 +314,7 @@ const rules = reactive({
     },
   ],
   cardType: [{ required: true, message: "主卡/副卡必填", trigger: "blur" }],
+  checkDate: [{ required: true, message: "巡检时间必填", trigger: "blur" }],
   cardOperator: [{ required: true, message: "运营商必填", trigger: "blur" }],
   status: [{ required: true, message: "状态必填", trigger: "blur" }],
   balance: [

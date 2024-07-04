@@ -45,12 +45,22 @@ export function createHanNumber(data: any) {
     data: data,
   });
 }
+
 // 所函号生效
 export function changeSuccessStatus(data: any) {
   return request({
-    url: root_path + "update/details/status/" + data.id,
+    url: root_path + "update/details/success/status",
     method: "put",
-    data: data,
+    params: data,
+  });
+}
+
+// 所函号失效
+export function changeLoseStatus(id: { id: number }) {
+  return request({
+    url: root_path + "update/details/lose/status/" + id.id,
+    method: "put",
+    params: id,
   });
 }
 

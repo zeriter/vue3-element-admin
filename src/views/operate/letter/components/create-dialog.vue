@@ -3,9 +3,15 @@
     v-model="visibleState"
     :title="title"
     width="800px"
-    @close="handleDialogClose"
+    @close="handleDialogClose($parent)"
   >
-    <el-form ref="formRef" :model="model" :rules="rules" label-width="110px">
+    <el-form
+      ref="formRef"
+      :model="model"
+      :rules="rules"
+      label-width="110px"
+      :disabled="!!model.firstLevelNumStr"
+    >
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="类型" prop="letterNumberType">
@@ -33,7 +39,12 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="所函编号" prop="firstLevelNumStr">
-            <el-text tag="b">{{ model.firstLevelNumStr }}</el-text>
+            <el-text tag="b" v-if="model.letterNumberType != 3">{{
+              model.firstLevelNumStr
+            }}</el-text>
+            <el-text tag="b" v-else-if="model.letterNumberType == 3">{{
+              model.secondLevelNumStr
+            }}</el-text>
           </el-form-item>
         </el-col>
       </el-row>
@@ -41,7 +52,7 @@
         <div v-if="model.letterNumberType == 1">
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="原告/委托人" prop="plaintiff">
+              <el-form-item label="原告/委托人" prop="plaintiffId">
                 <el-select
                   v-model="model.plaintiffId"
                   clearable
@@ -107,8 +118,8 @@
             <el-button type="success" @click="createHanNumberFun"
               >生成函号</el-button
             >
-            <el-text style="margin-left: 10px"
-              >生成函号后，内容将无法修改！</el-text
+            <span style="margin-left: 10px"
+              >点击后自动分配函号，取消会自动回收函号</span
             >
           </el-form-item>
         </div>
@@ -132,7 +143,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="原告/委托人" prop="plaintiff">
+              <el-form-item label="原告/委托人" prop="plaintiffId">
                 <el-select
                   v-model="model.plaintiffId"
                   clearable
@@ -184,8 +195,8 @@
             <el-button type="success" @click="createHanNumberFun"
               >生成函号</el-button
             >
-            <el-text style="margin-left: 10px"
-              >生成函号后，内容将无法修改！</el-text
+            <span style="margin-left: 10px"
+              >点击后自动分配函号，取消会自动回收函号</span
             >
           </el-form-item>
         </div>
@@ -230,7 +241,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="原告/委托人" prop="plaintiff">
+              <el-form-item label="原告/委托人" prop="plaintiffId">
                 <el-select
                   v-model="model.plaintiffId"
                   @change="(value)=>{model.plaintiff = pageSelectOptions.plaintiffOption.find((item:any)=>item.id === value).name}"
@@ -249,15 +260,6 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="盖章合同" prop="contractUrl">
-                <myUpload
-                  v-model:file-list="model.contract"
-                  :data="{ fileType: 3 }"
-                  v-model:contractUrl="model.contractUrl"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
               <el-form-item label="盖章所函" prop="letterUrl">
                 <myUpload
                   v-model:file-list="model.letter"
@@ -270,6 +272,9 @@
           <el-form-item label="操作" prop="opiton">
             <el-button type="success" @click="createHanNumberFun"
               >关联案件</el-button
+            >
+            <span style="margin-left: 10px"
+              >点击后自动分配函号，取消会自动回收函号</span
             >
           </el-form-item>
         </div>
@@ -294,12 +299,14 @@
 <script lang="ts" setup>
 import { reactive, ref, watch } from "vue";
 import type { FormInstance } from "element-plus";
-import { UploadFile } from "element-plus";
 import { LetterForm, LetterVO } from "@/api/operate/letter/types";
 import { keyToValue } from "@/utils";
-import { upload } from "@/api/case/pre-check";
-import { Document, Loading } from "@element-plus/icons-vue";
-import { createHanNumber } from "@/api/operate/letter";
+import { Loading } from "@element-plus/icons-vue";
+import {
+  changeLoseStatus,
+  createHanNumber,
+  doSave,
+} from "@/api/operate/letter";
 import myUpload from "./upload.vue";
 import { getCaseInfo } from "@/api/case/main";
 import { debounce } from "lodash-es";
@@ -345,13 +352,16 @@ let visibleState = computed({
 const initModel = {
   id: 0,
   letterNumberType: "",
+  plaintiffId: "",
   plaintiff: "",
+  batchId: "",
   batchName: "",
   defendant: "",
   caseId: "",
   numStatus: "",
   firstLevelNumStr: "",
   secondLevelNumStr: "",
+  applicant: "",
   contractUrl: "",
   letterUrl: "",
   remark: "",
@@ -366,7 +376,6 @@ watch(
     }
   }
 );
-model.shesuCheck = true;
 
 // 校验规则
 const rules = reactive({
@@ -374,7 +383,9 @@ const rules = reactive({
   letterNumber: [
     { required: true, message: "所函编号需要生成", trigger: "blur" },
   ],
-  plaintiff: [{ required: true, message: "原告/委托人必填", trigger: "blur" }],
+  plaintiffId: [
+    { required: true, message: "原告/委托人必填", trigger: "blur" },
+  ],
   applicant: [{ required: true, message: "申请人必填", trigger: "blur" }],
   defendant: [{ required: true, message: "被告必填", trigger: "blur" }],
   batchId: [{ required: true, message: "批次必填", trigger: "blur" }],
@@ -383,10 +394,8 @@ const rules = reactive({
 });
 
 const createHanNumberFun = () => {
-  console.log(model);
   createHanNumber(model).then((res) => {
-    console.log(res.data);
-    model.firstLevelNumStr = res.data.firstLevelNumStr;
+    Object.assign(model, res.data);
   });
 };
 
@@ -419,14 +428,19 @@ const handleCaseInput = debounce((value: string | number) => {
         caseLoadingStatus.value = LoadingStatus.END;
       });
   } else {
-    model.value.court = "";
-    model.value.plaintiff = "";
-    model.value.defendant = "";
-    model.value.caseLawyer = "";
+    model.plaintiffId = "";
+    model.plaintiff = "";
+    model.defendant = "";
   }
 }, 500);
 
-function handleDialogClose() {
+function handleDialogClose($parent: any) {
+  if (model.id && !model.save) {
+    changeLoseStatus({ id: model.id }).then(() => {
+      ElMessage.success("已设置失效成功");
+      $parent.state.handleQuery($parent.state.nowFirstLevelNum);
+    });
+  }
   // 重置form
   formRef.value?.resetFields();
   Object.assign(model, initModel);
@@ -435,15 +449,26 @@ function handleDialogClose() {
 function handleSubmit($parent: any) {
   formRef.value?.validate((valid: any) => {
     if (valid && model) {
-      upload(model).then(() => {
+      doSave(model).then(() => {
+        model.save = true;
         ElMessage.success("操作成功");
         visibleState.value = false;
-        /*props.handleSuccess
-          ? props.handleSuccess()
-          : $parent.state.handleQuery();*/
-        props.handleSuccess?.() || $parent.state.handleQuery();
+        props.handleSuccess?.() ||
+          $parent.state.handleQuery($parent.state.nowFirstLevelNum);
       });
     }
   });
 }
+
+function F5fun() {
+  if (model.id && !model.save) changeLoseStatus({ id: model.id });
+}
+
+onMounted(() => {
+  window.addEventListener("beforeunload", F5fun);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("beforeunload", F5fun);
+});
 </script>
