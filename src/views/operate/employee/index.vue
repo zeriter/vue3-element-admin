@@ -175,9 +175,13 @@
     <el-card class="table-container" shadow="never">
       <template #header>
         <div class="flex">
-          <el-button type="success" @click="opendialog()">
+          <el-button type="success" @click="opendialog">
             <i-ep-plus />
             新增
+          </el-button>
+          <el-button type="primary" @click="exportFun">
+            <i-ep-download />
+            导出
           </el-button>
         </div>
       </template>
@@ -361,14 +365,10 @@
 
 <script lang="ts" setup>
 import { nextTick, reactive, ref } from "vue";
-import {
-  EmployeeForm,
-  EmployeePageQuery,
-  EmployeeVO,
-} from "@/api/operate/employee/types";
+import { EmployeePageQuery, EmployeeVO } from "@/api/operate/employee/types";
 import {
   createCaseManageLabel,
-  // doDelete,
+  exportDataApi,
   getDetail,
   getLabelOption,
   getList,
@@ -622,6 +622,31 @@ const dialog = reactive<{
   title: "",
   record: null,
 });
+
+// 导出
+const exportFun = () => {
+  exportDataApi(queryParams).then((response: any) => {
+    const fileData = response.data;
+    const fileName = decodeURI(
+      response.headers["content-disposition"].split(";")[1].split("=")[1]
+    );
+    const fileType =
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8";
+
+    const blob = new Blob([fileData], { type: fileType });
+    const downloadUrl = window.URL.createObjectURL(blob);
+
+    const downloadLink = document.createElement("a");
+    downloadLink.href = downloadUrl;
+    downloadLink.download = fileName;
+
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+
+    document.body.removeChild(downloadLink);
+    window.URL.revokeObjectURL(downloadUrl);
+  });
+};
 
 // 打开弹窗
 function opendialog(row?: EmployeeVO) {

@@ -41,19 +41,21 @@ export function doEdit(data: EmployeeForm): AxiosPromise<EmployeeVO[]> {
   });
 }
 
-// 删除条目
-export function doDelete(id: string) {
-  return request({
-    url: root_path + id,
-    method: "delete",
-  });
-}
-
 // 获取条目详情
 export function getDetail(id: number | undefined) {
   return request({
     url: root_path + id,
     method: "get",
+  });
+}
+
+// 导出
+export function exportDataApi(queryParams: EmployeePageQuery) {
+  return request({
+    url: root_path + "_export",
+    method: "get",
+    params: queryParams,
+    responseType: "arraybuffer",
   });
 }
 
