@@ -33,17 +33,18 @@
         <el-form-item label="所函号" prop="levelNumStr">
           <el-input v-model="queryParams.levelNumStr" clearable />
         </el-form-item>
-        <el-form-item label="原告/委托人" prop="plaintiffId">
+        <el-form-item label="原告/委托人" prop="plaintiff">
           <el-select
-            v-model="queryParams.plaintiffId"
+            v-model="queryParams.plaintiff"
             class="!w-[150px]"
             clearable
+            @change="(value)=>{state.plaintiffId = selectOptions.plaintiffOption.find((item:any)=>item.name === value)?.id}"
           >
             <el-option
               v-for="i in selectOptions.plaintiffOption"
-              :key="i.id"
+              :key="i.name"
               :label="i.name"
-              :value="i.id"
+              :value="i.name"
             />
           </el-select>
         </el-form-item>
@@ -166,6 +167,17 @@
               align="center"
             >
               <template #default="{ row }">
+                <template v-if="i.slot == 'defendant'">
+                  <el-tooltip
+                    effect="dark"
+                    :content="row.defendant"
+                    placement="left"
+                    trigger="click"
+                    popper-class="custom_tooltip"
+                  >
+                    <div class="text-ellipsis">{{ row.defendant }}</div>
+                  </el-tooltip>
+                </template>
                 <template v-if="i.slot == 'firstLevelNumStr'">
                   <el-link
                     v-if="row.letterNumberType != 1"
@@ -265,7 +277,18 @@
               align="center"
             >
               <template #default="{ row }">
-                <template v-if="ii.slot == 'fujian'">
+                <template v-if="ii.slot == 'defendant'">
+                  <el-tooltip
+                    effect="dark"
+                    :content="row.defendant"
+                    placement="left"
+                    trigger="click"
+                    popper-class="custom_tooltip"
+                  >
+                    <div class="text-ellipsis">{{ row.defendant }}</div>
+                  </el-tooltip>
+                </template>
+                <template v-else-if="ii.slot == 'fujian'">
                   <el-link
                     v-if="row.contractUrl"
                     :href="row.contractUrl"
@@ -368,6 +391,7 @@ import {
   getApplicantOption,
   getList,
   getOperationOption,
+  getPlaintiffOption,
 } from "@/api/operate/letter";
 import createDialog from "./components/create-dialog.vue";
 import editDialog from "./components/edit-dialog.vue";
@@ -423,7 +447,7 @@ const state = reactive<any>({
       label: "原告/委托人",
       minWidth: 200,
     },
-    { prop: "defendant", label: "被告" },
+    { prop: "defendant", label: "被告", slot: "defendant" },
     {
       prop: "numStatus",
       label: "状态",
@@ -470,7 +494,7 @@ const state = reactive<any>({
     { prop: "secondLevelNumStr", label: "所函号", width: 160 },
     { prop: "caseId", label: "案件ID", width: 100 },
     { prop: "plaintiff", label: "原告/委托人", minWidth: 200 },
-    { prop: "defendant", label: "被告", width: 80 },
+    { prop: "defendant", label: "被告", width: 80, slot: "defendant" },
     {
       prop: "letterNumberType",
       label: "类型",
@@ -580,6 +604,7 @@ const selectOptions = reactive<any>({
     { label: "已生效", value: 2 },
   ],
   plaintiffOption: [],
+  plaintiffOption2: [],
   batchNameOption: [],
   applicantOption: [],
   updateUserOption: [],
@@ -587,7 +612,7 @@ const selectOptions = reactive<any>({
   successTime: "",
   getCommonUseOptionFun: function () {
     listSpvs().then(({ data }) => {
-      this.plaintiffOption = data;
+      this.plaintiffOption2 = data;
     });
     listBatches().then(({ data }) => {
       this.batchNameOption = data;
@@ -598,6 +623,11 @@ const selectOptions = reactive<any>({
       this.applicantOption = data;
     });
   },
+  getPlaintiffOptionFun: function () {
+    getPlaintiffOption(queryParams).then(({ data }) => {
+      this.plaintiffOption = data;
+    });
+  },
   getOperationOptionFun: function () {
     getOperationOption(queryParams).then(({ data }) => {
       this.updateUserOption = data;
@@ -605,6 +635,7 @@ const selectOptions = reactive<any>({
   },
   getAll: function () {
     this.getCommonUseOptionFun();
+    this.getPlaintiffOptionFun();
     this.getApplicantOptionFun();
     this.getOperationOptionFun();
   },

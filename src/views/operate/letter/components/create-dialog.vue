@@ -52,18 +52,20 @@
         <div v-if="model.letterNumberType == 1">
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="原告/委托人" prop="plaintiffId">
+              <el-form-item label="原告/委托人" prop="plaintiff">
                 <el-select
-                  v-model="model.plaintiffId"
+                  v-model="model.plaintiff"
+                  default-first-option
+                  allow-create
                   clearable
                   filterable
-                  @change="(value)=>{model.plaintiff = pageSelectOptions.plaintiffOption.find((item:any)=>item.id === value).name}"
+                  @change="(value)=>{model.plaintiffId = pageSelectOptions.plaintiffOption.find((item:any)=>item.name === value)?.id}"
                 >
                   <el-option
                     v-for="item in pageSelectOptions.plaintiffOption"
-                    :key="item.id"
+                    :key="item.name"
                     :label="item.name"
-                    :value="item.id"
+                    :value="item.name"
                   />
                 </el-select>
               </el-form-item>
@@ -143,18 +145,18 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="原告/委托人" prop="plaintiffId">
+              <el-form-item label="原告/委托人" prop="plaintiff">
                 <el-select
-                  v-model="model.plaintiffId"
+                  v-model="model.plaintiff"
                   clearable
                   filterable
-                  @change="(value)=>{model.plaintiff = pageSelectOptions.plaintiffOption.find((item:any)=>item.id === value).name}"
+                  @change="(value)=>{model.plaintiffId = pageSelectOptions.plaintiffOption2.find((item:any)=>item.name === value)?.id}"
                 >
                   <el-option
-                    v-for="item in pageSelectOptions.plaintiffOption"
-                    :key="item.id"
+                    v-for="item in pageSelectOptions.plaintiffOption2"
+                    :key="item.name"
                     :label="item.name"
-                    :value="item.id"
+                    :value="item.name"
                   />
                 </el-select>
               </el-form-item>
@@ -241,17 +243,17 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="原告/委托人" prop="plaintiffId">
+              <el-form-item label="原告/委托人" prop="plaintiff">
                 <el-select
-                  v-model="model.plaintiffId"
-                  @change="(value)=>{model.plaintiff = pageSelectOptions.plaintiffOption.find((item:any)=>item.id === value).name}"
+                  v-model="model.plaintiff"
                   disabled
+                  @change="(value)=>{model.plaintiffId = pageSelectOptions.plaintiffOption2.find((item:any)=>item.name === value)?.id}"
                 >
                   <el-option
-                    v-for="item in pageSelectOptions.plaintiffOption"
-                    :key="item.id"
+                    v-for="item in pageSelectOptions.plaintiffOption2"
+                    :key="item.name"
                     :label="item.name"
-                    :value="item.id"
+                    :value="item.name"
                   />
                 </el-select>
               </el-form-item>
@@ -328,6 +330,7 @@ const submitLoading = ref(false);
 const pageSelectOptions = reactive<any>({
   letterNumberTypeOption: [],
   plaintiffOption: [],
+  plaintiffOption2: [],
   batchNameOption: [],
   applicantOption: [],
 });
@@ -383,9 +386,10 @@ const rules = reactive({
   letterNumber: [
     { required: true, message: "所函编号需要生成", trigger: "blur" },
   ],
-  plaintiffId: [
-    { required: true, message: "原告/委托人必填", trigger: "blur" },
-  ],
+  // plaintiffId: [
+  //   { required: true, message: "原告/委托人必填", trigger: "blur" },
+  // ],
+  plaintiff: [{ required: true, message: "原告/委托人必填", trigger: "blur" }],
   applicant: [{ required: true, message: "申请人必填", trigger: "blur" }],
   defendant: [{ required: true, message: "被告必填", trigger: "blur" }],
   batchId: [{ required: true, message: "批次必填", trigger: "blur" }],

@@ -5,6 +5,7 @@ export interface LetterPageQuery extends PageQuery {
   levelType?: 0 | 1;
   numStatus?: 0 | 1 | 2;
   batchId?: number;
+  plaintiff?: string;
   plaintiffId?: number;
   applicantDateStart?: string;
   applicantDateEnd?: string;

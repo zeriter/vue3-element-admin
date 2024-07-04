@@ -92,3 +92,12 @@ export function getOperationOption(queryParams: any) {
     params: queryParams,
   });
 }
+
+// 原告委托人
+export function getPlaintiffOption(queryParams: any) {
+  return request({
+    url: root_path + "listPlaintiff",
+    method: "get",
+    params: queryParams,
+  });
+}
