@@ -656,7 +656,7 @@ function opendialog(row?: EmployeeVO) {
   if (row?.id) {
     dialog.title = "员工信息编辑";
     getDetail(row.id).then(({ data }) => {
-      dialog.record = Object.assign({}, row, data);
+      dialog.record = Object.assign({}, data);
     });
   } else {
     dialog.title = "员工信息新增";

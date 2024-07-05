@@ -3,7 +3,6 @@ import { AxiosPromise } from "axios";
 import { IFileSearch, IFileInfo, IAttachment } from "./types";
 import { OptionVO } from "@/api/case/misc/types";
 import qs from "qs";
-import { IMessageInfo } from "@/api/case/message/types";
 
 const root_path = "/api/v1/case/scanned_doc/entrance/";
 
@@ -17,6 +16,13 @@ export function getList(
     paramsSerializer: function (params) {
       return qs.stringify(params, { arrayFormat: "repeat" });
     },
+  });
+}
+
+export function getDatails(id: number) {
+  return request({
+    url: root_path + id,
+    method: "get",
   });
 }
 

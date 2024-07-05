@@ -323,7 +323,7 @@
               type="primary"
               link
               size="small"
-              @click="openDialog(scope.row)"
+              @click="openDialog(scope.row.id)"
             >
               <i-ep-edit />
               处理
@@ -377,6 +377,7 @@ import { IFileInfo, IFileSearch } from "@/api/case/scan-doc/types";
 import {
   batchConfirmRecords,
   createUserNameDistribution,
+  getDatails,
   getList,
   lastEditUserNameDistribution,
   resetRecord,
@@ -401,16 +402,7 @@ const searchFormDataOrg: IFileSearch = {
   dateTimeRange: undefined,
   updateTimeRange: undefined,
 };
-// const searchFormDataOrg = reactive<IFileSearch>({
-//   pageNum: 1,
-//   pageSize: 10,
-//   state: "",
-// });
-// const searchFormDataReactive = useStorage(
-//   "fileSearchFormData",
-//   searchFormDataOrg
-// );
-// let searchFormData = searchFormDataReactive.value;
+
 const searchFormData = reactive({ ...searchFormDataOrg });
 
 const dateTimeRange = ref("");
@@ -583,12 +575,13 @@ function handleDelete(scannedDocEntranceVO: IFileInfo) {
   });
 }
 
-function openDialog(row?: IFileInfo) {
-  if (row) {
-    dialog.title = "文书处理";
-    dialog.record = row;
-    dialog.visible = true;
-  }
+function openDialog(rowId: number) {
+  if (!rowId) ElMessage.error("没有ID，打开详情失败");
+  dialog.title = "文书处理";
+  dialog.visible = true;
+  getDatails(rowId).then(({ data }) => {
+    dialog.record = Object.assign({}, data);
+  });
 }
 
 function handleDialogSuccess(record: IFileInfo | null) {

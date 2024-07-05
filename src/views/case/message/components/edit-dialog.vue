@@ -2,7 +2,7 @@
   <el-dialog
     v-model="visibleState"
     :title="title"
-    width="1200px"
+    width="1500px"
     @close="handleDialogClose"
     :close-on-click-modal="false"
   >
@@ -18,12 +18,12 @@
             type="success"
             @click="copyToClipboard(tag.content)"
             style="margin-left: 10px; cursor: pointer"
-            >{{ tag.content }}</el-tag
-          >
+            >{{ tag.content }}
+          </el-tag>
         </el-tooltip>
       </div>
     </template>
-    <el-form ref="formRef" :model="model" :rules="rules">
+    <el-form ref="formRef" :model="model" :rules="rules" label-width="90px">
       <el-row :gutter="20">
         <div style="width: 100%; margin-bottom: 10px">
           <el-text type="info">{{ model.content }}</el-text>
@@ -34,8 +34,8 @@
             :key="index"
             @click="copyToClipboard(tag)"
             style="margin-top: 10px; margin-right: 10px; cursor: pointer"
-            >{{ tag }}</el-tag
-          >
+            >{{ tag }}
+          </el-tag>
         </div>
       </el-row>
       <el-divider v-if="model.predictedCaseId" content-position="left"
@@ -43,7 +43,18 @@
       >
       <el-row :gutter="20" v-if="model.predictedCaseId">
         <el-col :span="24">
-          <el-button @click="caseSelected">关联案件</el-button>
+          <el-button
+            @click="caseSelected"
+            :disabled="model.caseId == model.smsId"
+            >关联案件</el-button
+          >
+          <div
+            class="el-form-item__error"
+            style="margin-left: 3px"
+            v-if="model.caseId == model.smsId"
+          >
+            「案件ID」和「短信ID」相同时，不允许关联案件
+          </div>
           <el-text style="margin-left: 10px">
             {{ model.predictedCaseId }}
             <span
@@ -78,8 +89,8 @@
       <el-divider />
       <div style="margin-bottom: 5px">
         <el-text v-if="model.caseLawyer" type="primary" size="small"
-          >办案律师：{{ model.caseLawyer }}</el-text
-        >
+          >办案律师：{{ model.caseLawyer }}
+        </el-text>
       </div>
       <el-row :gutter="20">
         <el-col :span="6">
@@ -106,8 +117,8 @@
                 <el-icon
                   :size="16"
                   v-if="caseLoadingStatus === LoadingStatus.START"
-                  ><Loading
-                /></el-icon>
+                  ><Loading />
+                </el-icon>
               </template>
             </el-input>
           </el-form-item>
@@ -173,7 +184,9 @@
       <el-row :gutter="20">
         <el-col :span="6">
           <el-form-item
-            :label="hasPermission(['case:fee:confirm']) ? '' : '需要缴费？'"
+            :label="
+              hasPermission(['case:fee:confirm']) ? '缴费状态' : '需要缴费？'
+            "
             prop="isFeePayed"
           >
             <el-radio-group
@@ -233,17 +246,13 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="备注" prop="opsRemark">
-            <el-input
-              type="textarea"
-              v-model="model.opsRemark"
-              placeholder="请输入备注"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
+      <el-form-item label="备注" prop="opsRemark">
+        <el-input
+          type="textarea"
+          v-model="model.opsRemark"
+          placeholder="请输入备注"
+        />
+      </el-form-item>
       <el-divider content-position="left">历史缴费记录</el-divider>
       <el-row :gutter="20">
         <div v-if="feePaymentVOs && feePaymentVOs.length > 0">
@@ -276,7 +285,7 @@
         </div>
       </el-row>
       <el-divider />
-      <el-form-item label="上传文书">
+      <el-form-item label="上传文书" prop="attachments">
         <div class="flex-column">
           <el-select
             filterable
@@ -338,13 +347,13 @@
       <div class="dialog-footer">
         <el-button
           type="primary"
-          @click="handleSubmit('已处理')"
+          @click="preSubmit('已处理', $parent)"
           :disabled="submiting || !model.caseId"
           >确 定</el-button
         >
-        <el-button @click="handleSubmit('待定')">待 定</el-button>
-        <el-button @click="handleSubmit('已忽略')">忽 略</el-button>
-        <el-button @click="handleDialogClose">取 消</el-button>
+        <el-button @click="preSubmit('待定', $parent)">待 定</el-button>
+        <el-button @click="preSubmit('已忽略', $parent)">忽 略</el-button>
+        <el-button @click="visibleState = false">取 消</el-button>
       </div>
     </template>
   </el-dialog>
@@ -375,13 +384,13 @@ import { FeePaymentVO } from "@/api/fee/types";
 import { listCaseFeePayments } from "@/api/fee/index";
 
 import { debounce } from "lodash-es";
-import { Loading, Document, CirclePlus, Delete } from "@element-plus/icons-vue";
+import { Loading, Document } from "@element-plus/icons-vue";
 
 interface EditDialogProp {
   visible: boolean;
   title: string;
   record: IMessageInfo | null;
-  handleSuccess?: (record: IMessageInfo | null) => void;
+  // handleSuccess?: (record: IMessageInfo | null) => void;
   handleClose?: () => void;
 }
 
@@ -428,11 +437,55 @@ const rules = reactive({
       message: "如果已缴费，缴费金额必填",
       trigger: "blur",
     },
+    {
+      validator: checkFileType,
+      message: "附件为缴费时，缴费金额必填",
+      trigger: "blur",
+    },
   ],
   opsFeeType: [
     {
       validator: validateFeeType,
       message: "如果已缴费，缴费类型必填",
+      trigger: "blur",
+    },
+    {
+      validator: checkFileType,
+      message: "附件为缴费时，缴费类型必填",
+      trigger: "blur",
+    },
+  ],
+  isFeePayed: [
+    {
+      validator: hasLinkMessage,
+      message: "短信内容有交费信息，缴费状态或上传文书必填",
+      trigger: "blur",
+    },
+    {
+      validator: checkFileType,
+      message: "附件为缴费时，缴费状态必填",
+      trigger: "blur",
+    },
+  ],
+  attachments: [
+    {
+      validator: hasLinkMessage,
+      message: "短信内容有交费信息，缴费状态或上传文书必填",
+      trigger: "blur",
+    },
+  ],
+  opsRemark: [{ validator: checkRemark, trigger: "blur" }],
+  opsExecutor: [
+    {
+      validator: checkFileType,
+      message: "附件为传票时，承办人必填",
+      trigger: "blur",
+    },
+  ],
+  opsCourtTime: [
+    {
+      validator: checkFileType,
+      message: "附件为传票时，开庭时间必填",
       trigger: "blur",
     },
   ],
@@ -459,17 +512,79 @@ function normalizeCaseNumber(value: string) {
 }
 
 function validateFeeAmount(rule: any, opsFeeAmount: string, callback: any) {
-  if (model.value.isFeePayed == "已缴费" && !opsFeeAmount) {
-    return false;
-  }
-  return true;
+  return !(model.value.isFeePayed == "已缴费" && !opsFeeAmount);
 }
 
 function validateFeeType(rule: any, opsFeeType: string, callback: any) {
-  if (model.value.isFeePayed == "已缴费" && !opsFeeType) {
-    return false;
+  return !(model.value.isFeePayed == "已缴费" && !opsFeeType);
+}
+
+function hasLinkMessage(rule: any, val: any, callback: any) {
+  // 短信内容含关键字「交费」「诉讼费」「受理费」「传票」「文书」并带链接
+  if (!model.value.content) return false;
+  const keyWord1 = RegExp(/交费|诉讼费|受理费|传票|文书/);
+  const keyWord2 = RegExp(/http/);
+  // const keyWord2 = RegExp(/http|.cn|.com/)
+  // console.log(keyWord1.exec(model.value.content));
+  // console.log(keyWord2.exec(model.value.content));
+  // 校验是否有上传文书或缴费状态，如未有无法点确定
+  if (
+    ((!val && model.value.attachments.length == 0) ||
+      (rule.field == "attachments" &&
+        val.length == 0 &&
+        !model.value.isFeePayed)) &&
+    keyWord1.test(model.value.content) &&
+    keyWord2.test(model.value.content)
+  ) {
+    return callback(new Error());
   }
-  return true;
+  return callback();
+}
+
+function checkRemark(rule: any, val: any, callback: any) {
+  const keyWord1 = RegExp(/交费|诉讼费|受理费|传票|文书/);
+  const keyWord2 = RegExp(/http/);
+  // const keyWord2 = RegExp(/http|.cn|.com/)
+  if (
+    !val &&
+    keyWord1.test(model.value.content) &&
+    keyWord2.test(model.value.content)
+  ) {
+    return callback(
+      new Error("短信内容有交费信息，如执行待定、忽略操作备注不能为空")
+    );
+  } else if (!val && fileType.value == "传票") {
+    return callback(
+      new Error("上传附件为传票时，如执行待定、忽略操作备注不能为空")
+    );
+  } else if (
+    !val &&
+    fileType.value.includes("缴费") &&
+    model.value.state == "已忽略"
+  ) {
+    return callback(new Error("上传附件为缴费时，如执行忽略操作备注不能为空"));
+  }
+  return callback();
+}
+
+function checkFileType(rule: any, val: any, callback: any) {
+  if (
+    !val &&
+    fileType.value == "传票" &&
+    ["opsExecutor", "opsCourtTime"].includes(rule.field)
+  ) {
+    // 点「确定」校验承办人、开庭时间非空
+    return callback(new Error());
+  } else if (
+    !val &&
+    fileType.value.includes("缴费") &&
+    model.value.state == "已处理" &&
+    ["opsFeeAmount", "opsFeeType", "isFeePayed"].includes(rule.field)
+  ) {
+    // 点「确定」校验缴费费项、缴费金额是否有录入，缴费状态有否勾选
+    return callback(new Error());
+  }
+  return callback();
 }
 
 const uploadFileRef = ref<UploadInstance>();
@@ -579,44 +694,81 @@ function handleDialogClose() {
   formRef.value?.resetFields();
   model.value.hasCaseDetail = false;
   caseLoadingStatus.value = LoadingStatus.DEFAULT;
-  // 关闭弹窗
-  visibleState.value = false;
   feePaymentVOs.value = undefined;
   // 通知父组件
-  // props.handleClose && props.handleClose();
+  // props.handleClose?.();
 }
 
-function handleSubmit(state: string) {
-  formRef.value?.validate((valid: any) => {
-    if (valid && model.value) {
-      if (state == "已处理" && !model.value.caseId) {
-        ElMessage.error(
-          "操作失败，如果不能关联到案件，请保持未处理状态，或者明确不需要处理后选择待定。"
-        );
-        return;
-      }
-
-      submiting.value = true;
-      if (state == "待定" || model.value.isFeePayed == "待缴费") {
-        model.value.state = "待定";
-      } else {
-        model.value.state = state;
-      }
-      let submitAction = model.value.id ? updateRecord : addRecord;
-      submitAction(model.value)
-        .then(() => {
-          ElMessage.success("操作成功");
-
-          // 关闭弹窗
-          handleDialogClose();
-          // 通知父组件
-          props.handleSuccess && props.handleSuccess(model.value);
-        })
-        .finally(() => {
-          submiting.value = false;
-        });
+function preSubmit(state: string, $parent: any) {
+  formRef.value?.clearValidate(Object.keys(rules));
+  model.value.state = state;
+  const sub = [
+    "opsCaseNumber",
+    "opsFeeAmount",
+    "opsFeeType",
+    "isFeePayed",
+    "attachments",
+    "opsExecutor",
+    "opsCourtTime",
+  ];
+  const daiDing = ["opsCaseNumber", "opsFeeAmount", "opsFeeType", "opsRemark"];
+  const huLue = ["opsCaseNumber", "opsFeeAmount", "opsFeeType", "opsRemark"];
+  let ruleType;
+  if (state == "已处理") {
+    ruleType = sub;
+  } else if (state == "待定") {
+    ruleType = daiDing;
+  } else {
+    ruleType = huLue;
+  }
+  formRef.value?.validateField(ruleType, (valid: any) => {
+    console.log("valid", valid);
+    if (!valid) return;
+    if (!model.value.caseId && state == "已处理") {
+      ElMessage.error(
+        "操作失败，如果不能关联到案件，请保持未处理状态，或者明确不需要处理后选择待定。"
+      );
+      return;
+    }
+    submiting.value = true;
+    if (state == "待定" || model.value.isFeePayed == "待缴费") {
+      model.value.state = "待定";
+    } else {
+      model.value.state = state;
+    }
+    if (
+      (state == "已处理" &&
+        model.value.entities.includes(model.value.opsDefendant)) ||
+      model.value.entities.includes(model.value.opsCourtName)
+    ) {
+      ElMessageBox.confirm(
+        "当前「被告」或「法院信息」与短信内容不匹配，是否保存?",
+        {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning",
+          title: "警告",
+        }
+      ).then(function () {
+        handleSubmit($parent);
+      });
+    } else {
+      handleSubmit($parent);
     }
   });
+}
+
+function handleSubmit($parent: any) {
+  let submitAction = model.value.id ? updateRecord : addRecord;
+  submitAction(model.value)
+    .then(() => {
+      ElMessage.success("操作成功");
+      visibleState.value = false;
+      $parent.handleQuery();
+    })
+    .finally(() => {
+      submiting.value = false;
+    });
 }
 
 function beforeUpload(rawFile: any) {

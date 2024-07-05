@@ -449,7 +449,7 @@
                 link
                 size="small"
                 type="primary"
-                @click="openDialog(scope.row)"
+                @click="openDialog(scope.row.smsId)"
               >
                 <i-ep-edit />
                 处理
@@ -502,7 +502,6 @@
     <edit-dialog
       v-model:visible="dialog.visible"
       :handleClose="handleDialogClose"
-      :handleSuccess="handleDialogSuccess"
       :record="dialog.record"
       :title="dialog.title"
     />
@@ -512,7 +511,7 @@
 <script lang="ts" setup>
 import { reactive, ref, watch, onMounted } from "vue";
 import { IMessageSearch, IMessageInfo } from "@/api/case/message/types";
-import { getList } from "@/api/case/message";
+import { getList, getRecord } from "@/api/case/message";
 import EditDialog from "./components/edit-dialog.vue";
 import { Document } from "@element-plus/icons-vue";
 import { OptionVO } from "@/api/case/misc/types";
@@ -739,16 +738,14 @@ function handleDelete(smsEntranceVO: IMessageInfo) {
   });
 }
 
-function openDialog(row?: IMessageInfo) {
-  if (row) {
+function openDialog(smsId: any) {
+  if (smsId) {
     dialog.visible = true;
     dialog.title = "短信录入";
-    dialog.record = Object.assign({}, row);
+    getRecord(smsId).then(({ data }) => {
+      dialog.record = Object.assign({}, data);
+    });
   }
-}
-
-function handleDialogSuccess(record: IMessageInfo | null) {
-  handleQuery();
 }
 
 function handleDialogClose() {
@@ -780,5 +777,8 @@ onMounted(() => {
     tableHeight.value =
       window.innerHeight - tableRef.value.$el.offsetTop - 85 - 40 - 56;
   };
+});
+defineExpose({
+  handleQuery,
 });
 </script>

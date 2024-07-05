@@ -35,6 +35,7 @@ export interface IMessageInfo extends IMessageForm, IAutoNoticeInfo {
   createTime?: string;
   createUserName?: string;
   lastEditUserName?: string;
+  attachments?: any;
   tagWithTooltips?: TagWithTooltip[];
 }
 

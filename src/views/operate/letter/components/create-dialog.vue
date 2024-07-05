@@ -258,7 +258,24 @@
                 </el-select>
               </el-form-item>
             </el-col>
-            <el-col :span="12" />
+            <el-col :span="12">
+              <el-form-item label="申请人" prop="applicant">
+                <el-select
+                  v-model.trim="model.applicant"
+                  default-first-option
+                  allow-create
+                  clearable
+                  filterable
+                >
+                  <el-option
+                    v-for="item in pageSelectOptions.applicantOption"
+                    :key="item.name"
+                    :label="item.name"
+                    :value="item.name"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
@@ -291,6 +308,7 @@
         type="primary"
         v-loading="submitLoading"
         @click="handleSubmit($parent)"
+        :disabled="!submitAble"
         >确 定
       </el-button>
       <el-button @click="visibleState = false">取 消</el-button>
@@ -397,9 +415,11 @@ const rules = reactive({
   contractUrl: [{ required: true, message: "合同必须上传", trigger: "blur" }],
 });
 
+const submitAble = ref(false);
 const createHanNumberFun = () => {
   createHanNumber(model).then((res) => {
     Object.assign(model, res.data);
+    submitAble.value = true;
   });
 };
 
@@ -445,6 +465,7 @@ function handleDialogClose($parent: any) {
       $parent.state.handleQuery($parent.state.nowFirstLevelNum);
     });
   }
+  submitAble.value = true;
   // 重置form
   formRef.value?.resetFields();
   Object.assign(model, initModel);
