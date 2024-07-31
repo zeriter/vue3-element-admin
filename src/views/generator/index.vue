@@ -410,6 +410,12 @@ function handleNextClick() {
       });
   } else {
     if (active.value++ >= 2) active.value = 2;
+    if (active.value === 2) {
+      console.log("当前的", active.value);
+      console.log("当前生成的配置", treeData.value);
+
+      // console.log("生成的代码", code.value);
+    }
   }
 }
 
