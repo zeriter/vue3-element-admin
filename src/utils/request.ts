@@ -14,9 +14,21 @@ const service = axios.create({
   },
 });
 
+const requestMap=new Map();
 // 请求拦截器
 service.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+
+    const controller = new AbortController();
+    const key = config.data + config.url;
+    config.signal = controller.signal;
+    if (requestMap.has(key)) {
+      requestMap.get(key).abort();
+      requestMap.delete(key);
+    } else {
+      requestMap.set(key, controller);
+    }
+
     const accessToken = localStorage.getItem(TOKEN_KEY);
     if (accessToken) {
       config.headers.Authorization = accessToken;
