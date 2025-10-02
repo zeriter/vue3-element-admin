@@ -1,13 +1,37 @@
 <template>
   <div class="tags-container">
+    <span
+      v-if="showTagPager"
+      class="tags-btn tags-btn_left border-r px-2"
+      :class="leftTagPagerClass"
+      @click="handleScrollLeft()"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-4 h-full"
+      >
+        <path d="m15 18-6-6 6-6"></path>
+      </svg>
+    </span>
     <!-- 水平滚动容器 -->
     <el-scrollbar
       ref="scrollbarRef"
       class="scroll-container"
-      :view-style="{ height: '100%' }"
+      view-class="flex-y-center gap-3px pt3px px-3px"
+      :view-style="{ height: '100%', width: 'fit-content' }"
       @wheel="handleScroll"
+      @scroll="handleScrollTags"
+      @end-reached="HandleScrollEndReached"
     >
-      <div h-full flex-y-center gap-8px>
+      <!-- <div h-full flex-y-center gap-8px>
         <el-tag
           v-for="tag in visitedViews"
           :key="tag.fullPath"
@@ -28,8 +52,49 @@
         >
           {{ translateRouteTitle(tag.title) }}
         </el-tag>
-      </div>
+      </div> -->
+
+      <template v-for="tag in visitedViews" :key="tag.fullPath">
+        <LqlTag
+          :active="tagsViewStore.isActive(tag)"
+          :closable="!tag.affix"
+          :icon="tag.icon"
+          @click.middle="handleMiddleClick(tag)"
+          @contextmenu.prevent="(event: MouseEvent) => openContextMenu(tag, event)"
+          @close="closeSelectedTag(tag)"
+          @click="
+            router.push({
+              path: tag.fullPath,
+              query: tag.query,
+            })
+          "
+        >
+          {{ translateRouteTitle(tag.title) }}
+        </LqlTag>
+      </template>
     </el-scrollbar>
+
+    <span
+      v-if="showTagPager"
+      class="tags-btn tags-btn_right border-l px-2"
+      :class="rightTagPagerClass"
+      @click="handleScrollRight()"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-4 h-full"
+      >
+        <path d="m9 18 6-6-6-6"></path>
+      </svg>
+    </span>
 
     <!-- 标签右键菜单 -->
     <Teleport to="body">
@@ -72,6 +137,7 @@ import { useRoute, useRouter, type RouteRecordRaw } from "vue-router";
 import { resolve } from "path-browserify";
 import { translateRouteTitle } from "@/utils/i18n";
 import { usePermissionStore, useTagsViewStore } from "@/store";
+import { ScrollbarDirection } from "element-plus";
 
 interface ContextMenu {
   visible: boolean;
@@ -176,7 +242,6 @@ const initAffixTags = () => {
  */
 const addCurrentTag = () => {
   if (!route.meta?.title) return;
-
   tagsViewStore.addView({
     name: route.name as string,
     title: route.meta.title,
@@ -185,6 +250,7 @@ const addCurrentTag = () => {
     affix: route.meta.affix || false,
     keepAlive: route.meta.keepAlive || false,
     query: route.query,
+    icon: route.meta.icon,
   });
 };
 
@@ -253,6 +319,101 @@ const handleScroll = (event: WheelEvent) => {
 
   scrollbarRef.value.setScrollLeft(newScrollLeft);
 };
+
+/**
+ * 滚动距离
+ */
+const scrollLeft = ref<number>(0);
+/**
+ * 记录最大滚动距离
+ */
+const maxScrollLeft = ref<number>();
+/**
+ * 滚动方向，记录滚动到头，或滚动到结尾
+ */
+const scrollDirection = ref<ScrollbarDirection | null>(null);
+const showTagPager = ref(false);
+watch(
+  () => visitedViews.value.length,
+  () => {
+    nextTick(() => {
+      showTagPager.value =
+        scrollbarRef.value.wrapRef.scrollWidth > scrollbarRef.value.wrapRef.clientWidth;
+      maxScrollLeft.value =
+        scrollbarRef.value.wrapRef.scrollWidth - scrollbarRef.value.wrapRef.clientWidth;
+    });
+  }
+);
+/**
+ * 左标签页按钮样式
+ */
+const leftTagPagerClass = computed(() => {
+  return scrollDirection.value === "left" || scrollLeft.value === 0
+    ? "pointer-events-none opacity-30"
+    : "tags-btn-hover tags-btn-shadow cursor-pointer text-muted-foreground cursor-pointer";
+});
+/**
+ * 右标签页按钮样式
+ */
+const rightTagPagerClass = computed(() => {
+  return maxScrollLeft.value && Math.ceil(scrollLeft.value) >= maxScrollLeft.value
+    ? "pointer-events-none opacity-30"
+    : "tags-btn-hover tags-btn-shadow cursor-pointer text-muted-foreground cursor-pointer";
+});
+/**
+ * 滚动标签事件，记录滚动距离
+ */
+const handleScrollTags = ({ scrollLeft: left }: { scrollLeft: number }) => {
+  scrollLeft.value = left;
+  if (left > 0) {
+    scrollDirection.value = null;
+  }
+};
+/**
+ * 滚动结束事件，记录滚动方向
+ */
+const HandleScrollEndReached = (direction: ScrollbarDirection) => {
+  scrollDirection.value = direction;
+};
+/**
+ * 左滚动标签
+ */
+const handleScrollLeft = () => {
+  scrollbarRef.value?.scrollTo({
+    left: Math.floor(unref(scrollLeft.value) - scrollbarRef.value?.wrapRef.clientWidth / 2),
+    animated: true,
+  });
+};
+
+/**
+ * 右滚动标签
+ */
+const handleScrollRight = () => {
+  let n = unref(scrollLeft.value) + Math.ceil(scrollbarRef.value?.wrapRef.clientWidth / 2);
+  const maxN = scrollbarRef.value.wrapRef.scrollWidth - scrollbarRef.value.wrapRef.clientWidth;
+  if (n > maxN) {
+    n = maxN;
+  }
+  scrollbarRef.value?.scrollTo({
+    left: n,
+  });
+};
+
+/**
+ * 监听tags容器宽度变化
+ */
+const resizeObserver = new ResizeObserver(() => {
+  if (!scrollbarRef.value?.wrapRef?.clientWidth) return;
+  const n = scrollbarRef.value.wrapRef.scrollWidth - scrollbarRef.value.wrapRef.clientWidth;
+  if (n > 0) {
+    showTagPager.value = true;
+  } else {
+    showTagPager.value = false;
+  }
+  // 容器宽度变化后每次重新计算最大滚动距离
+  maxScrollLeft.value =
+    scrollbarRef.value.wrapRef.scrollWidth - scrollbarRef.value.wrapRef.clientWidth;
+});
 
 /**
  * 刷新标签
@@ -363,6 +524,8 @@ watch(
 // 初始化
 onMounted(() => {
   initAffixTags();
+  // 监听tags容器宽度变化
+  resizeObserver.observe(scrollbarRef.value.wrapRef);
 });
 
 // 启用右键菜单管理
@@ -370,14 +533,51 @@ useContextMenuManager();
 </script>
 
 <style lang="scss" scoped>
+// 滚动条样式
+:deep(.scroll-container) {
+  .el-scrollbar__wrap {
+    scroll-behavior: smooth;
+  }
+  /* 隐藏水平和垂直滚动条 */
+  .el-scrollbar__bar.is-horizontal {
+    height: 0; /* 隐藏横向滚动条 */
+    opacity: 0;
+  }
+}
 .tags-container {
+  --tags-container-padding: 33px;
+  position: relative;
+  display: flex;
   width: 100%;
   height: $tags-view-height;
-  padding: 0 15px;
+  padding: 0 var(--tags-container-padding);
+  overflow: hidden;
   border-top: 1px solid var(--el-border-color-light);
-
+  .tags-btn {
+    z-index: 3;
+    width: var(--tags-container-padding);
+    height: 100%;
+    color: var(--el-text-color-primary);
+    border-color: var(--el-border-color-light);
+  }
+  .tags-btn_left {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+  }
+  .tags-btn_right {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
   .scroll-container {
+    flex: 1;
     white-space: nowrap;
+    /* 隐藏水平和垂直滚动条 */
+    .el-scrollbar__bar.is-horizontal {
+      height: 0; /* 隐藏横向滚动条 */
+      opacity: 0 !important;
+    }
   }
 }
 .contextmenu {
@@ -406,5 +606,14 @@ useContextMenuManager();
       background: var(--el-fill-color-light);
     }
   }
+}
+
+.tags-btn-hover {
+  &:hover {
+    background: var(--el-color-info-light-8);
+  }
+}
+.tags-btn-shadow {
+  box-shadow: 0px 0px 12px var(--el-color-info-light-5);
 }
 </style>
