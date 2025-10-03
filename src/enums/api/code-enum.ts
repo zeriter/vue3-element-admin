@@ -21,3 +21,17 @@ export const enum ApiCodeEnum {
    */
   REFRESH_TOKEN_INVALID = "A0231",
 }
+
+/**
+ * API响应码枚举
+ */
+export const enum ApiJsonCodeEnum {
+  /**
+   * 成功
+   */
+  SUCCESS = 200,
+  /**
+   * 错误
+   */
+  ERROR = 500,
+}

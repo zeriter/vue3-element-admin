@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Element Plus-2.11.2-blue.svg"/>
   <img src="https://img.shields.io/badge/license-MIT-green.svg"/>
   <a href="https://gitee.com/youlaiorg" target="_blank">
-      <img src="https://img.shields.io/badge/Author-有来开源组织-orange.svg"/>
+      <img src="https://img.shields.io/badge/Author-有来组织-orange.svg"/>
   </a>
 
   <a href="https://gitee.com/youlaiorg/vue3-element-admin" target="_blank">
@@ -44,7 +44,7 @@
 - **权限管理：** 支持动态路由、按钮权限、角色权限和数据权限等多种权限管理方式。
 
 - **基础设施：** 提供国际化、多布局、暗黑模式、全屏、水印、接口文档和代码生成器等功能。
-- **持续更新**：项目持续开源更新，实时更新工具和依赖。
+- **持续更新**：项目持续更新，实时更新工具和依赖。
 
 
 ## 项目截图

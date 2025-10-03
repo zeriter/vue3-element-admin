@@ -1,9 +1,10 @@
 import axios, { type InternalAxiosRequestConfig, type AxiosResponse } from "axios";
 import qs from "qs";
-import { ApiCodeEnum } from "@/enums/api/code-enum";
+import { ApiCodeEnum, ApiJsonCodeEnum } from "@/enums/api/code-enum";
 import { AuthStorage, redirectToLogin } from "@/utils/auth";
 import { useTokenRefresh } from "@/composables/auth/useTokenRefresh";
 import { authConfig } from "@/settings";
+import { apiJsonResponseToApiResponse } from "./apijson";
 
 // 初始化token刷新组合式函数
 const { refreshTokenAndRetry } = useTokenRefresh();
@@ -44,13 +45,18 @@ httpRequest.interceptors.request.use(
  * 响应拦截器 - 统一处理响应和错误
  */
 httpRequest.interceptors.response.use(
-  (response: AxiosResponse<ApiResponse>) => {
+  (response: AxiosResponse<ApiResponse | ApiJsonResponse>) => {
     // 如果响应是二进制数据，则直接返回response对象（用于文件下载、Excel导出、图片显示等）
     if (response.config.responseType === "blob" || response.config.responseType === "arraybuffer") {
       return response;
     }
 
-    const { code, data, msg } = response.data;
+    const responseData =
+      response.data.code === ApiJsonCodeEnum.SUCCESS || response.data.code === ApiJsonCodeEnum.ERROR
+        ? apiJsonResponseToApiResponse(response.data as ApiJsonResponse)
+        : (response.data as ApiResponse);
+
+    const { code, data, msg } = responseData;
 
     // 请求成功
     if (code === ApiCodeEnum.SUCCESS) {
