@@ -13,7 +13,7 @@ declare global {
   /**
    * 表查询条件
    */
-  interface ApiJsonGetTableParams {
+  interface ApiJsonTableParams {
     [key: string]: string | number | Array<number | string> | undefined | null;
     /**
      * 字段过滤, "id,date,content:text"
@@ -40,7 +40,7 @@ declare global {
     /**
      * {表名： 查询条件}
      */
-    [key: string]: ApiJsonGetTableParams | any;
+    [key: string]: ApiJsonTableParams | any;
     query?: ApiJsonGetQueryType;
     tag?: string;
     page?: number;
@@ -53,6 +53,14 @@ declare global {
   interface ApiJsonGetParams {
     "[]": ApiJsoParams;
     "total@"?: "/[]/total";
+  }
+
+  /**
+   * 删除
+   */
+  interface ApiJsonPutParams {
+    [key: string]: ApiJsonTableParams;
+    tag: string;
   }
 
   interface ApiJsonPageQueryResult<T = any> {

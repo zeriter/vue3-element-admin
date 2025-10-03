@@ -1,4 +1,28 @@
 import { ApiCodeEnum, ApiJsonCodeEnum } from "@/enums";
+import { table } from "console";
+
+// 工具类型：将单个 snake_case 字符串转为 camelCase
+type SnakeToCamel<S extends string> = S extends `${infer T}_${infer U}`
+  ? `${T}${Capitalize<U>}`
+  : S;
+
+// 将对象第一层的 key 从 snake_case 转为 camelCase
+type ToCamelCase<T> = {
+  [K in keyof T as SnakeToCamel<string & K>]: T[K];
+};
+
+// 实现函数（仅处理第一层）
+function keysToCamelCase<T extends Record<string, any>>(obj: T): ToCamelCase<T> {
+  const result = {} as any;
+  for (const key in obj) {
+    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      // 转换 key: snake_case -> camelCase
+      const camelKey = key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+      result[camelKey] = obj[key]; // 直接赋值，不递归
+    }
+  }
+  return result;
+}
 
 /**
  * apijson 分页
@@ -46,9 +70,38 @@ export function apiJsonOmit<T extends object, K extends keyof T>(
   return result;
 }
 
-export function apiJsonGetParams(
+/**
+ * ApiJsonResponse 转换为 ApiResponse
+ * @param res
+ * @returns
+ */
+export function apiJsonResponseToApiResponse(res: ApiJsonResponse): ApiResponse {
+  const code = res.code === ApiJsonCodeEnum.SUCCESS ? ApiCodeEnum.SUCCESS : ApiCodeEnum.ERROR;
+  const data = res["[]"] as { [key: string]: ApiJsonTableParams }[];
+  const list = data.map((e) => keysToCamelCase(Object.values(e)[0]));
+  return {
+    code,
+    data: {
+      list,
+      total: res.listInfo?.total,
+      page: res.listInfo?.page,
+      count: res.listInfo?.count,
+    },
+    msg: res.msg,
+  };
+}
+
+/**
+ * 单表查询，拼接get请求表参数
+ * @param tableName
+ * @param params
+ * @param pager
+ * @param query
+ * @returns
+ */
+export function apiJsonGetOneTableParams(
   tableName: string,
-  params: ApiJsonGetTableParams,
+  params: ApiJsonTableParams,
   pager: ApiJsonPageQuery | undefined = undefined,
   query: ApiJsonGetQueryType | undefined = 2
 ): ApiJsonGetParams {
@@ -63,18 +116,36 @@ export function apiJsonGetParams(
   };
 }
 
-export function apiJsonResponseToApiResponse(res: ApiJsonResponse): ApiResponse {
-  const code = res.code === ApiJsonCodeEnum.SUCCESS ? ApiCodeEnum.SUCCESS : ApiCodeEnum.ERROR;
-  const data = res["[]"] as any[];
-  const list = data.map((e) => Object.values(e)[0]);
+/**
+ * 多表查询，拼接get请求参数
+ * @param tables
+ * @param pager
+ * @param query
+ * @returns
+ */
+export function apiJsonGetTableParams(
+  tables: ApiJsonTableParams,
+  pager: ApiJsonPageQuery | undefined = undefined,
+  query: ApiJsonGetQueryType | undefined = 2
+): ApiJsonGetParams {
   return {
-    code,
-    data: {
-      list,
-      total: res.listInfo?.total,
-      page: res.listInfo?.page,
-      count: res.listInfo?.count,
+    "[]": {
+      ...tables,
+      query,
+      page: pager?.page,
+      count: pager?.count,
     },
-    msg: res.msg,
+    "total@": "/[]/total",
   };
+}
+
+export function apiJsonDeleteTableParams(
+  tableName: string,
+  params: ApiJsonTableParams,
+  tag: string
+): ApiJsonPutParams {
+  return {
+    [tableName]: params,
+    tag,
+  } as ApiJsonPutParams;
 }

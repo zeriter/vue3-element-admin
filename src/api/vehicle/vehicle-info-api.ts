@@ -14,18 +14,6 @@ const VehicleInfoAPI = {
     });
   },
 
-  /** 获取车辆基本信息分页数据 */
-  getPageApiJson(queryParams?: VehicleInfoPageQuery) {
-    return request<any, PageResult<VehicleInfoPageVO[]>>({
-      url: `${APIJSON_BASE_URL}/json/get`,
-      method: "post",
-      data: apiJsonGetParams(
-        "VehicleInfo",
-        apiJsonOmit(queryParams, "pageNum", "pageSize"),
-        apiJsonPageQuery(queryParams?.pageNum, queryParams?.pageSize)
-      ),
-    });
-  },
   /**
    * 获取车辆基本信息表单数据
    *

@@ -419,7 +419,7 @@ import VehicleInfoAPI, {
   VehicleInfoPageVO,
   VehicleInfoForm,
   VehicleInfoPageQuery,
-} from "@/api/vehicle/vehicle-info-api";
+} from "@/api/vehicle/vehicle-info-apijson";
 
 const queryFormRef = ref();
 const dataFormRef = ref();
@@ -469,7 +469,7 @@ const rules = reactive({
 /** 查询车辆基本信息 */
 function handleQuery() {
   loading.value = true;
-  VehicleInfoAPI.getPageApiJson(queryParams)
+  VehicleInfoAPI.getPage(queryParams)
     .then((data) => {
       console.log(data);
       pageData.value = data.list;
