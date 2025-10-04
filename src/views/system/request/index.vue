@@ -30,7 +30,6 @@
         </el-form-item>
       </el-form>
     </div>
-
     <el-card shadow="never">
       <div class="mb-10px">
         <el-button
@@ -67,11 +66,7 @@
             <DictLabel v-model="scope.row.debug" code="apijson_debbug" />
           </template>
         </el-table-column>
-        <el-table-column label="版本" width="150" align="center">
-          <template #default="scope">
-            <DictLabel v-model="scope.row.version" code="apijson_debbug" />
-          </template>
-        </el-table-column>
+        <el-table-column label="版本" prop="version" width="150" align="center"></el-table-column>
         <el-table-column label="请求方式" width="150" align="center">
           <template #default="scope">
             <DictLabel v-model="scope.row.method" code="apijson_method" />
@@ -82,9 +77,13 @@
           key="structure"
           label="校验结构JSON"
           prop="structure"
-          min-width="150"
+          min-width="250"
           align="center"
-        />
+        >
+          <template #default="scope">
+            {{ JSON.stringify(scope.row.structure) }}
+          </template>
+        </el-table-column>
         <el-table-column
           key="detail"
           label="详细说明"
@@ -124,7 +123,7 @@
         v-model:total="total"
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
-        @pagination="handleQuery()"
+        @pagination="handlePagerQuery()"
       />
     </el-card>
 
@@ -136,10 +135,6 @@
       @close="handleCloseDialog"
     >
       <el-form ref="dataFormRef" :model="formData" :rules="rules" label-width="100px">
-        <el-form-item label="唯一标识" prop="id">
-          <el-input v-model="formData.id" placeholder="唯一标识" />
-        </el-form-item>
-
         <el-form-item label="调试" prop="debug">
           <Dict v-model="formData.debug" code="apijson_debbug" />
         </el-form-item>
@@ -157,7 +152,7 @@
         </el-form-item>
 
         <el-form-item label="校验结构JSON" prop="structure">
-          <el-input v-model="formData.structure" type="textarea" placeholder="校验结构JSON" />
+          <el-input v-model="jsonStructure" type="textarea" placeholder="校验结构JSON" />
         </el-form-item>
 
         <el-form-item label="详细说明" prop="detail">
@@ -194,7 +189,8 @@ import RequestAPI, {
   RequestPageVO,
   RequestForm,
   RequestPageQuery,
-} from "@/apiJson/system/RequestAPIJSON";
+} from "@/apijson/system/request-apijson";
+// import RequestAPI, { RequestPageVO, RequestForm, RequestPageQuery } from "@/api/system/request-api";
 
 const queryFormRef = ref();
 const dataFormRef = ref();
@@ -220,9 +216,17 @@ const dialog = reactive({
 // apijson校验配置表单数据
 const formData = reactive<RequestForm>({});
 
+const jsonStructure = computed({
+  get() {
+    return JSON.stringify(formData.structure);
+  },
+  set(value) {
+    formData.structure = JSON.parse(value);
+  },
+});
+
 // apijson校验配置表单校验规则
 const rules = reactive({
-  id: [{ required: true, message: "请输入唯一标识", trigger: "blur" }],
   debug: [{ required: true, message: "请输入调试", trigger: "blur" }],
   version: [{ required: true, message: "请输入版本", trigger: "blur" }],
   tag: [{ required: true, message: "请输入标签", trigger: "blur" }],
@@ -230,7 +234,7 @@ const rules = reactive({
 });
 
 /** 查询apijson校验配置 */
-function handleQuery() {
+function handlePagerQuery() {
   loading.value = true;
   RequestAPI.getPage(queryParams)
     .then((data) => {
@@ -240,6 +244,11 @@ function handleQuery() {
     .finally(() => {
       loading.value = false;
     });
+}
+
+function handleQuery() {
+  queryParams.pageNum = 1;
+  handlePagerQuery();
 }
 
 /** 重置apijson校验配置查询 */
@@ -260,7 +269,9 @@ function handleOpenDialog(id?: number) {
   if (id) {
     dialog.title = "修改apijson校验配置";
     RequestAPI.getFormData(id).then((data) => {
-      Object.assign(formData, data);
+      if (data.list.length > 0) {
+        Object.assign(formData, data.list[0]);
+      }
     });
   } else {
     dialog.title = "新增apijson校验配置";
@@ -282,7 +293,7 @@ function handleSubmit() {
           })
           .finally(() => (loading.value = false));
       } else {
-        RequestAPI.add(formData)
+        RequestAPI.create(formData)
           .then(() => {
             ElMessage.success("新增成功");
             handleCloseDialog();

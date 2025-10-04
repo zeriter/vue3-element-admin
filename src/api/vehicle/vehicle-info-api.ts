@@ -1,9 +1,7 @@
-import { apiJsonGetParams, apiJsonPageQuery } from "@/utils/apijson";
 import request from "@/utils/request";
-import { apiJsonOmit } from "../../utils/apijson";
 
 const VEHICLEINFO_BASE_URL = "/api/v1/vehicle-info";
-const APIJSON_BASE_URL = "/api";
+
 const VehicleInfoAPI = {
   /** 获取车辆基本信息分页数据 */
   getPage(queryParams?: VehicleInfoPageQuery) {
@@ -13,7 +11,6 @@ const VehicleInfoAPI = {
       params: queryParams,
     });
   },
-
   /**
    * 获取车辆基本信息表单数据
    *
@@ -70,12 +67,15 @@ const VehicleInfoAPI = {
 export default VehicleInfoAPI;
 
 /** 车辆基本信息分页查询参数 */
-export interface VehicleInfoPageQuery extends PageQuery {}
+export interface VehicleInfoPageQuery extends PageQuery {
+  /** 车辆唯一编号（内部系统编号） */
+  vehicleId?: string;
+  /** 车牌号 */
+  licensePlate?: string;
+}
 
 /** 车辆基本信息表单对象 */
 export interface VehicleInfoForm {
-  /** 主键ID */
-  id?: number;
   /** 车辆唯一编号（内部系统编号） */
   vehicleId?: string;
   /** 车牌号 */
@@ -102,7 +102,7 @@ export interface VehicleInfoForm {
   registrationDate?: Date;
   /** 首次上牌日期 */
   firstRegistrationDate?: Date;
-  /** 燃料类型：汽油、柴油、电、混动、氢能源 */
+  /** 燃料类型 */
   fuelType?: string;
   /** 排量(L) */
   displacement?: number;
@@ -114,9 +114,9 @@ export interface VehicleInfoForm {
   tonnage?: number;
   /** 颜色 */
   color?: string;
-  /** 变速箱类型：手动、自动、手自一体 */
+  /** 变速箱类型 */
   gearboxType?: string;
-  /** 车辆状态：在用、停用、维修中、已报废、已转卖 */
+  /** 车辆状态 */
   status?: string;
   /** 所属部门ID（无外键约束） */
   ownerDeptId?: number;
@@ -164,7 +164,7 @@ export interface VehicleInfoPageVO {
   registrationDate?: Date;
   /** 首次上牌日期 */
   firstRegistrationDate?: Date;
-  /** 燃料类型：汽油、柴油、电、混动、氢能源 */
+  /** 燃料类型 */
   fuelType?: string;
   /** 排量(L) */
   displacement?: number;
@@ -176,9 +176,9 @@ export interface VehicleInfoPageVO {
   tonnage?: number;
   /** 颜色 */
   color?: string;
-  /** 变速箱类型：手动、自动、手自一体 */
+  /** 变速箱类型 */
   gearboxType?: string;
-  /** 车辆状态：在用、停用、维修中、已报废、已转卖 */
+  /** 车辆状态 */
   status?: string;
   /** 所属部门ID（无外键约束） */
   ownerDeptId?: number;

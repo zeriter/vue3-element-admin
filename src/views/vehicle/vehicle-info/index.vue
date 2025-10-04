@@ -2,13 +2,28 @@
   <div class="app-container">
     <div class="search-container">
       <el-form ref="queryFormRef" :model="queryParams" :inline="true">
+        <el-form-item label="车辆唯一编号（内部系统编号）" prop="vehicleId">
+          <el-input
+            v-model="queryParams.vehicleId"
+            placeholder="车辆唯一编号（内部系统编号）"
+            clearable
+            @keyup.enter="handleQuery()"
+          />
+        </el-form-item>
+        <el-form-item label="车牌号" prop="licensePlate">
+          <el-input
+            v-model="queryParams.licensePlate"
+            placeholder="车牌号"
+            clearable
+            @keyup.enter="handleQuery()"
+          />
+        </el-form-item>
         <el-form-item class="search-buttons">
           <el-button type="primary" icon="search" @click="handleQuery">搜索</el-button>
           <el-button icon="refresh" @click="handleResetQuery">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
-
     <el-card shadow="never">
       <div class="mb-10px">
         <el-button
@@ -113,13 +128,11 @@
           min-width="150"
           align="center"
         />
-        <el-table-column
-          key="fuelType"
-          label="燃料类型：汽油、柴油、电、混动、氢能源"
-          prop="fuelType"
-          min-width="150"
-          align="center"
-        />
+        <el-table-column label="燃料类型" width="150" align="center">
+          <template #default="scope">
+            <DictLabel v-model="scope.row.fuelType" code="vehicle_fuel_type" />
+          </template>
+        </el-table-column>
         <el-table-column
           key="displacement"
           label="排量(L)"
@@ -143,20 +156,16 @@
           align="center"
         />
         <el-table-column key="color" label="颜色" prop="color" min-width="150" align="center" />
-        <el-table-column
-          key="gearboxType"
-          label="变速箱类型：手动、自动、手自一体"
-          prop="gearboxType"
-          min-width="150"
-          align="center"
-        />
-        <el-table-column
-          key="status"
-          label="车辆状态：在用、停用、维修中、已报废、已转卖"
-          prop="status"
-          min-width="150"
-          align="center"
-        />
+        <el-table-column label="变速箱类型" width="150" align="center">
+          <template #default="scope">
+            <DictLabel v-model="scope.row.gearboxType" code="vehicle_gearbox_type" />
+          </template>
+        </el-table-column>
+        <el-table-column label="车辆状态" width="150" align="center">
+          <template #default="scope">
+            <DictLabel v-model="scope.row.status" code="vehicle_status" />
+          </template>
+        </el-table-column>
         <el-table-column
           key="ownerDeptId"
           label="所属部门ID（无外键约束）"
@@ -237,7 +246,7 @@
         v-model:total="total"
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
-        @pagination="handleQuery()"
+        @pagination="handlePagerQuery()"
       />
     </el-card>
 
@@ -249,10 +258,6 @@
       @close="handleCloseDialog"
     >
       <el-form ref="dataFormRef" :model="formData" :rules="rules" label-width="100px">
-        <el-form-item label="主键ID" prop="id">
-          <el-input v-model="formData.id" placeholder="主键ID" />
-        </el-form-item>
-
         <el-form-item label="车辆唯一编号（内部系统编号）" prop="vehicleId">
           <el-input v-model="formData.vehicleId" placeholder="车辆唯一编号（内部系统编号）" />
         </el-form-item>
@@ -323,42 +328,36 @@
           />
         </el-form-item>
 
-        <el-form-item label="燃料类型：汽油、柴油、电、混动、氢能源" prop="fuelType">
-          <el-input
-            v-model="formData.fuelType"
-            placeholder="燃料类型：汽油、柴油、电、混动、氢能源"
-          />
+        <el-form-item label="燃料类型" prop="fuelType">
+          <Dict v-model="formData.fuelType" code="vehicle_fuel_type" />
         </el-form-item>
 
         <el-form-item label="排量(L)" prop="displacement">
-          <el-input v-model="formData.displacement" placeholder="排量(L)" />
+          <el-input-number v-model="formData.displacement" placeholder="排量(L)" />
         </el-form-item>
 
         <el-form-item label="功率(kW)" prop="power">
-          <el-input v-model="formData.power" placeholder="功率(kW)" />
+          <el-input-number v-model="formData.power" placeholder="功率(kW)" />
         </el-form-item>
 
         <el-form-item label="核定载客数" prop="seats">
-          <el-input v-model="formData.seats" placeholder="核定载客数" />
+          <el-input-number v-model="formData.seats" placeholder="核定载客数" />
         </el-form-item>
 
         <el-form-item label="核定载质量(吨)" prop="tonnage">
-          <el-input v-model="formData.tonnage" placeholder="核定载质量(吨)" />
+          <el-input v-model="formData.tonnage" type="number" placeholder="核定载质量(吨)" />
         </el-form-item>
 
         <el-form-item label="颜色" prop="color">
           <el-input v-model="formData.color" placeholder="颜色" />
         </el-form-item>
 
-        <el-form-item label="变速箱类型：手动、自动、手自一体" prop="gearboxType">
-          <el-input v-model="formData.gearboxType" placeholder="变速箱类型：手动、自动、手自一体" />
+        <el-form-item label="变速箱类型" prop="gearboxType">
+          <Dict v-model="formData.gearboxType" code="vehicle_gearbox_type" />
         </el-form-item>
 
-        <el-form-item label="车辆状态：在用、停用、维修中、已报废、已转卖" prop="status">
-          <el-input
-            v-model="formData.status"
-            placeholder="车辆状态：在用、停用、维修中、已报废、已转卖"
-          />
+        <el-form-item label="车辆状态" prop="status">
+          <Dict v-model="formData.status" code="vehicle_status" />
         </el-form-item>
 
         <el-form-item label="所属部门ID（无外键约束）" prop="ownerDeptId">
@@ -419,7 +418,8 @@ import VehicleInfoAPI, {
   VehicleInfoPageVO,
   VehicleInfoForm,
   VehicleInfoPageQuery,
-} from "@/api/vehicle/vehicle-info-apijson";
+} from "@/apijson/vehicle/vehicle-info-apijson";
+// import VehicleInfoAPI, { VehicleInfoPageVO, VehicleInfoForm, VehicleInfoPageQuery } from "@/api/vehicle/vehicle-info-api";
 
 const queryFormRef = ref();
 const dataFormRef = ref();
@@ -430,7 +430,7 @@ const total = ref(0);
 
 const queryParams = reactive<VehicleInfoPageQuery>({
   pageNum: 1,
-  pageSize: 3,
+  pageSize: 10,
 });
 
 // 车辆基本信息表格数据
@@ -447,37 +447,32 @@ const formData = reactive<VehicleInfoForm>({});
 
 // 车辆基本信息表单校验规则
 const rules = reactive({
-  id: [{ required: true, message: "请输入主键ID", trigger: "blur" }],
   vehicleId: [{ required: true, message: "请输入车辆唯一编号（内部系统编号）", trigger: "blur" }],
   licensePlate: [{ required: true, message: "请输入车牌号", trigger: "blur" }],
   vin: [{ required: true, message: "请输入车辆识别代号(VIN)", trigger: "blur" }],
   brand: [{ required: true, message: "请输入品牌", trigger: "blur" }],
   model: [{ required: true, message: "请输入车型", trigger: "blur" }],
   purchaseDate: [{ required: true, message: "请输入购置日期", trigger: "blur" }],
-  fuelType: [
-    { required: true, message: "请输入燃料类型：汽油、柴油、电、混动、氢能源", trigger: "blur" },
-  ],
-  status: [
-    {
-      required: true,
-      message: "请输入车辆状态：在用、停用、维修中、已报废、已转卖",
-      trigger: "blur",
-    },
-  ],
+  fuelType: [{ required: true, message: "请输入燃料类型", trigger: "blur" }],
+  status: [{ required: true, message: "请输入车辆状态", trigger: "blur" }],
 });
 
 /** 查询车辆基本信息 */
-function handleQuery() {
+function handlePagerQuery() {
   loading.value = true;
   VehicleInfoAPI.getPage(queryParams)
     .then((data) => {
-      console.log(data);
       pageData.value = data.list;
       total.value = data.total;
     })
     .finally(() => {
       loading.value = false;
     });
+}
+
+function handleQuery() {
+  queryParams.pageNum = 1;
+  handlePagerQuery();
 }
 
 /** 重置车辆基本信息查询 */
@@ -498,7 +493,9 @@ function handleOpenDialog(id?: number) {
   if (id) {
     dialog.title = "修改车辆基本信息";
     VehicleInfoAPI.getFormData(id).then((data) => {
-      Object.assign(formData, data);
+      if (data.list.length > 0) {
+        Object.assign(formData, data.list[0]);
+      }
     });
   } else {
     dialog.title = "新增车辆基本信息";
@@ -520,7 +517,7 @@ function handleSubmit() {
           })
           .finally(() => (loading.value = false));
       } else {
-        VehicleInfoAPI.add(formData)
+        VehicleInfoAPI.create(formData)
           .then(() => {
             ElMessage.success("新增成功");
             handleCloseDialog();

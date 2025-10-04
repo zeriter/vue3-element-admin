@@ -80,8 +80,6 @@ export interface RequestPageQuery extends PageQuery {
 
 /** apijson校验配置表单对象 */
 export interface RequestForm {
-  /** 唯一标识 */
-  id?: number;
   /** 调试 */
   debug?: number;
   /** 版本 */

@@ -20,6 +20,10 @@ declare global {
      * 别名写法：content:time
      */
     "@column"?: string;
+    /**
+     * 排序, "date-,id,content+"
+     */
+    "@order"?: string;
   }
 
   /**

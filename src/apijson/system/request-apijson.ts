@@ -1,9 +1,14 @@
-import { apiJsonGetOneTableParams, apiJsonOmit, apiJsonPageQuery } from "@/utils/apijson";
 import request from "@/utils/request";
+import {
+  apiJsonGetOneTableParams,
+  apiJsonOmit,
+  apiJsonPageQuery,
+  apiJsonPostTableParams,
+} from "@/utils/apijson";
 
-const REQUEST_BASE_URL = "/api/v1/request";
 const APIJSON_BASE_URL = "/api";
 const TABLE_NAME = "Request";
+
 const RequestAPI = {
   /** 获取apijson校验配置分页数据 */
   getPage(queryParams?: RequestPageQuery) {
@@ -24,9 +29,10 @@ const RequestAPI = {
    * @returns apijson校验配置表单数据
    */
   getFormData(id: number) {
-    return request<any, RequestForm>({
-      url: `${REQUEST_BASE_URL}/${id}/form`,
-      method: "get",
+    return request<any, PageResult<RequestForm[]>>({
+      url: `${APIJSON_BASE_URL}/json/get`,
+      method: "post",
+      data: apiJsonGetOneTableParams(TABLE_NAME, { id }, apiJsonPageQuery(1, 1)),
     });
   },
 
@@ -37,9 +43,15 @@ const RequestAPI = {
    */
   create(data: RequestForm) {
     return request({
-      url: `${REQUEST_BASE_URL}`,
+      url: `${APIJSON_BASE_URL}/json/post`,
       method: "post",
-      data,
+      data: apiJsonPostTableParams(
+        TABLE_NAME,
+        {
+          ...(data as ApiJsonTableParams),
+        },
+        TABLE_NAME
+      ),
     });
   },
 
@@ -51,9 +63,16 @@ const RequestAPI = {
    */
   update(id: string, data: RequestForm) {
     return request({
-      url: `${REQUEST_BASE_URL}/${id}`,
-      method: "put",
-      data,
+      url: `${APIJSON_BASE_URL}/json/put`,
+      method: "post",
+      data: apiJsonPostTableParams(
+        TABLE_NAME,
+        {
+          id,
+          ...(data as ApiJsonTableParams),
+        },
+        TABLE_NAME
+      ),
     });
   },
 
@@ -64,8 +83,15 @@ const RequestAPI = {
    */
   deleteByIds(ids: string) {
     return request({
-      url: `${REQUEST_BASE_URL}/${ids}`,
-      method: "delete",
+      url: `${APIJSON_BASE_URL}/json/delete`,
+      method: "post",
+      data: apiJsonPostTableParams(
+        TABLE_NAME,
+        {
+          "id{}": ids.split(","),
+        },
+        TABLE_NAME
+      ),
     });
   },
 };
@@ -86,8 +112,6 @@ export interface RequestPageQuery extends PageQuery {
 
 /** apijson校验配置表单对象 */
 export interface RequestForm {
-  /** 唯一标识 */
-  id?: number;
   /** 调试 */
   debug?: number;
   /** 版本 */

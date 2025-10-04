@@ -1,5 +1,6 @@
 import { ApiCodeEnum, ApiJsonCodeEnum } from "@/enums";
 import { table } from "console";
+import request from "@/utils/request";
 
 // 工具类型：将单个 snake_case 字符串转为 camelCase
 type SnakeToCamel<S extends string> = S extends `${infer T}_${infer U}`
@@ -21,6 +22,25 @@ function keysToCamelCase<T extends Record<string, any>>(obj: T): ToCamelCase<T> 
       result[camelKey] = obj[key]; // 直接赋值，不递归
     }
   }
+  return result;
+}
+
+// 工具函数：将 camelCase 转换为 snake_case
+function camelToSnake(str: string): string {
+  return str.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase();
+}
+
+// 非递归版本：将 camelCase 转换为 snake_case
+function camelToSnakeKeys<T extends object>(obj: T): { [key: string]: any } {
+  const result: { [key: string]: any } = {};
+
+  for (const key in obj) {
+    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      const snakeKey = camelToSnake(key);
+      result[snakeKey] = obj[key]; // 直接赋值，不做递归处理
+    }
+  }
+
   return result;
 }
 
@@ -78,7 +98,7 @@ export function apiJsonOmit<T extends object, K extends keyof T>(
 export function apiJsonResponseToApiResponse(res: ApiJsonResponse): ApiResponse {
   const code = res.code === ApiJsonCodeEnum.SUCCESS ? ApiCodeEnum.SUCCESS : ApiCodeEnum.ERROR;
   const data = res["[]"] as { [key: string]: ApiJsonTableParams }[];
-  const list = data.map((e) => keysToCamelCase(Object.values(e)[0]));
+  const list = data ? data.map((e) => keysToCamelCase(Object.values(e)[0])) : [];
   return {
     code,
     data: {
@@ -107,7 +127,7 @@ export function apiJsonGetOneTableParams(
 ): ApiJsonGetParams {
   return {
     "[]": {
-      [tableName]: params,
+      [tableName]: camelToSnakeKeys(params),
       query,
       page: pager?.page,
       count: pager?.count,
@@ -130,7 +150,7 @@ export function apiJsonGetTableParams(
 ): ApiJsonGetParams {
   return {
     "[]": {
-      ...tables,
+      ...camelToSnakeKeys(tables),
       query,
       page: pager?.page,
       count: pager?.count,
@@ -139,13 +159,13 @@ export function apiJsonGetTableParams(
   };
 }
 
-export function apiJsonDeleteTableParams(
+export function apiJsonPostTableParams(
   tableName: string,
   params: ApiJsonTableParams,
   tag: string
 ): ApiJsonPutParams {
   return {
-    [tableName]: params,
+    [tableName]: camelToSnakeKeys(params),
     tag,
   } as ApiJsonPutParams;
 }
