@@ -12,6 +12,12 @@ interface ImportMetaEnv {
   VITE_APP_API_URL: string;
   /** 是否开启 Mock 服务 */
   VITE_MOCK_DEV_SERVER: boolean;
+
+  /** 用户名 */
+  VITE_APP_USER_NAME: string;
+
+  /** 密码 */
+  VITE_APP_USER_PASSWORD: string;
 }
 
 interface ImportMeta {

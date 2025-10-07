@@ -16,12 +16,12 @@ module.exports = {
         removeHeight: true,
       },
     },
-    {
-      name: "removeAttrs",
-      params: {
-        attrs: "(fill|stroke)", // 移除所有 fill 和 stroke 属性
-      },
-    },
+    // {
+    //   name: "removeAttrs",
+    //   params: {
+    //     attrs: "(fill|stroke)", // 移除所有 fill 和 stroke 属性
+    //   },
+    // },
     // 显式添加或配置常用插件
     "removeDoctype", // 移除 <!DOCTYPE> 声明
     "removeXMLProcInst", // 移除 XML 处理指令
@@ -30,7 +30,7 @@ module.exports = {
     "removeTitle", // 移除 <title> 元素
     "removeDesc", // 移除 <desc> 元素（描述）
     "removeUselessDefs", // 移除无用的 <defs> 内容
-    "removeXMLNS", // 移除 xmlns 属性（如果不需要）
+    // "removeXMLNS", // 移除 xmlns 属性（如果不需要）
     "removeEditorsNSData", // 移除编辑器生成的无用数据（如 Adobe Illustrator 的元数据）
     "cleanupNumericValues", // 清理数值，如将 1.000 改为 1
     "convertColors", // 将颜色值转换为最短形式（如 #ff0000 -> #f00）

@@ -108,6 +108,7 @@ export interface VehicleInfoPageQuery extends PageQuery {
 
 /** 车辆基本信息表单对象 */
 export interface VehicleInfoForm {
+  id?: number | string;
   /** 车辆唯一编号（内部系统编号） */
   vehicleId?: string;
   /** 车牌号 */
@@ -189,7 +190,7 @@ export interface VehicleInfoPageVO {
   /** 购置日期 */
   purchaseDate?: Date;
   /** 购置价格 */
-  purchasePrice?: number;
+  purchasePrice?: string;
   /** 购自单位/个人 */
   purchaseFrom?: string;
   /** 注册日期 */

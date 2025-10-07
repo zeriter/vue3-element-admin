@@ -427,16 +427,46 @@ const refreshSelectedTag = (tag: TagView | null) => {
   });
 };
 
+const handleFormClose = ({ confirm = () => {}, cancel = () => {} }) => {
+  ElMessageBox.confirm("当前表单存在未保存的更改，关闭页面将导致数据丢失，是否确认关闭？", "提示", {
+    type: "warning",
+    confirmButtonText: "关闭",
+  })
+    .then(() => {
+      confirm();
+    })
+    .catch(() => {
+      cancel();
+    });
+};
+
+const handleClosePage = (tag: TagView, fun = () => {}) => {
+  // 如果是表单页面就给出提示，确认后再关闭
+  const regex = /\/edit\/[^/]+$/;
+  if (tag.path.endsWith("/add") || tag.path.endsWith("/edit") || regex.test(tag.path)) {
+    handleFormClose({
+      confirm: () => {
+        fun();
+      },
+      cancel: () => {},
+    });
+  } else {
+    fun();
+  }
+};
+
 /**
  * 关闭标签
  */
 const closeSelectedTag = (tag: TagView | null) => {
   if (!tag) return;
-
-  tagsViewStore.delView(tag).then((result: any) => {
-    if (tagsViewStore.isActive(tag)) {
-      tagsViewStore.toLastView(result.visitedViews, tag);
-    }
+  // 如果是表单页面就给出提示，确认后再关闭
+  handleClosePage(tag, () => {
+    tagsViewStore.delView(tag).then((result: any) => {
+      if (tagsViewStore.isActive(tag)) {
+        tagsViewStore.toLastView(result.visitedViews, tag);
+      }
+    });
   });
 };
 
@@ -553,6 +583,7 @@ useContextMenuManager();
   padding: 0 var(--tags-container-padding);
   overflow: hidden;
   border-top: 1px solid var(--el-border-color-light);
+  border-bottom: 1px solid var(--el-border-color-light);
   .tags-btn {
     z-index: 3;
     width: var(--tags-container-padding);
