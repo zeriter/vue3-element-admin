@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Element Plus-2.11.2-blue.svg"/>
   <img src="https://img.shields.io/badge/license-MIT-green.svg"/>
   <a href="https://gitee.com/youlaiorg" target="_blank">
-      <img src="https://img.shields.io/badge/Author-有来开源组织-orange.svg"/>
+      <img src="https://img.shields.io/badge/Author-有来组织-orange.svg"/>
   </a>
 
   <a href="https://gitee.com/youlaiorg/vue3-element-admin" target="_blank">
@@ -24,16 +24,13 @@
 
 ![](https://foruda.gitee.com/images/1708618984641188532/a7cca095_716974.png "rainbow.png")
 
-
 <div align="center">
   <a target="_blank" href="https://vue.youlai.tech">🖥️ Live Preview</a> | <a target="_blank" href="https://app.youlai.tech">📲 Mobile Preview</a> |  <a target="_blank" href="https://juejin.cn/post/7228990409909108793">📑 Documentation</a>|  <a target="_blank" href="https://www.youlai.tech//vue3-element-admin">🌐 Official Website</a> | <a href="./README.md">💬 中文
 </div>
 
-
 ## Introduction
 
 [vue3-element-admin](https://gitcode.com/youlai/vue3-element-admin) is a minimalist enterprise-level backend management frontend template built with Vue3, Vite7, TypeScript, and Element-Plus. It comes with complementary Java backend [youlai-boot](https://gitee.com/youlaiorg/youlai-boot) and Node backend [youlai-nest](https://gitee.com/youlaiorg/youlai-nest). A simplified version [vue3-element-template](https://gitee.com/youlaiorg/vue3-element-template) and a JavaScript version [vue3-element-admin-js](https://gitee.com/youlaiorg/vue3-element-admin) are also available for developers to quickly start development.
-
 
 ## Project Features
 
@@ -45,7 +42,6 @@
 
 - **Infrastructure**: Provides internationalization, multiple layouts, dark mode, full screen, watermark, API documentation, and code generator functionality.
 - **Continuous Updates**: Project is continuously updated with real-time updates of tools and dependencies.
-
 
 ## Project Screenshots
 
@@ -72,8 +68,6 @@
 | Java Backend | [youlai-boot](https://gitee.com/youlaiorg/youlai-boot)       | [youlai-boot](https://github.com/haoxianrui/youlai-boot.git) |[youlai-boot](https://gitcode.com/youlai/youlai-boot.git)|
 | Node Backend | [youlai-nest](https://gitee.com/youlaiorg/youlai-nest)       | [youlai-nest](https://github.com/haoxianrui/youlai-nest.git) |[youlai-nest](https://gitcode.com/youlai/youlai-nest.git)|
 
-
-
 ## Development Guide
 
 | Name          | Link     |
@@ -85,10 +79,7 @@
 | Commit Standards | [Husky + Lint-staged + Commitlint + Commitizen + cz-git for Git Commit Standards](https://youlai.blog.csdn.net/article/details/145615236) |
 | API Documentation | [https://www.apifox.cn/apidoc/shared-195e783f-4d85-4235-a038-eec696de4ea5](https://www.apifox.cn/apidoc/shared-195e783f-4d85-4235-a038-eec696de4ea5) |
 
-
-
 ## Project Setup
-
 
 - **Environment Preparation**
 
@@ -96,8 +87,6 @@
 |----------------|-----------------------------|
 | **Development Tool**   | [Visual Studio Code](https://code.visualstudio.com/Download) |
 | **Runtime Environment**   |  ^20.19.0 || >=22.12.0  |
-
-
 
 - **Quick Start**
 
@@ -120,7 +109,6 @@ pnpm install
 # Start development server
 pnpm run dev
 ```
-
 
 ## Project Deployment
 
@@ -162,8 +150,7 @@ The project supports both online and local Mock interfaces. By default, it uses 
 
 1. Get the backend source code based on `Java` and `SpringBoot` from [youlai-boot](https://gitee.com/youlaiorg/youlai-boot.git).
 2. Follow the instructions in the backend project's README.md to [set up and run locally](https://gitee.com/youlaiorg/youlai-boot#%E9%A1%B9%E7%9B%AE%E8%BF%90%E8%A1%8C).
-3. Modify the value of `VITE_APP_API_URL` in the `.env.development` file, changing it from https://api.youlai.tech to http://localhost:8989.
-
+3. Modify the value of `VITE_APP_API_URL` in the `.env.development` file, changing it from <https://api.youlai.tech> to <http://localhost:8989>.
 
 ## Notes
 
@@ -189,23 +176,19 @@ The project supports both online and local Mock interfaces. By default, it uses 
 
   If you have any other issues or suggestions, please open an [ISSUE](https://gitee.com/youlaiorg/vue3-element-admin/issues/new).
 
-
 ## Commit Conventions
 
 Execute `pnpm run commit` to invoke interactive git commit and complete the information input and selection according to the prompts.
 
 ![](https://foruda.gitee.com/images/1687755823165218215/c1705416_716974.png)
 
-
 ## Project Statistics
 
 ![](https://repobeats.axiom.co/api/embed/aa7cca3d6fa9c308fc659fa6e09af9a1910506c3.svg "Repobeats analytics image")
 
-
 Thanks to all the contributors!
 
 [![contributors](https://contrib.rocks/image?repo=youlaitech/vue3-element-admin)](https://github.com/youlaitech/vue3-element-admin/graphs/contributors)
-
 
 ## Special Thanks
 
@@ -219,4 +202,3 @@ Thanks to all the contributors!
 ② Directly add WeChat **`haoxianrui`** with a note indicating "Frontend/Backend/Full Stack".
 
 ![Youlai Tech WeChat Official Account](https://foruda.gitee.com/images/1737108820762592766/3390ed0d_716974.png)
-

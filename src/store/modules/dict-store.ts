@@ -27,7 +27,10 @@ export const useDictStore = defineStore("dict", () => {
     // 防止重复请求
     if (!requestQueue[dictCode]) {
       requestQueue[dictCode] = DictAPI.getDictItems(dictCode).then((data) => {
-        cacheDictItems(dictCode, data);
+        cacheDictItems(
+          dictCode,
+          data.sort((e1, e2) => e1.sort - e2.sort)
+        );
         Reflect.deleteProperty(requestQueue, dictCode);
       });
     }

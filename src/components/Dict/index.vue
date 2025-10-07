@@ -1,12 +1,12 @@
 <template>
   <el-select
     v-if="type === 'select'"
-    v-model="selectedValue"
+    v-model="modelValue"
     :placeholder="placeholder"
     :disabled="disabled"
     clearable
     :style="style"
-    @change="handleChange"
+    v-bind="moreProps"
   >
     <el-option
       v-for="option in options"
@@ -15,13 +15,22 @@
       :value="option.value"
     />
   </el-select>
-
+  <el-select-v2
+    v-if="type === 'selectV2'"
+    v-model="modelValue"
+    :options="options"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    clearable
+    v-bind="moreProps"
+    :style="style"
+  />
   <el-radio-group
     v-else-if="type === 'radio'"
-    v-model="selectedValue"
+    v-model="modelValue as string | number"
     :disabled="disabled"
+    v-bind="moreProps"
     :style="style"
-    @change="handleChange"
   >
     <el-radio v-for="option in options" :key="option.value" :value="option.value">
       {{ option.label }}
@@ -30,10 +39,10 @@
 
   <el-checkbox-group
     v-else-if="type === 'checkbox'"
-    v-model="selectedValue"
+    v-model="modelValue as string[] | number[]"
     :disabled="disabled"
+    v-bind="moreProps"
     :style="style"
-    @change="handleChange"
   >
     <el-checkbox v-for="option in options" :key="option.value" :value="option.value">
       {{ option.label }}
@@ -51,14 +60,10 @@ const props = defineProps({
     type: String,
     required: true,
   },
-  modelValue: {
-    type: [String, Number, Array],
-    required: false,
-  },
   type: {
     type: String,
     default: "select",
-    validator: (value: string) => ["select", "radio", "checkbox"].includes(value),
+    validator: (value: string) => ["select", "radio", "checkbox", "selectV2"].includes(value),
   },
   placeholder: {
     type: String,
@@ -76,23 +81,27 @@ const props = defineProps({
       };
     },
   },
+  moreProps: {
+    type: Object,
+    default: () => {
+      return {};
+    },
+  },
 });
-
-const emit = defineEmits(["update:modelValue"]);
-
+const modelValue = defineModel<string | number | any[] | undefined>();
 const options = ref<Array<{ label: string; value: string | number }>>([]);
 
 const selectedValue = ref<any>(
-  typeof props.modelValue === "string" || typeof props.modelValue === "number"
-    ? props.modelValue
-    : Array.isArray(props.modelValue)
-      ? props.modelValue
+  typeof modelValue.value === "string" || typeof modelValue.value === "number"
+    ? modelValue.value
+    : Array.isArray(modelValue.value)
+      ? modelValue.value
       : undefined
 );
 
 // 监听 modelValue 和 options 的变化
 watch(
-  [() => props.modelValue, () => options.value],
+  [() => modelValue.value, () => options.value],
   ([newValue, newOptions]) => {
     if (newOptions.length > 0 && newValue !== undefined) {
       if (props.type === "checkbox") {
@@ -109,11 +118,6 @@ watch(
   },
   { immediate: true }
 );
-
-// 监听 selectedValue 的变化并触发 update:modelValue
-function handleChange(val: any) {
-  emit("update:modelValue", val);
-}
 
 // 获取字典数据
 onMounted(async () => {

@@ -134,8 +134,8 @@ const captchaBase64 = ref();
 const rememberMe = AuthStorage.getRememberMe();
 
 const loginFormData = ref<LoginFormData>({
-  username: "admin",
-  password: "123456",
+  username: import.meta.env.VITE_APP_USER_NAME || "",
+  password: import.meta.env.VITE_APP_USER_PASSWORD || "",
   captchaKey: "",
   captchaCode: "",
   rememberMe,

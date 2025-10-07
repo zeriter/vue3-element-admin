@@ -55,9 +55,12 @@
     "axios": "^1.12.2",
     "codemirror": "^5.65.20",
     "codemirror-editor-vue3": "^2.8.0",
+    "crypto-js": "^4.2.0",
+    "dayjs": "^1.11.18",
     "default-passive-events": "^2.0.0",
+    "dexie": "^4.2.1",
     "echarts": "^5.6.0",
-    "element-plus": "^2.11.2",
+    "element-plus": "^2.11.4",
     "exceljs": "^4.4.0",
     "lodash-es": "^4.17.21",
     "nprogress": "^0.2.0",
@@ -78,6 +81,7 @@
     "@eslint/js": "^9.35.0",
     "@iconify/utils": "^2.3.0",
     "@types/codemirror": "^5.60.16",
+    "@types/crypto-js": "^4.2.2",
     "@types/lodash-es": "^4.17.12",
     "@types/node": "^22.18.4",
     "@types/nprogress": "^0.2.3",
@@ -124,6 +128,6 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "repository": "https://gitee.com/youlaiorg/vue3-element-admin.git",
-  "author": "有来开源组织",
+  "author": "",
   "license": "MIT"
 }

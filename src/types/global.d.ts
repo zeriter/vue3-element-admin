@@ -105,5 +105,12 @@ declare global {
     /** 错误信息 */
     messageList: Array<string>;
   }
+
+  interface ResultPageParams {
+    title: string;
+    subTitle: string;
+    type: "error" | "primary" | "success" | "warning" | "info";
+    backUrl: string;
+  }
 }
 export {};
