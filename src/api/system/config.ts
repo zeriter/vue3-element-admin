@@ -35,6 +35,10 @@ const ConfigAPI = {
   refreshCache() {
     return request({ url: `${CONFIG_BASE_URL}/refresh`, method: "PUT" });
   },
+  /** 获取系统配置值 */
+  getConfigValue(key: string) {
+    return request({ url: `${CONFIG_BASE_URL}/${key}/value`, method: "GET" });
+  },
 };
 
 export default ConfigAPI;
